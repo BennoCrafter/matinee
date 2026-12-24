@@ -28,6 +28,7 @@ private struct ChatSheet: View {
     @Environment(\.palette) private var palette
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @FocusState private var typing: Bool
 
     private static let examples: [LocalizedStringResource] = [
         "Something funny under 100 minutes", "A show like the last one I loved", "What have I not finished yet?",
@@ -95,6 +96,7 @@ private struct ChatSheet: View {
         HStack(alignment: .bottom, spacing: 10) {
             TextField("Your question", text: $text, axis: .vertical)
                 .lineLimit(1 ... 5)
+                .focused($typing)
                 .padding(.horizontal, 16).padding(.vertical, 11)
                 .glassEffect(.regular.interactive(), in: .rect(cornerRadius: 22))
             if session.chat.isAsking {
@@ -114,6 +116,7 @@ private struct ChatSheet: View {
         guard !trimmed(question).isEmpty, !session.chat.isAsking else { return }
         withAnimation { session.chat.ask(trimmed(question), in: session) }
         text = ""
+        typing = false
     }
 }
 

@@ -3,6 +3,7 @@
     python3 ios/dev/fake_server.py [port] [--setup]      sign in as Mia / popcorn12
 
 POSTERS=<folder of jpg files> uses pictures of your own instead of drawn ones.
+SETTINGS='{"lang": "de", "detail": "stage"}' starts with other settings.
 """
 
 import json
@@ -37,16 +38,16 @@ ORBIT, SOFA = offer("Orbit+", mine=True), offer("Jellyfin", "library", True, "je
 MAGPIE = offer("Search in magpie", "search", False, "magpie", "http://minibob:8014/?q=x")
 PAID = [offer("Kinokiste 100% %@", "rent", url="https://example.com/a b/ü?q=100%&x=[1]"), offer("Kinokiste", "buy"), offer("Lumen"), offer("Filmbude", "free"), offer("Flimmer", "rent")]
 MOVIES = [
-    ("The Quiet Harbour", 2021, 104, ["Drama", "Mystery"], [ORBIT, *PAID]),
-    ("Paper Moons Over Lisbon", 2018, 96, ["Comedy", "Romance"], [SOFA]),
+    ("The Quiet Harbour", 2021, 104, ["Drama", "Mystery"], [ORBIT, *PAID, MAGPIE]),
+    ("Paper Moons Over Lisbon", 2018, 96, ["Comedy", "Romance"], [SOFA, MAGPIE]),
     ("Eleven Minutes to Midnight", 2024, 131, ["Thriller"], [PAID[0], MAGPIE]),
-    ("Grandmother's Submarine", 2016, 88, ["Family", "Adventure"], [ORBIT]),
+    ("Grandmother's Submarine", 2016, 88, ["Family", "Adventure"], [ORBIT, MAGPIE]),
     ("A Field Guide to Leaving", 2023, 117, ["Drama"], [MAGPIE]),
     ("Sundays at the Laundromat", 2019, 101, ["Comedy"], []),
 ]
 SHOWS = [
-    ("Night Shift at the Observatory", 2022, ["Drama", "Science Fiction"], [2, 9, 10], [SOFA, ORBIT, *PAID]),
-    ("The Bakers of Hill Street", 2020, ["Comedy"], [0, 8], [ORBIT]),
+    ("Night Shift at the Observatory", 2022, ["Drama", "Science Fiction"], [2, 9, 10], [SOFA, ORBIT, *PAID, MAGPIE]),
+    ("The Bakers of Hill Street", 2020, ["Comedy"], [0, 8], [ORBIT, MAGPIE]),
     ("Undertow", 2017, ["Crime", "Mystery"], [0, 6, 6, 8], [PAID[2], MAGPIE]),
 ]
 CAST = [("Ada Winter", "Captain Rook"), ("Jonas Feld", "The Lighthouse Keeper"), ("Priya Lund", "Nell"), ("Theo Marsh", "Uncle Bo")]
@@ -67,6 +68,7 @@ ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
     "watch": [{"source": s, "on": True} for s in ("jellyfin", "streaming", "magpie")],
     "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None, "ai": True, "chat": True,
     "notify": {"episode": True, "season": True, "rating": False}}}
+ME["settings"] |= json.loads(os.environ.get("SETTINGS", "{}"))
 USERS = [{"id": 1, "name": "Mia", "admin": True, "public": False}, {"id": 2, "name": "Ben", "admin": False, "public": True}]
 PLUGINS = [
     {"ref": "service.tmdb", "label": "TMDB", "description": "Titles, posters and episodes. matinee doesn't work without it.", "switchable": False, "enabled": True, "options": [

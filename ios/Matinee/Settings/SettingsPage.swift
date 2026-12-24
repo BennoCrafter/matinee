@@ -191,7 +191,7 @@ private struct JellyfinSection: View {
             if accounts?.isEmpty == true, chosen == nil {
                 Text("Jellyfin isn't set up on your server, or all its accounts are taken.").foregroundStyle(.muted)
             } else {
-                Text("What you finish watching there is logged by itself.")
+                Text("What you finish watching there is logged by itself.").foregroundStyle(.muted)
             }
         }
         .task { accounts = (try? await session.get("jellyfin/accounts")) ?? [] }
