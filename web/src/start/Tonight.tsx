@@ -14,7 +14,7 @@ export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
     <Show when={props.picks.length}>
       <section>
         <div class="tonight-top">
-          <h2>{t("Tonight")}</h2>
+          <h2>{t("For you")}</h2>
           <Show when={props.canChoose}>
             <button type="button" class="round" title={t("Choose again")} aria-label={t("Choose again")} aria-disabled={busy() ? "true" : undefined} onClick={() => run(chooseTonight)}>
               <Show when={busy()} fallback={<Icon name="refresh" />}>
@@ -29,6 +29,18 @@ export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
         <ul class={["tonight", { choosing: busy() }]}>
           <For each={props.picks}>{(pick) => <PickRow pick={pick} />}</For>
         </ul>
+        <details class="more">
+          <summary class="muted small">
+            {t("How these are chosen")}
+            <Icon name="down" />
+          </summary>
+          <p class="muted small">
+            {t("They come from your watchlists and from titles similar to what you rated highly. What you have already seen or started is left out, and what you can watch right away usually comes first.")}{" "}
+            {props.picks.some((p) => p.reason.type === "text")
+              ? t("A language model made the final choice, going by your ratings and moods. It never sees your notes or names.")
+              : t("A bit of chance changes the mix every day.")}
+          </p>
+        </details>
       </section>
     </Show>
   );

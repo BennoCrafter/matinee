@@ -24,7 +24,7 @@ export function Streaming() {
             <SourceOrder sources={data().sources} />
           </section>
           <section>
-            <h2>{t("Suggestions for tonight")}</h2>
+            <h2>{t("Suggestions for you")}</h2>
             <Switch
               label={t("Let a language model choose")}
               hint={t("It sees your titles, ratings and moods, never notes or names.")}

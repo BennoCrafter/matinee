@@ -180,6 +180,16 @@
         }
       }
     },
+    "A bit of chance changes the mix every day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein bisschen Zufall mischt sie jeden Tag neu."
+          }
+        }
+      }
+    },
     "A field for the people you watched with." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -209,6 +219,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Film wird in seinem Tagebucheintrag bewertet"
+          }
+        }
+      }
+    },
+    "A language model made the final choice, going by your ratings and moods. It never sees your notes or names." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzte Auswahl hat ein Sprachmodell getroffen, nach deinen Bewertungen und Stimmungen. Notizen und Namen sieht es nie."
           }
         }
       }
@@ -1297,12 +1317,22 @@
         }
       }
     },
-    "For tonight it gets titles, ratings and moods, never notes or names." : {
+    "For this it gets titles, ratings and moods, never notes or names." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für heute Abend bekommt es Titel, Bewertungen und Stimmungen, nie Notizen oder Namen."
+            "value" : "Dafür bekommt es Titel, Bewertungen und Stimmungen, nie Notizen oder Namen."
+          }
+        }
+      }
+    },
+    "For you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für dich"
           }
         }
       }
@@ -1447,6 +1477,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "So habe ich gesucht"
+          }
+        }
+      }
+    },
+    "How these are chosen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So wird ausgewählt"
           }
         }
       }
@@ -2624,12 +2664,12 @@
         }
       }
     },
-    "Pick for tonight" : {
+    "Pick for you" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für heute Abend aussuchen"
+            "value" : "Für dich aussuchen"
           }
         }
       }
@@ -2664,12 +2704,12 @@
         }
       }
     },
-    "Powers the chat and picks better suggestions for tonight, for everyone in your household." : {
+    "Powers the chat and picks better suggestions for everyone in your household." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Treibt den Chat an und sucht bessere Vorschläge für heute Abend aus, für alle in deinem Haushalt."
+            "value" : "Treibt den Chat an und sucht bessere Vorschläge für alle in deinem Haushalt aus."
           }
         }
       }
@@ -3560,6 +3600,16 @@
         }
       }
     },
+    "They come from your watchlists and from titles similar to what you rated highly. What you have already seen or started is left out, and what you can watch right away usually comes first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie kommen von deinen Watchlists und aus Titeln, die dem ähneln, was du hoch bewertet hast. Was du schon gesehen oder angefangen hast, fehlt, und was du sofort schauen kannst, steht meistens vorn."
+          }
+        }
+      }
+    },
     "TMDB answered: the key works" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4189,16 +4239,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Token"
-          }
-        }
-      }
-    },
-    "Tonight" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heute Abend"
           }
         }
       }

@@ -3,7 +3,7 @@ import { expect, sheet, test } from "./app";
 test("Cmd+K focuses the field on Start and opens the overlay elsewhere", async ({ page, open, phone }) => {
   test.skip(phone, "no keyboard");
   await open("/");
-  await expect(page.getByRole("heading", { name: "Tonight" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "For you" })).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.locator("#search-start")).toBeFocused();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
@@ -242,12 +242,16 @@ test("a click counts while a page is still gliding in", async ({ page, open, pho
   await expect(page).toHaveURL(/:\d+\/$/, { timeout: 1000 });
 });
 
-test("tonight is chosen again on request and at the time of the settings", async ({ page, open }) => {
+test("the suggestions are chosen again on request and at the time of the settings", async ({ page, open }) => {
   await open("/");
   await expect(page.getByText("On your shared list")).toBeVisible();
+  await expect(page.getByText("A bit of chance")).toBeHidden();
+  await page.getByText("How these are chosen").click();
+  await expect(page.getByText("A bit of chance")).toBeVisible();
   await page.getByRole("button", { name: "Choose again" }).click();
   await expect(page.getByText("Something calm for once")).toBeVisible();
   await expect(page.getByText("On your shared list")).toHaveCount(0);
+  await expect(page.getByText("A language model made the final choice")).toBeVisible();
   await page.goto("/settings/streaming");
   const clock = page.getByLabel("Choose anew every day at");
   await expect(clock).toHaveValue("17:00");

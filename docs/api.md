@@ -69,7 +69,7 @@ type Settings = {             // per person
   moods: { emoji: string; label: string }[];  // the person's own set, 1 to 24
   public: boolean;            // others in the household may read my diary
   jellyfin: string | null;    // the person's Jellyfin account; what they finish there is logged from then on
-  ai: boolean;                // let the household's LLM pick for Tonight; off: rules only
+  ai: boolean;                // let the household's LLM pick for "For you"; off: rules only
   ai_at: string;              // "17:00", when it picks anew every day, in the server's time zone
   chat: boolean;              // show the chat button
   chat_diary: boolean;        // the chat may read this person's diary and knows their taste, default true
@@ -124,7 +124,7 @@ loaded season and `Title.seasons` whether to ask. For a whole season or show it 
 | Route | Returns |
 |---|---|
 | `GET /api/home` | `{next: {title: Card, season, episode, episode_title, left: number}[], tonight: {title: Card, reason: Reason}[], can_choose: boolean, recent: Entry[]}`; `left`: aired unseen episodes |
-| `POST /api/home/tonight` | has the LLM pick anew right now, if possible other titles, and returns the same as `GET /api/home`. Takes up to a minute or two. Offer it next to "Tonight" when `can_choose` |
+| `POST /api/home/tonight` | has the LLM pick anew right now, if possible other titles, and returns the same as `GET /api/home`. Takes up to a minute or two. Offer it next to "For you" when `can_choose` |
 | `GET /api/watchlist` | `{title: Card, mine: boolean, shared: boolean, added: string}[]`, newest first |
 | `POST /api/watchlist` `{title, on, shared?}` | adds or removes; `shared: true` is the household list |
 

@@ -45,7 +45,13 @@ export const de: Record<string, string> = {
   // start and search
   "Hello, {name}": "Hallo {name}",
   "Up next": "Als Nächstes",
-  Tonight: "Heute Abend",
+  "For you": "Für dich",
+  "How these are chosen": "So wird ausgewählt",
+  "They come from your watchlists and from titles similar to what you rated highly. What you have already seen or started is left out, and what you can watch right away usually comes first.":
+    "Sie kommen von deinen Watchlists und aus Titeln, die dem ähneln, was du hoch bewertet hast. Was du schon gesehen oder angefangen hast, fehlt, und was du sofort schauen kannst, steht meistens vorn.",
+  "A language model made the final choice, going by your ratings and moods. It never sees your notes or names.":
+    "Die letzte Auswahl hat ein Sprachmodell getroffen, nach deinen Bewertungen und Stimmungen. Notizen und Namen sieht es nie.",
+  "A bit of chance changes the mix every day.": "Ein bisschen Zufall mischt sie jeden Tag neu.",
   "Because you liked {title}": "Weil dir {title} gefallen hat",
   "What do you feel like?": "Worauf hast du Lust?",
   "Something funny under 100 minutes": "Etwas Lustiges unter 100 Minuten",
@@ -273,7 +279,7 @@ export const de: Record<string, string> = {
   "Send": "Senden",
   "Stop": "Anhalten",
   "Show the chat button": "Chat-Knopf anzeigen",
-  "Suggestions for tonight": "Vorschläge für heute Abend",
+  "Suggestions for you": "Vorschläge für dich",
   "Choose anew every day at": "Jeden Tag neu auswählen um",
   "Until then the last choice stays. You can also have it choose again on Start.": "Bis dahin bleibt die letzte Auswahl. Auf der Startseite kannst du auch sofort neu auswählen lassen.",
   "Choose again": "Neu auswählen",
@@ -324,7 +330,7 @@ export const de: Record<string, string> = {
   "There is no language model yet.": "Es gibt noch kein Sprachmodell.",
   "An admin can set one up.": "Ein Admin kann eins einrichten.",
   "Set one up": "Jetzt einrichten",
-  "A language model answers in the chat and picks what fits tonight. Where should it run?": "Ein Sprachmodell antwortet im Chat und sucht aus, was heute Abend passt. Wo soll es laufen?",
+  "A language model answers in the chat and picks what suits you. Where should it run?": "Ein Sprachmodell antwortet im Chat und sucht aus, was zu dir passt. Wo soll es laufen?",
   "Use the language model": "Sprachmodell verwenden",
   "Off: no chat, and suggestions follow simple rules.": "Aus: kein Chat, und Vorschläge folgen einfachen Regeln.",
   "The search by meaning stays on {host}.": "Die Suche nach Bedeutung bleibt auf {host}.",

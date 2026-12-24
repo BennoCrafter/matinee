@@ -42,7 +42,7 @@ export function LanguageModel() {
 function First(props: { ai: Ai; save: Save }) {
   return (
     <section>
-      <p class="muted">{t("A language model answers in the chat and picks what fits tonight. Where should it run?")}</p>
+      <p class="muted">{t("A language model answers in the chat and picks what suits you. Where should it run?")}</p>
       <Connector part="chat" presets={props.ai.presets} saved={props.ai.chat} onSave={(chat) => props.save({ enabled: true, chat })} />
     </section>
   );

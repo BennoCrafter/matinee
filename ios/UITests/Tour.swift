@@ -87,6 +87,8 @@ final class Tour: XCTestCase {
         shot("16-tonight-choosing")
         XCTAssert(app.staticTexts["Something calm for once"].waitForExistence(timeout: 10))
         shot("16-tonight-chosen")
+        app.buttons.matching(starts("How these", "So wird")).firstMatch.tap()
+        shot("16-tonight-how")
         app.swipeDown()
         app.buttons.matching(starts("Settings", "Einstellungen")).firstMatch.tap()
         app.buttons.matching(starts("Chat and suggestions", "Chat und Vorschläge")).firstMatch.tap()

@@ -13,14 +13,14 @@ struct ChatSettingsPage: View {
         Form {
             Group {
                 Section {
-                    Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai == true } set: { on in session.save { $0.ai = on } })
+                    Toggle("Pick for you", isOn: Binding { llm && session.me?.settings.ai == true } set: { on in session.save { $0.ai = on } })
                     if llm, session.me?.settings.ai == true {
                         DatePicker("Choose anew every day at", selection: chooseAt, displayedComponents: .hourAndMinute)
                     }
                 } header: {
                     Text("Suggestions on the start page")
                 } footer: {
-                    if llm { Text("For tonight it gets titles, ratings and moods, never notes or names.").foregroundStyle(.muted) }
+                    if llm { Text("For this it gets titles, ratings and moods, never notes or names.").foregroundStyle(.muted) }
                     else { Text("Your server has no language model yet. An admin can set one up in the settings.").foregroundStyle(.muted) }
                 }
                 Section {

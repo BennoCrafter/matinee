@@ -15,7 +15,7 @@ log = logging.getLogger(__name__)
 OPTIONS, PICKS = 24, 6
 locks: defaultdict[int, threading.Lock] = defaultdict(threading.Lock)  # by person
 
-PROMPT = """You help one person choose what to watch tonight.
+PROMPT = """You help one person choose what to watch.
 
 Their taste, newest first (rating out of 10, moods they felt):
 {taste}

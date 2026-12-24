@@ -69,13 +69,14 @@ struct StartPage: View {
         if !home.tonight.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 4) {
-                    SectionTitle("Tonight")
+                    SectionTitle("For you")
                     if home.can_choose { chooseAgain }
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 20, alignment: .top)], alignment: .leading, spacing: 14) {
                     ForEach(home.tonight) { TonightRow(pick: $0) }
                 }
                 .opacity(choosing ? 0.45 : 1)
+                HowChosen(byModel: home.tonight.contains { $0.reason.type == "text" })
             }
             .padding(.horizontal, 20)
         }
@@ -123,6 +124,29 @@ struct StartPage: View {
             failure = nil
         } catch {
             if !error.isCancellation { failure = Failure(error) { Task { await load() } } }
+        }
+    }
+}
+
+private struct HowChosen: View {
+    var byModel: Bool
+    @State private var open = false
+
+    var body: some View {
+        DisclosureGroup(isExpanded: $open) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("They come from your watchlists and from titles similar to what you rated highly. What you have already seen or started is left out, and what you can watch right away usually comes first.")
+                if byModel {
+                    Text("A language model made the final choice, going by your ratings and moods. It never sees your notes or names.")
+                } else {
+                    Text("A bit of chance changes the mix every day.")
+                }
+            }
+            .font(.footnote).foregroundStyle(.muted)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 10)
+        } label: {
+            Text("How these are chosen").font(.subheadline.weight(.semibold)).foregroundStyle(.muted)
         }
     }
 }

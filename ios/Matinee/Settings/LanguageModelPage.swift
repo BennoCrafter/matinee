@@ -40,7 +40,7 @@ struct LanguageModelPage: View {
             if ready { Toggle("Switched on", isOn: Binding { ai.enabled } set: { turn($0) }) }
             row(ai, .chat, ready ? "Model" : "Choose a model", ai.chat.model)
         } footer: {
-            Text("Powers the chat and picks better suggestions for tonight, for everyone in your household.").foregroundStyle(.muted)
+            Text("Powers the chat and picks better suggestions for everyone in your household.").foregroundStyle(.muted)
         }
         if ready {
             Section {
