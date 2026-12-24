@@ -42,6 +42,8 @@ export type Title = Card & {
   tagline: string;
   overview: string;
   backdrop: string | null;
+  /** youtube: the id of the video */
+  trailer: { youtube: string; name: string; lang: string } | null;
   cast: { name: string; role: string; photo: string | null }[];
   rating: number | null;
   seasons: Season[];

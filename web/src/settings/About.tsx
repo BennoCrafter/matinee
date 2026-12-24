@@ -18,6 +18,7 @@ export function About() {
         </a>
       </p>
       <p>{t("Data and images: TMDB. Streaming: JustWatch.")}</p>
+      <p>{t("Trailers come from YouTube and load only when you play them.")}</p>
       <p>{t("This product uses the TMDB API but is not endorsed or certified by TMDB.")}</p>
       <p>
         <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">

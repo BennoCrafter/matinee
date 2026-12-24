@@ -7,6 +7,7 @@ import { createBusy, ListButton } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { imageUrl, Poster } from "../ui/Poster";
 import { Rating, RatingInput } from "../ui/Rating";
+import { Trailer } from "./Trailer";
 
 /** title: null while the page still shows what the list already knew */
 type Props = { card: Card; title: Title | null; onRate: (rating: number | null) => void };
@@ -114,6 +115,7 @@ function Actions(props: Props) {
         </Show>
         <ListButton card={props.card} shared={false} icon="save" label={t("Watchlist")} />
         <ListButton card={props.card} shared={true} icon="people" label={t("Shared")} />
+        <Show when={props.title?.trailer}>{(trailer) => <Trailer trailer={trailer()} />}</Show>
       </div>
       <Show when={!film() && props.title}>
         {(title) => (

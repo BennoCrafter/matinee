@@ -362,4 +362,7 @@ export const de: Record<string, string> = {
   "No model with this name.": "Kein Modell mit diesem Namen.",
   "Use {model}": "{model} verwenden",
   "Pick a model": "Wähle ein Modell",
+  Trailer: "Trailer",
+  "Open on YouTube": "Auf YouTube öffnen",
+  "Trailers come from YouTube and load only when you play them.": "Trailer kommen von YouTube und laden erst, wenn du sie abspielst.",
 };

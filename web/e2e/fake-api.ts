@@ -131,7 +131,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   });
   const sorted = (user: number) => entries.filter((e) => e.user === user).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? "") || b.id - a.id);
   const title = (s: Seed): Title => ({
-    ...card(s), original: s.title, tagline: s.id === "tv-1" ? "Someone has to stay awake." : "", overview: s.overview, backdrop: s.poster === null ? null : `/${s.id}-wide.svg`,
+    ...card(s), original: s.title, tagline: s.id === "tv-1" ? "Someone has to stay awake." : "", overview: s.overview, trailer: s.poster === null ? null : { youtube: "abc_DEF-123", name: `${s.title} | Official Trailer`, lang: "en" }, backdrop: s.poster === null ? null : `/${s.id}-wide.svg`,
     cast: [{ name: "Mira Falk", role: "Ada", photo: null }, { name: "Jonas Reet", role: "The Keeper", photo: null }, { name: "Ilse Brandt", role: "Harbour Master", photo: null }],
     rating: ratings.get(s.id) ?? null, seasons: seasonsOf(s), next: unseen(s)[0] ?? null, offers: s.offers, entries: sorted(1).filter((e) => e.title_id === s.id).map(full),
   });

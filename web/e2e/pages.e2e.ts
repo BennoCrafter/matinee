@@ -193,3 +193,42 @@ test("no page scrolls sideways on a narrow phone, and targets are big enough", a
     expect(small, path).toEqual([]);
   }
 });
+
+test("a trailer loads when it is played and is gone when it is closed", async ({ page, open }) => {
+  const asked: string[] = [];
+  // answered here, so YouTube is never asked
+  await page.route("https://www.youtube-nocookie.com/**", (route) => {
+    asked.push(route.request().url());
+    return route.fulfill({ contentType: "text/html", body: "<p>video</p>" });
+  });
+  await open("/title/movie-10");
+  const button = page.getByRole("button", { name: "Trailer" });
+  const player = page.getByRole("dialog", { name: "A Quiet Harbour | Official Trailer" });
+  const video = page.locator("iframe");
+  await expect(button).toBeVisible();
+  await expect(video).toHaveCount(0);
+  expect(asked).toEqual([]);
+
+  await button.click();
+  const url = "https://www.youtube-nocookie.com/embed/abc_DEF-123?autoplay=1&playsinline=1&rel=0";
+  await expect(video).toHaveAttribute("src", url);
+  await expect(video).toHaveAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  await expect(player.getByRole("link", { name: "Open on YouTube" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=abc_DEF-123");
+  const box = await video.boundingBox();
+  expect((box?.width ?? 0) / (box?.height ?? 1)).toBeCloseTo(16 / 9, 1);
+  await expect(player.getByRole("button", { name: "Close" })).toBeInViewport({ ratio: 1 });
+  await player.getByRole("button", { name: "Close" }).click();
+  await expect(video).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  await button.click();
+  await expect(video).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(player).toBeHidden();
+  await expect(video).toHaveCount(0);
+
+  await page.goto("/title/movie-13"); // has none
+  await expect(page.getByRole("button", { name: "Log", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Cast" })).toBeVisible();
+  await expect(button).toHaveCount(0);
+});
