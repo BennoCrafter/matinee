@@ -39,6 +39,7 @@ type Episode = { n: number; title: string; overview: string; air: string | null;
 
 type Title = Card & {
   original: string; tagline: string; overview: string; backdrop: string | null;
+  trailer: { youtube: string; name: string; lang: string } | null;   // a video id for youtube-nocookie.com
   cast: { name: string; role: string; photo: string | null }[];
   rating: number | null;      // my rating of the whole show; always null for films, their rating is in the entries
   seasons: Season[];          // [] for films

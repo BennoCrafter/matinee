@@ -134,10 +134,22 @@ def popular(kind: str, page: int, lang: str) -> list[dict]:
     return [_brief(x, kind, _genres(lang)) for x in _ask(f"discover/{kind}", page=page, **params)["results"]]
 
 
+def _trailer(videos: list[dict], lang: str) -> dict | None:
+    """The best trailer on YouTube: in the person's language, then English; a teaser only if there is nothing better."""
+    fits = [v for v in videos if v.get("site") == "YouTube" and v.get("type") in ("Trailer", "Teaser") and re.fullmatch(r"[\w-]{6,20}", v.get("key") or "")]  # fmt: skip
+    if not fits:
+        return None
+    best = max(fits, key=lambda v: (v["type"] == "Trailer", v.get("iso_639_1") == lang, bool(v.get("official")), v.get("published_at") or ""))  # fmt: skip
+    return {"youtube": best["key"], "name": best.get("name") or "", "lang": best.get("iso_639_1") or ""}
+
+
 def _fetch_title(title_id: str, lang: str) -> dict:
     kind, _, number = title_id.partition("-")
     r = _ask(
-        f"{kind}/{number}", language=LANGS[lang], append_to_response="credits,watch/providers,recommendations"
+        f"{kind}/{number}",
+        language=LANGS[lang],
+        append_to_response="credits,watch/providers,recommendations,videos",
+        include_video_language=f"{lang},en,null",
     )
     genres = _genres(lang)
     show = kind == "tv"
@@ -148,6 +160,7 @@ def _fetch_title(title_id: str, lang: str) -> dict:
         "genres": [g["name"] for g in r.get("genres", [])],
         "runtime": (r.get("episode_run_time") or [None])[0] if show else r.get("runtime") or None,
         "tagline": r.get("tagline") or "",
+        "trailer": _trailer(r.get("videos", {}).get("results", []), lang),
         "overview": r.get("overview") or "",
         "backdrop": r.get("backdrop_path"),
         "cast": [

@@ -54,6 +54,9 @@ MIGRATIONS = (
         vector BLOB NOT NULL, PRIMARY KEY (title, lang)
     );
     """,
+    """
+    UPDATE cache SET at = 0 WHERE key LIKE 'title:%'; -- they come back with a trailer
+    """,
 )
 
 

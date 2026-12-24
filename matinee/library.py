@@ -131,6 +131,7 @@ def detail(me: dict, title_id: str) -> dict:
     return (
         view.card(data, offers)
         | {k: data[k] for k in ("original", "tagline", "overview", "backdrop", "cast")}
+        | {"trailer": data.get("trailer")}
         | {
             "rating": rated.get(-1),
             "seasons": [

@@ -2,7 +2,7 @@ from conftest import FILM, OTHER
 
 from matinee.api import images
 from matinee.net import ServiceError
-from matinee.plugins.services import justwatch
+from matinee.plugins.services import justwatch, tmdb
 from matinee.plugins.sources.jellyfin import Jellyfin
 
 
@@ -55,3 +55,14 @@ def test_images_only_come_from_tmdb(me):
             me.get(path, 404)
         except ValueError:
             pass  # the 404 page is HTML
+
+
+def test_the_best_trailer():
+    def video(key, kind="Trailer", lang="en", site="YouTube", official=True):
+        return {"key": key, "type": kind, "iso_639_1": lang, "site": site, "official": official}
+
+    videos = [video("teaser", "Teaser", "de"), video("english"), video("german", lang="de", official=False), video("vimeo1", site="Vimeo")]  # fmt: skip
+    assert tmdb._trailer(videos, "de")["youtube"] == "german"
+    assert tmdb._trailer(videos[:2], "de")["youtube"] == "english"
+    assert tmdb._trailer(videos[:1], "de")["youtube"] == "teaser"
+    assert tmdb._trailer([video('"><script>')], "de") is None
