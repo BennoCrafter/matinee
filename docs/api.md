@@ -63,6 +63,9 @@ type Settings = {             // per person
   watch: { source: string; on: boolean }[];   // where to look first, in order; the first hit becomes Card.watch
   moods: { emoji: string; label: string }[];  // the person's own set, 1 to 24
   public: boolean;            // others in the household may read my diary
+  jellyfin: string | null;    // the person's Jellyfin account; what they finish there is logged from then on
+  notify: { episode: boolean; season: boolean; rating: boolean }; // new episode today, new season announced,
+                              // something Jellyfin logged still has no rating
 };
 
 type User = { id: number; name: string; admin: boolean };
@@ -94,7 +97,7 @@ type Me = User & { settings: Settings };
 | Route | Does |
 |---|---|
 | `GET /api/diary?before=<cursor>&limit=50&user=<id>&month=YYYY-MM` | `{entries: Entry[], next: string \| null}`, newest first, undated last. `next` is the cursor for the following page. `month` returns the whole month, no paging. `user`: someone whose diary is public |
-| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. `previous: true` marks every earlier aired episode seen too, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts earlier aired unseen episodes (0 after `previous`) |
+| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. `previous: true` marks every earlier aired episode seen too, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts earlier aired unseen episodes (0 after `previous`). Takes the title off my own watchlist, not off the shared one |
 | `POST /api/entries/<id>` `Partial<{date, rating, moods, note, tags, fields}>` | edits, returns `Entry` |
 | `DELETE /api/entries/<id>` | deletes the entry; an episode without another entry becomes unseen |
 | `POST /api/seen` `{title, season, episode?, seen}` | marks an episode, or a whole season without `episode`, seen (no diary entry) or unseen. Unseen deletes the entries of those episodes. If that would lose a rating, mood, note, tag or field it answers 409 `{"error", "loses": number}` unless `force: true` |
@@ -122,9 +125,18 @@ list), `{"type": "listed"}` (on your watchlist).
 | `GET /api/plugins` | admin: `{ref, label, description, switchable, enabled, options: {key, label, hint, secret, value, set: boolean}[]}[]`; secrets come back as `""` with `set: true` |
 | `POST /api/plugins` `{ref, enabled?, options?}` | admin: saves one plugin, returns the list; an empty secret keeps the stored one |
 | `POST /api/plugins/test` `{ref, options?}` | admin: `{text}` or an error |
+| `GET /api/jellyfin/accounts` | `{id, name}[]` to pick from, without those someone else picked; `[]` while Jellyfin isn't set up |
+| `GET /api/tokens` | `{id: number, name: string, created: string}[]`: my access tokens for Claude (MCP) |
+| `POST /api/tokens` `{name}` | `{token, url}`: shown once. `url` is the MCP address. Offer the command `claude mcp add --transport http matinee <url> --header "Authorization: Bearer <token>"` to copy |
+| `DELETE /api/tokens/<id>` | revokes it, returns the list |
 | `GET /api/users` | `(User & {public: boolean})[]`, everyone in the household |
 | `POST /api/users` `{name, password}` | admin: adds a person |
 | `DELETE /api/users/<id>` | admin: deletes a person and their diary; not yourself |
+
+`GET /api/meta` also has `notifier: boolean`: whether an admin set up a way to send notifications. Without one, show
+the notification switches disabled with a short explanation.
+
+An access token only works at `/mcp`, where Claude can read, log, rate and save titles, but never delete.
 
 ## Import
 
