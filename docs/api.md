@@ -110,6 +110,9 @@ type Me = User & { settings: Settings };
 | Route | Does |
 |---|---|
 | `GET /api/diary?before=<cursor>&limit=50&user=<id>&month=YYYY-MM` | `{entries: Entry[], next: string \| null}`, newest first, undated last. `next` is the cursor for the following page, `limit` at most 200. `month` returns the whole month, no paging. `user`: someone whose diary is public |
+| `GET /api/diary/YYYY?user=<id>` | `{year, days: {"YYYY-MM-DD": number}, years: number[]}`: how many entries each day of the year has, and every year with a dated entry, newest first |
+| `GET /api/recap/YYYY` | my own year added up, see below. 404 when nothing is dated in it |
+| `GET /api/recap/music` | the music for it, as sound: `recap.m4a` or `recap.mp3` from the data folder, else a track that comes with matinee |
 | `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. A show without `episode` is an entry for that season, without `season` too for the whole show; both can be rated like any entry. `previous: true` marks every earlier aired episode seen too, or every aired one of that season or show, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts those episodes that are still unseen (0 after `previous`). Specials never count and are never marked along. Takes the title off my own watchlist, not off the shared one |
 | `POST /api/entries/<id>` `Partial<{date, rating, moods, note, tags, fields}>` | edits, returns `Entry` |
 | `DELETE /api/entries/<id>` | deletes the entry; an episode without another entry becomes unseen |
@@ -118,6 +121,31 @@ type Me = User & { settings: Settings };
 Ask before logging: when the user logs an episode and earlier aired ones are unseen, the client asks
 "Mark the earlier episodes as seen too?" with "All up to here", "Only this one" and "Cancel". It knows from the
 loaded season and `Title.seasons` whether to ask. For a whole season or show it asks "Mark all episodes as seen too?". Never show a separate "up to here" button.
+
+A recap, for the full-screen story both apps make of it. The apps write the sentences, the numbers come from here:
+
+```ts
+type Recap = {
+  year: number; so_far: boolean;        // so_far: the year isn't over
+  films: number; shows: number;         // different ones
+  episodes: number; minutes: number;    // every viewing. Minutes come from running times, unknown ones count as 0
+  months: number[];                     // films and episodes in each of the twelve months
+  top: { title: Card; rating: number }[];       // at most 5, rated as a whole
+  genres: { name: string; count: number }[];    // at most 5, count is titles
+  moods: { emoji: string; count: number }[];    // at most 5, count is entries
+  change: { genre: [string, string] | null; mood: [string, string] | null }; // favourite in the first and second half of the entries, null when it stayed
+  busiest: { date: string; count: number; titles: Card[] } | null;           // at most 3 titles
+  streak: { days: number; from: string; to: string } | null;                 // days in a row
+  show: { title: Card; episodes: number; minutes: number } | null;           // the one with the most episodes
+  longest: { title: Card; minutes: number } | null;                          // film
+  first: { title: Card; date: string }; last: { title: Card; date: string };
+  people: { name: string; photo: string | null; titles: string[] }[];        // at most 5, in two titles or more
+  quote: { text: string; title: Card; date: string } | null;                 // from my notes, never part of a summary
+};
+```
+
+An entry for a whole season or show may be only a rating, so it counts as a title but not as episodes, minutes, a
+busy day or a streak. Episodes that were ticked off without an entry have no date and don't count at all.
 
 ## Home and lists
 

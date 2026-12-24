@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
 from matinee.api import images, mcp
-from matinee.api.routes import ADMIN, PUBLIC, ROUTES, Answer, Lines, Request
+from matinee.api.routes import ADMIN, PUBLIC, ROUTES, Answer, File, Lines, Request
 from matinee.net import ServiceError
 from matinee.store import users
 
@@ -95,6 +95,8 @@ class Handler(SimpleHTTPRequestHandler):
             answer = Answer({"error": "Something went wrong"}, 500)
         if isinstance(answer, Lines):
             return self.stream(answer.items)
+        if isinstance(answer, File):
+            return self.file(answer)
         self.send(answer)
 
     def stream(self, items: Iterator[dict]) -> None:
@@ -110,7 +112,15 @@ class Handler(SimpleHTTPRequestHandler):
         except OSError:
             pass  # the client stopped listening, which also stops the work: items is lazy
 
-    def handle_route(self) -> Answer | Lines:
+    def file(self, file: File) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", file.kind)
+        self.send_header("Content-Length", str(len(file.content)))
+        self.send_header("Cache-Control", "private, no-cache")
+        self.end_headers()
+        self.wfile.write(file.content)
+
+    def handle_route(self) -> Answer | File | Lines:
         url = urlparse(self.path)
         matches = ((r, r[1].fullmatch(url.path)) for r in ROUTES if r[0] == self.command)
         found = next(((r, m) for r, m in matches if m), None)
@@ -127,7 +137,7 @@ class Handler(SimpleHTTPRequestHandler):
         result = handler(
             Request(me, token, dict(parse_qsl(url.query)), body, self.origin(), list(m.groups()))
         )
-        return result if isinstance(result, Answer | Lines) else Answer(result)
+        return result if isinstance(result, Answer | File | Lines) else Answer(result)
 
     def mcp(self) -> None:
         me = users.by_access_token(self.token())

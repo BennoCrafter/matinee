@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from matinee import ai, catalog, chat, diary, home, letterboxd, library, plugins, themes
+from matinee import ai, catalog, chat, diary, home, letterboxd, library, plugins, recap, themes
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 from matinee.plugins.sources import streaming
@@ -34,6 +34,12 @@ class Lines:
     """An answer that arrives piece by piece, one JSON object per line."""
 
     items: Iterator[dict]
+
+
+@dataclass
+class File:
+    content: bytes
+    kind: str
 
 
 PUBLIC, USER, ADMIN = "public", "user", "admin"
@@ -132,14 +138,35 @@ def rate(r: Request):
 # ---------- diary and lists ----------
 
 
-@route("GET", "/api/diary")
-def read_diary(r: Request):
+def readable(r: Request) -> int:
+    """Whose diary the request asks for, if it may be read."""
     owner = int(r.query.get("user") or r.me["id"])
     if owner != r.me["id"]:
         other = users.get(owner)
         if not other or not other["settings"]["public"]:
             raise PermissionError("This diary is private")
+    return owner
+
+
+@route("GET", "/api/diary")
+def read_diary(r: Request):
+    owner = readable(r)
     return diary.page(r.me, owner, r.query.get("before", ""), int(r.query.get("limit") or 50), r.query.get("month", ""))  # fmt: skip
+
+
+@route("GET", r"/api/diary/(\d{4})")
+def year(r: Request):
+    return recap.overview(readable(r), r.path[0])
+
+
+@route("GET", r"/api/recap/(\d{4})")
+def read_recap(r: Request):
+    return recap.recap(r.me, r.path[0])
+
+
+@route("GET", "/api/recap/music")
+def recap_music(r: Request):
+    return File(*recap.music())
 
 
 @route("POST", "/api/log")
