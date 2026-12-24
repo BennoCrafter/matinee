@@ -95,19 +95,28 @@ private struct SeenLine: View {
         }
     }
 
-    private var rating: Int? { title?.rating ?? title?.entries.first { $0.episode == nil && $0.rating != nil }?.rating }
+    private var rating: Int? { card.kind == .tv ? title?.rating : title?.entries.first { $0.rating != nil }?.rating }
 
     private var text: Text? {
         guard card.seen else {
             let seasons = (title?.seasons ?? []).filter { $0.n > 0 }
             let (seen, aired) = (seasons.reduce(0) { $0 + $1.seen }, seasons.reduce(0) { $0 + $1.aired })
-            return seen > 0 ? Text("\(seen) of \(aired) episodes seen") : nil
+            if seen > 0 { return Text("\(seen) of \(aired) episodes seen") }
+            // Without episodes, all that is known is an entry for a season.
+            guard let entry = title?.entries.first, let part = entry.part else { return nil }
+            return Text("\(part) · \(seenOn(entry))")
         }
         let entries = title?.entries ?? []
-        guard let day = entries.first?.date.flatMap(Day.date) else { return Text("Seen") }
-        let date = Text("Seen on \(day.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))")
+        guard let newest = entries.first else { return Text("Seen") }
+        let date = seenOn(newest)
+        if newest.episode == nil, let part = newest.part { return Text("\(part) · \(date)") }
         // A show has one entry per episode, their number says nothing about how often.
         return card.kind == .movie && entries.count > 1 ? Text("\(date) · \(Text("\(entries.count) times"))") : date
+    }
+
+    private func seenOn(_ entry: Entry) -> Text {
+        guard let day = entry.date.flatMap(Day.date) else { return Text("Seen") }
+        return Text("Seen on \(day.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))")
     }
 }
 
@@ -123,12 +132,10 @@ private struct TitleActions: View {
     @State private var list = LogFlow()
 
     var body: some View {
-        GlassEffectContainer(spacing: 10) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { logButton; others }
-                VStack(spacing: 10) { logButton; HStack(spacing: 10) { others } }.buttonSizing(.flexible)
-                VStack(spacing: 10) { logButton; others }.buttonSizing(.flexible)
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { logButton; others }
+            VStack(spacing: 10) { HStack(spacing: 10) { logButton }; HStack(spacing: 10) { others } }.buttonSizing(.flexible)
+            VStack(spacing: 10) { HStack(spacing: 10) { logButton }; others }.buttonSizing(.flexible)
         }
         .controlSize(.large)
         .font(.headline)
@@ -146,8 +153,20 @@ private struct TitleActions: View {
             .modifier(MainAction(prominent: !card.seen))
             .disabled(title == nil)
             .logDialogs(log)
+        } else if canLogWhole {
+            Button("Log the whole show", systemImage: "plus", action: logWhole).buttonStyle(.glass).logDialogs(log)
+        }
+        if title?.next != nil, canLogWhole {
+            Menu("More to log", systemImage: "chevron.down") {
+                Button("Log the whole show", systemImage: "plus", action: logWhole)
+            }
+            .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle).buttonSizing(.fitted)
         }
     }
+
+    private var canLogWhole: Bool { title?.seasons.contains { $0.n > 0 && $0.aired > 0 } == true }
+
+    private func logWhole() { log.logWhole(card, of: title?.seasons ?? [], in: session) }
 
     @ViewBuilder private var others: some View {
         Button { list.setListed(card, !card.listed, shared: false, in: session) } label: {

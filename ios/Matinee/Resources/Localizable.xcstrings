@@ -375,6 +375,16 @@
         }
       }
     },
+    "Add a mood or note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimmung oder Notiz dazu"
+          }
+        }
+      }
+    },
     "Add a person" : {
       "localizations" : {
         "de" : {
@@ -1816,6 +1826,16 @@
         }
       }
     },
+    "Log season %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staffel %lld eintragen"
+          }
+        }
+      }
+    },
     "Log the next episode" : {
       "localizations" : {
         "de" : {
@@ -1832,6 +1852,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächste Folge von %@ eintragen"
+          }
+        }
+      }
+    },
+    "Log the specials" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specials eintragen"
+          }
+        }
+      }
+    },
+    "Log the whole show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Serie eintragen"
           }
         }
       }
@@ -1872,6 +1912,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Für etwas anderes gemacht"
+          }
+        }
+      }
+    },
+    "Mark all" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle markieren"
+          }
+        }
+      }
+    },
+    "Mark all episodes as seen too?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch alle Folgen als gesehen markieren?"
           }
         }
       }
@@ -2005,6 +2065,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mehr"
+          }
+        }
+      }
+    },
+    "More to log" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr eintragen"
           }
         }
       }
@@ -2409,6 +2479,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nur, wenn dieser Server einen verlangt."
+          }
+        }
+      }
+    },
+    "Only the entry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur den Eintrag"
           }
         }
       }
@@ -3053,6 +3133,26 @@
         }
       }
     },
+    "Season %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staffel %lld"
+          }
+        }
+      }
+    },
+    "Season finished: rate it too?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staffel zu Ende: auch bewerten?"
+          }
+        }
+      }
+    },
     "Seen" : {
       "localizations" : {
         "de" : {
@@ -3354,6 +3454,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Etwas ist schiefgegangen"
+          }
+        }
+      }
+    },
+    "Specials" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Specials"
           }
         }
       }
@@ -4466,6 +4576,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ganze Staffel"
+          }
+        }
+      }
+    },
+    "Whole show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Serie"
           }
         }
       }

@@ -36,6 +36,10 @@ struct EntrySheet: View {
     @State private var deleting = false
     @State private var deleted = false
     @State private var deleteFailure: Failure?
+    /// The season this episode was the last one of.
+    @State private var finished: Int?
+    @State private var ratesSeason = false
+    @State private var height = PresentationDetent.medium
 
     /// `draft` holds what could not be saved the last time the sheet was open.
     init(entry: Entry, draft: EntryDraft? = nil) {
@@ -60,6 +64,20 @@ struct EntrySheet: View {
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
+
+                if let finished {
+                    Section {
+                        if ratesSeason {
+                            VStack(alignment: .leading, spacing: 0) {
+                                seasonName(finished).font(.headline)
+                                SavedRating(id: entry.title.id, season: finished, rating: nil)
+                            }
+                        } else {
+                            Button("Season finished: rate it too?", systemImage: "star") { withAnimation { ratesSeason = true; height = .large } }
+                        }
+                    }
+                    .listRowBackground(palette.card.color)
+                }
 
                 Section {
                     TextField("Note", text: $draft.note, axis: .vertical).lineLimit(3 ... 12)
@@ -106,9 +124,17 @@ struct EntrySheet: View {
             }
             .failureAlert($deleteFailure)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium, .large], selection: $height)
         .presentationDragIndicator(.visible)
         .presentationContentInteraction(.scrolls)
+        .task {
+            guard session.justLogged == entry.id else { return }
+            session.justLogged = nil
+            let title: Title? = try? await session.get("titles/\(entry.title.id)")
+            if let season = title?.seasons.first(where: { $0.n == entry.season }), season.finished, season.rating == nil {
+                withAnimation { finished = season.n }
+            }
+        }
         .task(id: draft) {
             guard draft != saved else { return }
             try? await Task.sleep(for: .milliseconds(600))
@@ -133,7 +159,7 @@ struct EntrySheet: View {
                 Poster(card: entry.title, size: .w185, radius: 8).frame(width: 52)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title.title).font(.title3.bold()).multilineTextAlignment(.leading)
-                    if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.muted) }
+                    if let part = entry.part { part.font(.subheadline).foregroundStyle(.muted) }
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(.muted)

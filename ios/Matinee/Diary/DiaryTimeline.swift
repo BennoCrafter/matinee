@@ -116,7 +116,7 @@ struct DiaryRow: View {
         Button { if editable { session.editing = entry } } label: {
             if small {
                 VStack(alignment: .leading, spacing: 3) {
-                    entry.episodeText?.font(.subheadline.weight(.semibold))
+                    entry.part?.font(.subheadline.weight(.semibold))
                     EntryNotes(entry: entry)
                 }
                 .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).contentShape(.rect)
@@ -171,7 +171,7 @@ private struct EpisodeGroup: View {
                         Text("\(item.entries.count) episodes").font(.subheadline).foregroundStyle(.muted)
                         if !open {
                             ForEach(item.entries.reversed()) { entry in
-                                entry.episodeText?.font(.footnote).foregroundStyle(.muted).lineLimit(1)
+                                entry.part?.font(.footnote).foregroundStyle(.muted).lineLimit(1)
                             }
                         }
                     }

@@ -41,6 +41,8 @@ nonisolated struct Season: Codable, Hashable, Identifiable, Sendable {
     var seen: Int
     var rating: Int?
     var id: Int { n }
+    /// Every episode there will be is out and seen.
+    var finished: Bool { aired > 0 && aired >= episodes && seen >= aired }
 }
 
 nonisolated struct Episode: Codable, Hashable, Identifiable, Sendable {
@@ -263,6 +265,10 @@ nonisolated struct DiaryPage: Decodable, Sendable {
 nonisolated struct Logged: Decodable, Sendable {
     var entry: Entry
     var missed: Int
+}
+
+nonisolated struct Rated: Decodable, Sendable {
+    var entry: Entry
 }
 
 nonisolated struct Meta: Decodable, Sendable {

@@ -9,7 +9,7 @@ struct EntryLine: View {
             Poster(card: entry.title, size: .w185, radius: 8).frame(width: 54)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.title.title).font(.headline)
-                if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.muted) }
+                if let part = entry.part { part.font(.subheadline).foregroundStyle(.muted) }
                 EntryNotes(entry: entry)
                 if showsDate, let date = entry.date.flatMap(Day.date) {
                     Text(date, format: .dateTime.weekday(.wide).day().month(.wide)).font(.footnote).foregroundStyle(.muted)

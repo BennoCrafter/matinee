@@ -377,6 +377,69 @@ final class Tour: XCTestCase {
         XCTAssert(seen.label.contains("2"))
     }
 
+    /// A show and a season as a whole, by menu, by button and by stars.
+    func testWholeShow() {
+        tab(3).tap()
+        app.searchFields.firstMatch.typeText("night shift\n")
+        app.cells.firstMatch.staticTexts.firstMatch.tap()
+        let menu = app.buttons.matching(starts("More to log", "Mehr eintragen")).firstMatch
+        XCTAssert(menu.waitForExistence(timeout: 5))
+        shot("80-show")
+        menu.tap()
+        shot("81-menu")
+        app.buttons.matching(starts("Log the whole show", "Ganze Serie eintragen")).firstMatch.tap()
+        XCTAssert(app.buttons.matching(starts("Mark all", "Alle markieren")).firstMatch.waitForExistence(timeout: 4))
+        shot("82-all-episodes")
+        app.buttons.matching(starts("Only the entry", "Nur den Eintrag")).firstMatch.tap()
+        let done = app.buttons.matching(starts("Done", "Fertig")).firstMatch
+        XCTAssert(done.waitForExistence(timeout: 5))
+        shot("83-entry-show")
+        done.tap()
+        let season = app.buttons.matching(starts("Log season 2", "Staffel 2 eintragen")).firstMatch
+        for _ in 0 ..< 6 where !(season.exists && season.isHittable) { app.swipeUp(velocity: .slow) }
+        let stars = app.otherElements.matching(starts("Rating", "Bewertung")).firstMatch
+        XCTAssert(stars.waitForExistence(timeout: 4))
+        stars.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.5)).tap()
+        let offer = app.buttons.matching(starts("Add a mood or note", "Stimmung oder Notiz")).firstMatch
+        XCTAssert(offer.waitForExistence(timeout: 6))
+        shot("84-season-rated")
+        offer.tap()
+        XCTAssert(done.waitForExistence(timeout: 5))
+        shot("85-entry-season")
+        done.tap()
+        XCTAssert(season.waitForExistence(timeout: 5))
+        season.tap()
+        app.buttons.matching(starts("Mark all", "Alle markieren")).firstMatch.tap()
+        XCTAssert(done.waitForExistence(timeout: 5))
+        done.tap()
+        XCTAssertFalse(menu.waitForExistence(timeout: 2), "nothing left to see")
+        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
+        shot("86-all-seen")
+        tab(2).tap()
+        shot("87-diary")
+    }
+
+    /// The last episode of a season asks once whether to rate the season too.
+    func testSeasonFinished() {
+        tab(3).tap()
+        app.searchFields.firstMatch.typeText("undertow\n")
+        app.staticTexts["Undertow"].firstMatch.tap()
+        let last = app.buttons.matching(NSPredicate(format: "label IN {'Log episode 6', 'Folge 6 eintragen'}")).firstMatch
+        for _ in 0 ..< 5 where !(last.exists && last.isHittable) { app.swipeUp(velocity: .slow) }
+        last.tap()
+        app.buttons.matching(starts("All up to here", "Alle bis hier")).firstMatch.tap()
+        let offer = app.buttons.matching(starts("Season finished", "Staffel zu Ende")).firstMatch
+        XCTAssert(offer.waitForExistence(timeout: 6))
+        shot("70-season-finished")
+        offer.tap()
+        shot("71-season-stars")
+        app.otherElements.matching(starts("Rating", "Bewertung")).element(boundBy: 1).coordinate(withNormalizedOffset: .init(dx: 0.68, dy: 0.5)).tap()
+        Thread.sleep(forTimeInterval: 1)
+        app.buttons.matching(starts("Done", "Fertig")).firstMatch.tap()
+        tab(2).tap()
+        shot("72-diary")
+    }
+
     /// Never plays anything: the page shows the address it would load, see LinkGuard.
     func testTrailer() {
         tab(3).tap()

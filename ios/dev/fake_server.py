@@ -61,7 +61,7 @@ for i, (key, t) in enumerate(T.items()):
     t |= {"id": key, "poster": None if key == "movie-6" else f"/poster{i:06d}.png"}
 AIRED = lambda key, s, e: not (key == "tv-1" and s == 2 and e > 6)
 WORDS = ["First Light", "The Long Way Round", "Salt", "What the Fog Kept", "Two Spoons", "A Door Ajar", "Low Tide", "Static", "Homeward", "Encore"]
-RATINGS, LISTED, SHARED = {}, ["movie-1", "movie-3", "tv-3", "movie-4", "movie-6"], {"movie-1", "tv-3"}
+LISTED, SHARED = ["movie-1", "movie-3", "tv-3", "movie-4", "movie-6"], {"movie-1", "tv-3"}
 MOODS = [("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", "Thrilling"), ("🤯", "Mind-blowing"), ("🤔", "Thoughtful"), ("😌", "Calm"), ("🍿", "Fun"), ("😴", "Boring"), ("😡", "Annoying")]
 ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
     "lang": "en", "scale": "stars", "detail": "poster", "theme": {"name": None, "mode": "auto", "color": None}, "services": [1],
@@ -143,15 +143,24 @@ def mine(owner=1):
     return sorted((e for e in ENTRIES if e["owner"] == owner), key=lambda e: (e["date"] or "", e["id"]), reverse=True)
 
 
+def whole(key, season):
+    """My entries for a whole season, or the whole show without one."""
+    return [e for e in mine() if e["title"] == key and e["season"] == season and not e["episode"]]
+
+
+def rating(key, season=None):
+    return next((e["rating"] for e in whole(key, season) if e["rating"]), None)
+
+
 def detail(key):
-    seasons = [{"n": n, "name": f"Season {n}" if n else "Specials", "episodes": c, "aired": aired_count(key, n), "seen": seen_count(key, n), "rating": RATINGS.get((key, n))}
+    seasons = [{"n": n, "name": f"Season {n}" if n else "Specials", "episodes": c, "aired": aired_count(key, n), "seen": seen_count(key, n), "rating": rating(key, n)}
                for n, c in EPISODES.get(key, {}).items()]
     left = unseen(key) if seasons else []
     return card(key) | {
         "original": T[key]["title"], "tagline": "Some lights stay on for you.", "backdrop": None,
         "trailer": {"youtube": "invented-id", "name": "Official trailer", "lang": "en"} if key != "movie-6" else None,
         "overview": "On the edge of a small town, somebody keeps a promise longer than anyone asked them to. When a stranger arrives with a suitcase full of maps, the winter gets a good deal louder.",
-        "cast": [{"name": n, "role": r, "photo": None} for n, r in CAST], "rating": RATINGS.get((key, None)), "seasons": seasons,
+        "cast": [{"name": n, "role": r, "photo": None} for n, r in CAST], "rating": rating(key) if seasons else None, "seasons": seasons,
         "next": {"season": left[0][0], "episode": left[0][1], "title": WORDS[(left[0][1] - 1) % len(WORDS)]} if left else None,
         "offers": T[key]["offers"], "entries": [entry_json(e) for e in mine() if e["title"] == key]}
 
@@ -261,8 +270,9 @@ class Handler(BaseHTTPRequestHandler):
                          "air": ago(60 - 7 * e) if AIRED(key, n, e) else (TODAY + timedelta(days=7 * (e - 6))).isoformat(), "runtime": 48, "still": None,
                          "aired": AIRED(key, n, e), "seen": (key, n, e) in SEEN} for e in range(1, EPISODES[key][n] + 1)]
             case ("POST", "titles", key, "rating"):
-                RATINGS[(key, b.get("season"))] = b["rating"]
-                return {}
+                entry = next(iter(whole(key, b.get("season"))), None) or add(key, ago(0), b.get("season"))
+                entry["rating"] = b["rating"]
+                return {"entry": entry_json(entry)}
             case ("GET", "diary"):
                 found = mine(int(query.get("user", 1)))
                 if "month" in query:
@@ -271,7 +281,7 @@ class Handler(BaseHTTPRequestHandler):
                 return {"entries": [entry_json(e) for e in found[start : start + limit]], "next": str(start + limit) if len(found) > start + limit else None}
             case ("POST", "log"):
                 key, at = b["title"], (b.get("season"), b.get("episode"))
-                earlier = unseen(key, at) if at[1] else []
+                earlier = unseen(key, at) if at[1] else [x for x in unseen(key) if at[0] in (None, x[0])] if key in EPISODES else []
                 if b.get("previous"):
                     SEEN.update((key, *x) for x in earlier)
                 if key in LISTED:

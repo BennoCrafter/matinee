@@ -36,10 +36,13 @@ struct EpisodesSection: View {
                     }
                 }
                 .padding(.leading, 16).padding(.trailing, 8).cardBackground(palette)
-                if season.seen > 0 || season.rating != nil {
+                if season.aired > 0 {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("This season").font(.headline)
-                        SavedRating(id: title.card.id, season: season.n, rating: season.rating).id(season.n)
+                        ViewThatFits(in: .horizontal) {
+                            HStack { Text("This season").font(.headline); Spacer(); logSeason(season) }
+                            VStack(alignment: .leading) { Text("This season").font(.headline); logSeason(season) }
+                        }
+                        SavedRating(id: title.card.id, season: season.n, rating: season.rating, entries: title.entries).id(season.n)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 12).cardBackground(palette)
@@ -78,6 +81,7 @@ struct EpisodesSection: View {
             Text("\(season.seen) of \(season.aired)").font(.subheadline).foregroundStyle(.muted).accessibilityHidden(true)
             Menu("Whole season", systemImage: "ellipsis") {
                 let target = LogFlow.Target(card: title.card, season: season.n)
+                logSeason(season)
                 if season.seen < season.aired {
                     Button("Mark the season as seen", systemImage: "eye") { flow.setSeen(target, true, in: session) }
                 }
@@ -89,6 +93,13 @@ struct EpisodesSection: View {
             .disabled(season.aired == 0)
             .logDialogs(flow)
         }
+    }
+
+    private func logSeason(_ season: Season) -> some View {
+        Button(season.n == 0 ? "Log the specials" : "Log season \(season.n)", systemImage: "plus") {
+            flow.logWhole(title.card, season: season.n, of: title.seasons, in: session)
+        }
+        .buttonStyle(.glass)
     }
 
     private func load(_ season: Int) async {

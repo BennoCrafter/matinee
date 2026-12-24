@@ -98,6 +98,8 @@ struct Progress {
         #expect(!hasEarlierUnseen(season: 2, episode: 2, seasons: two, episodes: nil))
         #expect(hasEarlierUnseen(season: 2, episode: 4, seasons: two, episodes: nil))
         #expect(!hasEarlierUnseen(season: 0, episode: 1, seasons: [season(0, seen: 0), season(1, seen: 0)], episodes: nil))
+        #expect(hasUnseen(season: 2, seasons: two) && hasUnseen(season: nil, seasons: two) && !hasUnseen(season: 1, seasons: two))
+        #expect(!hasUnseen(season: 0, seasons: [season(0, seen: 0)]) && !hasUnseen(season: nil, seasons: [season(0, seen: 0)]))
     }
 }
 

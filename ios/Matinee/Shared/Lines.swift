@@ -19,9 +19,14 @@ func episodeLine(_ season: Int, _ episode: Int, _ title: String?) -> Text {
     return Text("\(number) · \(title)")
 }
 
+func seasonName(_ n: Int) -> Text { n == 0 ? Text("Specials") : Text("Season \(n)") }
+
 extension Entry {
-    var episodeText: Text? {
-        guard let season, let episode else { return nil }
+    /// What of a show it is about: an episode, a season or all of it. Nil for a film.
+    var part: Text? {
+        guard title.kind == .tv else { return nil }
+        guard let season else { return Text("Whole show") }
+        guard let episode else { return seasonName(season) }
         return episodeLine(season, episode, episode_title)
     }
 }

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Logging one title or episode, with the questions the contract asks for.
+/// Logging a film, an episode, a season or a whole show, with the questions the contract asks for.
 @Observable
 final class LogFlow {
     struct Target {
@@ -15,6 +15,8 @@ final class LogFlow {
     }
 
     var earlier: Target?
+    /// A season or show with unseen episodes in it.
+    var whole: Target?
     var losing: Losing?
     var failure: Failure?
     private(set) var busy = false
@@ -24,6 +26,12 @@ final class LogFlow {
 
     func log(_ target: Target, earlierUnseen: Bool = false, in session: Session) {
         if earlierUnseen { earlier = target } else { save(target, in: session) }
+    }
+
+    /// One season, or the whole show without `season`.
+    func logWhole(_ card: Card, season: Int? = nil, of seasons: [Season], in session: Session) {
+        let target = Target(card: card, season: season)
+        if hasUnseen(season: season, seasons: seasons) { whole = target } else { save(target, in: session) }
     }
 
     /// From a list, where a show's next episode isn't known yet.
@@ -59,6 +67,7 @@ final class LogFlow {
         session.revision += 1
         // Leaves the check mark its moment before the sheet covers it.
         try? await Task.sleep(for: .milliseconds(350))
+        if target.episode != nil { session.justLogged = logged.entry.id }
         session.editing = logged.entry
     }
 
@@ -110,6 +119,11 @@ nonisolated func hasEarlierUnseen(season: Int, episode: Int, seasons: [Season], 
     return current.seen < min(episode - 1, current.aired)
 }
 
+/// Whether aired episodes of a season, or of the whole show, are unseen. Specials never count.
+nonisolated func hasUnseen(season: Int?, seasons: [Season]) -> Bool {
+    seasons.contains { $0.n > 0 && (season == nil || $0.n == season) && $0.seen < $0.aired }
+}
+
 extension View {
     /// Belongs on the control that was tapped: the dialogs grow out of it.
     func logDialogs(_ flow: LogFlow) -> some View { modifier(LogDialogs(flow: flow)) }
@@ -124,6 +138,11 @@ private struct LogDialogs: ViewModifier {
             .confirmationDialog("Mark the earlier episodes as seen too?", item: $flow.earlier, titleVisibility: .visible) { target in
                 Button("All up to here") { flow.save(target, previous: true, in: session) }
                 Button("Only this one") { flow.save(target, in: session) }
+                Button("Cancel", role: .cancel) {}
+            }
+            .confirmationDialog("Mark all episodes as seen too?", item: $flow.whole, titleVisibility: .visible) { target in
+                Button("Mark all") { flow.save(target, previous: true, in: session) }
+                Button("Only the entry") { flow.save(target, in: session) }
                 Button("Cancel", role: .cancel) {}
             }
             .confirmationDialog("Mark as unseen?", item: $flow.losing, titleVisibility: .visible) { losing in

@@ -77,7 +77,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		04FAFF992762F3DDBDE0B2CE /* MatineeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MatineeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		04FAFF992762F3DDBDE0B2CE /* MatineeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MatineeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		055E207832976D0798D00E52 /* Tour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tour.swift; sourceTree = "<group>"; };
 		0ACF5727C6D2B4571A42B3CE /* Rating.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rating.swift; sourceTree = "<group>"; };
 		1880B80428B7C931E2625C17 /* LanguageModelPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageModelPage.swift; sourceTree = "<group>"; };
@@ -89,7 +89,7 @@
 		3D0A11CF134A01E63B7EB6F8 /* ThemePage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePage.swift; sourceTree = "<group>"; };
 		3DF0A46F4DDC800A4344EA9F /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		43275B5424E3537A764A7455 /* Artwork.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Artwork.swift; sourceTree = "<group>"; };
-		461017C31751C1FD9FA3C892 /* MatineeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MatineeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		461017C31751C1FD9FA3C892 /* MatineeUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MatineeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		498B91D087438B99BCE5816B /* Timeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Timeline.swift; sourceTree = "<group>"; };
 		49B278227C336E04E4A98A99 /* TokensPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokensPage.swift; sourceTree = "<group>"; };
 		5414D02BFE58727F9F2DEBDE /* MoodsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoodsPage.swift; sourceTree = "<group>"; };
@@ -126,7 +126,7 @@
 		E2F0EF57F5A391D0AE9A1EAE /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		EE665CBC20733900337E25E7 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F18C110F949466990CAD2E41 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
-		F36A06A5EBEE5B2EB05F0353 /* Matinee.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Matinee.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F36A06A5EBEE5B2EB05F0353 /* Matinee.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Matinee.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		F59B848B8209BDF8E7163D05 /* ImportPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImportPage.swift; sourceTree = "<group>"; };
 		F8811A6D34B5614622B3BB6F /* EntryLine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntryLine.swift; sourceTree = "<group>"; };
 		F90C1FAF13CFB96C1951E684 /* DiaryCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryCalendar.swift; sourceTree = "<group>"; };
@@ -660,7 +660,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = FL9Y5AAB4D;
 				INFOPLIST_FILE = Matinee/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -757,7 +756,6 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
-				DEVELOPMENT_TEAM = FL9Y5AAB4D;
 				INFOPLIST_FILE = Matinee/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

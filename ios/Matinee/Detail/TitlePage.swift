@@ -108,7 +108,7 @@ struct TitleContent: View {
     @ViewBuilder private func yours(_ title: Title) -> some View {
         if card.kind == .tv { EpisodesSection(title: title) }
         if !title.entries.isEmpty { EntriesSection(entries: title.entries) }
-        if card.kind == .tv { ShowRating(id: card.id, rating: title.rating) }
+        if card.kind == .tv { ShowRating(title: title) }
     }
 }
 
@@ -146,7 +146,7 @@ private struct EntriesSection: View {
                         } else {
                             Text("No date").font(.headline)
                         }
-                        entry.episodeText?.font(.subheadline).foregroundStyle(.muted)
+                        entry.part?.font(.subheadline).foregroundStyle(.muted)
                         EntryNotes(entry: entry)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,38 +163,48 @@ private struct EntriesSection: View {
 }
 
 private struct ShowRating: View {
-    var id: String
-    var rating: Int?
+    var title: Title
     @Environment(\.palette) private var palette
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle("The whole show")
-            SavedRating(id: id, season: nil, rating: rating)
+            SavedRating(id: title.card.id, season: nil, rating: title.rating, entries: title.entries)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16).padding(.vertical, 10).cardBackground(palette)
         }
     }
 }
 
-/// A rating without a diary entry: of a show or one season.
+/// Rates a show or one season as a whole. The server keeps it in a diary entry.
 struct SavedRating: View {
     var id: String
     var season: Int?
     var rating: Int?
+    /// Where to look up the entry that was rated, to offer a mood and note.
+    var entries: [Entry]
     @Environment(Session.self) private var session
     @State private var draft: Int?
+    @State private var rated: Int?
     @State private var failure: Failure?
 
-    init(id: String, season: Int?, rating: Int?) {
+    init(id: String, season: Int?, rating: Int?, entries: [Entry] = []) {
         self.id = id
         self.season = season
         self.rating = rating
+        self.entries = entries
         _draft = State(initialValue: rating)
     }
 
     var body: some View {
-        RatingControl(rating: $draft)
+        VStack(alignment: .leading, spacing: 4) {
+            RatingControl(rating: $draft)
+            // Read from the page: the sheet may have changed it since.
+            if draft != nil, let entry = entries.first(where: { $0.id == rated }) {
+                Button("Add a mood or note", systemImage: "square.and.pencil") { session.editing = entry }
+                    .buttonStyle(.glass).padding(.bottom, 6)
+            }
+        }
             .onChange(of: rating) { draft = rating }
             .task(id: draft) {
                 guard draft != rating else { return }
@@ -211,7 +221,8 @@ struct SavedRating: View {
         if let season { body["season"] = season }
         Task {
             do {
-                try await session.post("titles/\(id)/rating", body)
+                let answer: Rated = try await session.post("titles/\(id)/rating", body)
+                withAnimation { rated = answer.entry.id }
                 session.revision += 1
             } catch {
                 draft = rating

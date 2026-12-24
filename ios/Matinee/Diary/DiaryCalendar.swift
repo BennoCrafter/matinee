@@ -106,7 +106,7 @@ private struct DayCell: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text(Day.date(day) ?? .now, format: .dateTime.day().month(.wide)))
-                .accessibilityValue(entries.map(\.title.title).joined(separator: ", "))
+                .accessibilityValue(spoken)
                 .accessibilityAddTraits(selected ? .isSelected : [])
             } else {
                 RoundedRectangle(cornerRadius: 8).fill(palette.line.color.opacity(0.4)).aspectRatio(2 / 3, contentMode: .fit)
@@ -119,6 +119,11 @@ private struct DayCell: View {
         }
         // Seven columns leave no room for more; the day's list below grows instead.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private var spoken: Text {
+        entries.map { entry in entry.part.map { Text("\(entry.title.title) · \($0)") } ?? Text(verbatim: entry.title.title) }
+            .reduce(nil as Text?) { all, next in all.map { Text("\($0) · \(next)") } ?? next } ?? Text(verbatim: "")
     }
 
     private func badge(_ text: String) -> some View {
