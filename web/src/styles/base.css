@@ -8,6 +8,7 @@
   --control: light-dark(#85858f, #74747f); /* outlines that have to be seen: 3:1 on the background */
   --accent: var(--fg);
   --on-accent: var(--bg);
+  --switch: light-dark(#24784a, #2f915b);
   --danger: light-dark(#b81d2c, #ff8a92);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --spring: linear(0, 0.36 12%, 0.87 25%, 1.09 36%, 1.12 43%, 1.02 62%, 0.99 76%, 1);
@@ -339,29 +340,33 @@ input[type="checkbox"] {
   height: 22px;
   flex: none;
 }
+/* Off is an outline, on is filled, and green in every theme: a pale colour of its own would look switched off. */
 input[role="switch"] {
   appearance: none;
+  display: grid;
+  align-items: center;
   width: 50px;
   height: 30px;
   border-radius: 15px;
-  background: var(--control);
-  padding: 3px;
+  border: 2px solid var(--control);
   cursor: pointer;
 }
 input[role="switch"]::before {
   content: "";
-  display: block;
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 16px;
+  margin-left: 5px;
   border-radius: 50%;
-  background: var(--bg);
+  background: var(--control);
 }
 input[role="switch"]:checked {
-  background: var(--accent);
+  border-color: var(--switch);
+  background: var(--switch);
 }
 input[role="switch"]:checked::before {
-  translate: 20px;
-  background: var(--on-accent);
+  translate: 19px;
+  scale: 1.4;
+  background: #fff;
 }
 input[role="switch"]:disabled {
   opacity: 0.45;

@@ -65,6 +65,48 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+for (const scheme of ["light", "dark"] as const)
+  test(`a switch that is on looks on in every colour in ${scheme}`, async ({ page, open }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await open("/settings/chat");
+    const on = page.getByRole("switch", { name: "Show the chat button" });
+    const off = page.getByRole("switch", { name: "Also what I have already seen" });
+    await expect(on).toBeChecked();
+    /** How colourful the middle of the switch is, and its contrast to the page beside it. */
+    const look = async (which: typeof on, x: number) => {
+      const box = await which.boundingBox();
+      if (!box) throw new Error("no switch");
+      const pixel = async (x: number, y: number) => (await page.screenshot({ clip: { x, y, width: 2, height: 2 } })).toString("base64");
+      const pngs = [await pixel(box.x + x, box.y + 14), await pixel(box.x + x, box.y - 6)];
+      return page.evaluate(async (pngs) => {
+        const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true }) as OffscreenCanvasRenderingContext2D;
+        const [track, page] = await Promise.all(
+          pngs.map(async (png) => {
+            const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+            context.drawImage(image, 0, 0, 1, 1);
+            return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
+          }),
+        );
+        const light = (rgb: number[]) => {
+          const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+        };
+        const [a, b] = [light(track), light(page)];
+        return { colour: Math.max(...track) - Math.min(...track), contrast: Math.max(a, b) / Math.min(a, b) };
+      }, pngs);
+    };
+    for (const color of [null, "#a3243b", "#c2571a", "#a8841c", "#3f7d4e", "#1f7f86", "#2f62b5", "#6b4bb8", "#b0407f", "#ffe9ec", "#fffde0", "#ffffff"]) {
+      await page.evaluate((c) => {
+        document.documentElement.classList.toggle("tinted", !!c);
+        document.documentElement.style.setProperty("--tint", c ?? "");
+      }, color);
+      const lit = await look(on, 12);
+      expect(lit.colour, `on, ${color}`).toBeGreaterThan(70);
+      expect(lit.contrast, `on, ${color}`).toBeGreaterThan(3);
+      expect((await look(off, 34)).colour, `off, ${color}`).toBeLessThan(40);
+    }
+  });
+
 test("the moving background goes on when something on the page changes", async ({ page, open }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await open("/title/tv-1");

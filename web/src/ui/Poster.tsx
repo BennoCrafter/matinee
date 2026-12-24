@@ -7,7 +7,7 @@ import { previews } from "../state/preview";
 export const imageUrl = (size: "w185" | "w500" | "w1280", path: string) => `/img/${size}${path}`;
 
 /** Without a picture, or when it can't be loaded, the title stands in for it. */
-export function Poster(props: { card: Card; size?: "w185" | "w500"; children?: JSX.Element }) {
+export function Poster(props: { card: Pick<Card, "id" | "title" | "poster">; size?: "w185" | "w500"; children?: JSX.Element }) {
   const [broken, setBroken] = createSignal(false);
   return (
     <span class="poster" data-poster={props.card.id}>

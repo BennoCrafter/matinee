@@ -115,3 +115,15 @@ test("a failed save says so and can be repeated", async ({ page, open }) => {
   await sheet(page).getByRole("button", { name: "Not saved, try again" }).click();
   await expect(sheet(page).getByText("Saved")).toBeVisible();
 });
+
+for (const by of ["poster", "name"] as const)
+  test(`the ${by} in the entry sheet opens the title, and what was just typed is saved`, async ({ page, open }) => {
+    await open("/diary");
+    await page.getByRole("button", { name: /Marzipan Heist/ }).first().click();
+    await sheet(page).getByLabel("Note").fill("typed a moment ago");
+    if (by === "poster") await sheet(page).getByRole("link", { name: "Open Marzipan Heist" }).click();
+    else await sheet(page).getByRole("link", { name: "Marzipan Heist", exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Marzipan Heist" })).toBeVisible();
+    await expect(sheet(page)).toBeHidden();
+    await expect(page.locator(".own").getByText("typed a moment ago")).toBeVisible();
+  });

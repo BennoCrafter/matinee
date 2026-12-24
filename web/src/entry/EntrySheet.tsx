@@ -48,7 +48,11 @@ function Sheet(props: { entry: Entry; fresh: boolean }) {
           </Show>
         </TitleLink>
         <div>
-          <h2>{props.entry.title.title}</h2>
+          <h2>
+            <TitleLink card={props.entry.title} onOpen={closeEntry}>
+              {props.entry.title.title}
+            </TitleLink>
+          </h2>
           <p class="muted small">{[entryLine(props.entry), when()].filter(Boolean).join(" · ")}</p>
         </div>
         <button type="button" class="round" aria-label={t("Close")} onClick={closeEntry}>

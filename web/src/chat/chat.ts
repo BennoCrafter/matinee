@@ -1,11 +1,11 @@
 // A conversation with the household's language model. It lives as long as the page is open, the server keeps nothing.
 import { createStore, flush, snapshot } from "solid-js";
 import { api } from "../lib/api";
-import type { ChatAnswer, ChatMessage } from "../lib/types";
+import type { ChatAnswer, ChatMessage, ChatStep } from "../lib/types";
 
-export type Turn = { ask: string; status: string; answer: ChatAnswer | null; error: string; stopped: boolean };
+export type Turn = { ask: string; steps: ChatStep[]; answer: ChatAnswer | null; error: string; stopped: boolean };
 
-const fresh = (ask: string): Turn => ({ ask, status: "", answer: null, error: "", stopped: false });
+const fresh = (ask: string): Turn => ({ ask, steps: [], answer: null, error: "", stopped: false });
 
 /** What the server needs to know; questions that never got an answer are left out. */
 export function messagesOf(turns: Turn[]): ChatMessage[] {
@@ -33,12 +33,18 @@ export function createChat() {
       s.busy = true;
     });
     flush();
-    const change = (patch: Partial<Turn>) => {
-      if (!signal.aborted) setState((s) => void Object.assign(s.turns[s.turns.length - 1], patch));
+    const change = (fn: (turn: Turn) => void) => {
+      if (!signal.aborted) setState((s) => fn(s.turns[s.turns.length - 1]));
     };
-    await api.chat(messagesOf(snapshot(state.turns)), signal, (status) => change({ status })).then(
-      (answer) => change({ answer }),
-      (e: Error) => change({ error: e.message }),
+    const onStep = (step: ChatStep) =>
+      change(({ steps }) => {
+        const known = steps.find((s) => s.id === step.id);
+        if (known) Object.assign(known, step);
+        else steps.push(step);
+      });
+    await api.chat(messagesOf(snapshot(state.turns)), signal, onStep).then(
+      (answer) => change((turn) => void (turn.answer = answer)),
+      (e: Error) => change((turn) => void (turn.error = e.message)),
     );
     if (!signal.aborted) setState((s) => void (s.busy = false));
   }

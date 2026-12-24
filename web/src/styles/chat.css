@@ -184,3 +184,68 @@
     padding-bottom: 104px;
   }
 }
+
+.how {
+  margin-top: 14px;
+}
+.how summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.how summary .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.steps > li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 0.95rem;
+}
+.steps > li > .icon,
+.spinner {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.steps > .bad > .icon {
+  color: var(--danger);
+}
+.spinner {
+  border: 2.5px solid var(--line);
+  border-top-color: var(--fg);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    rotate: 1turn;
+  }
+}
+.steps div > small.muted {
+  display: block;
+}
+.steps ul {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 3px 3px 12px;
+  overflow-x: auto;
+}
+.steps ul a {
+  display: block;
+  width: 44px;
+  border-radius: 6px;
+}
+.steps .poster {
+  border-radius: 6px;
+}
+.steps .poster-name {
+  padding: 4px;
+  font-size: 0.5rem;
+}

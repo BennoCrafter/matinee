@@ -2,11 +2,11 @@ import { expect, test } from "vitest";
 import { lines } from "../lib/api";
 import { messagesOf, type Turn } from "./chat";
 
-const turn = (ask: string, more: Partial<Turn> = {}): Turn => ({ ask, status: "", answer: null, error: "", stopped: false, ...more });
+const turn = (ask: string, more: Partial<Turn> = {}): Turn => ({ ask, steps: [], answer: null, error: "", stopped: false, ...more });
 
 test("the server gets answered questions with their titles, and the new one", () => {
   const card = { id: "movie-1" } as never;
-  const turns = [turn("a", { answer: { text: "A", titles: [{ title: card, reason: "r" }] } }), turn("b", { stopped: true }), turn("c")];
+  const turns = [turn("a", { answer: { text: "A", titles: [{ title: card, reason: "r" }], model: "m", seconds: 1 } }), turn("b", { stopped: true }), turn("c")];
   expect(messagesOf(turns)).toEqual([
     { role: "user", text: "a" },
     { role: "assistant", text: "A", titles: ["movie-1"] },

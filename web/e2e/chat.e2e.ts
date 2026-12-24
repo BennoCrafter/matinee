@@ -5,6 +5,8 @@ const button = (page: Page) => page.getByRole("button", { name: "Ask matinee" })
 const panel = (page: Page) => page.getByRole("dialog", { name: "Ask matinee" });
 const field = (page: Page) => page.getByLabel("Your question");
 
+const step = (id: number, text: string, state: string, more = {}) => ({ type: "step", id, tool: "x", text, state, detail: "", found: null, titles: [], seconds: 0, ...more });
+
 /** Lets the test send the answer line by line, which a fulfilled route can't. */
 async function byHand(page: Page) {
   await page.addInitScript(() => {
@@ -69,7 +71,7 @@ test("ask, get titles, open one, go on talking", async ({ page, open, phone }) =
   await expect(button(page)).toBeFocused();
 });
 
-test("status, stop, a broken answer and trying again", async ({ page, open }) => {
+test("steps, stop, a broken answer and trying again", async ({ page, open }) => {
   const chat = await byHand(page);
   await open("/watchlist");
   await button(page).click();
@@ -78,14 +80,23 @@ test("status, stop, a broken answer and trying again", async ({ page, open }) =>
   await field(page).pressSequentially("second");
   await expect(field(page)).toHaveValue("first line\nsecond");
   await panel(page).getByRole("button", { name: "Send" }).click();
-  await chat.say({ type: "status", text: "Looking up “first”" });
-  await expect(panel(page).getByText("Looking up “first”")).toBeVisible();
-  await chat.say({ type: "status", text: "Choosing the best ones" });
-  await expect(panel(page).getByText("Looking up “first”")).toHaveCount(0);
-  await expect(panel(page).getByText("Choosing the best ones")).toBeVisible();
+  await chat.say(step(1, "Looking up “first”", "running"));
+  const steps = panel(page).locator(".steps > li");
+  await expect(steps).toHaveCount(1);
+  await expect(steps.locator(".spinner")).toBeVisible();
+  await chat.say(step(1, "Looking up “first”", "done", { detail: "Mood: tearjerker", found: 12, seconds: 3.2, titles: [{ id: "movie-10", title: "A Quiet Harbour", year: 2022, poster: "/movie-10.svg" }] }));
+  await expect(steps).toHaveCount(1); // the same step, now finished
+  await expect(steps).toContainText("Mood: tearjerker");
+  await expect(steps).toContainText("12 found · 3 s");
+  await expect(steps.locator(".spinner")).toHaveCount(0);
+  await expect(steps.getByRole("link", { name: "Open A Quiet Harbour" })).toBeVisible();
+  await chat.say(step(2, "Choosing the best ones", "running"));
+  await expect(steps).toHaveCount(2);
   await panel(page).getByRole("button", { name: "Stop" }).click();
   await expect(panel(page).getByText("Stopped.")).toBeVisible();
   expect(await chat.get("stopped")).toBe(1);
+  await expect(panel(page).getByText("Looking up “first”")).toBeHidden(); // folded away
+  await expect(panel(page).locator(".spinner")).toHaveCount(0);
 
   await field(page).fill("again");
   await field(page).press("Enter");
@@ -95,7 +106,7 @@ test("status, stop, a broken answer and trying again", async ({ page, open }) =>
   await chat.end();
   await expect(panel(page).getByText("The answer broke off")).toBeVisible();
   await panel(page).getByRole("button", { name: "Try again" }).click();
-  await chat.say({ type: "answer", text: "Nothing to show, just talk.", titles: [] });
+  await chat.say({ type: "answer", text: "Nothing to show, just talk.", titles: [], model: "m", seconds: 2 });
   await expect(panel(page).getByText("Nothing to show, just talk.")).toBeVisible();
   // the stopped question isn't sent again
   expect(await chat.get("asked")).toEqual([[{ role: "user", text: "first line\nsecond" }], ...Array(3).fill([{ role: "user", text: "again" }])]);
@@ -115,13 +126,52 @@ test("the button keeps clear of the tabs and the end of the page, and can be swi
   expect(credit.y + credit.height).toBeLessThan(round.y);
   if (phone) expect(round.y + round.height).toBeLessThan((await box(".dock")).y);
 
-  await page.goto("/settings/streaming");
+  await button(page).click();
+  await panel(page).getByRole("link", { name: "Chat settings" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Chat" })).toBeVisible();
+  if (phone) await expect(panel(page)).toBeHidden();
+  else await page.keyboard.press("Escape");
   await page.getByRole("switch", { name: "Show the chat button" }).click();
   await expect(button(page)).toHaveCount(0);
 });
 
+test("how it searched stays readable below the answer, and its posters open titles", async ({ page, open, phone }) => {
+  await open("/");
+  await button(page).click();
+  await panel(page).getByRole("button", { name: "Something funny under 100 minutes" }).click();
+  const how = panel(page).locator("details.how");
+  await expect(how.locator("summary")).toHaveText("How I searched · qwen3:8b · 9 s");
+  await expect(how.getByText("Reading your diary")).toBeHidden();
+  await how.locator("summary").click();
+  await expect(how.getByText("Reading your diary")).toBeVisible();
+  await expect(how.getByText("Didn't work")).toHaveCount(1);
+  await how.getByRole("link", { name: "Open Snow on Mars" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Snow on Mars" })).toBeVisible();
+  if (phone) await expect(panel(page)).toBeHidden();
+  else await expect(panel(page)).toBeVisible();
+});
+
+test("the chat's settings save themselves, an admin picks the model", async ({ page, open }) => {
+  await open("/settings/chat");
+  await expect(page.getByRole("progressbar", { name: "Search by meaning" })).toBeVisible();
+  await page.getByRole("switch", { name: "Only what I can watch right now" }).click();
+  await page.getByRole("switch", { name: "Use my diary" }).click();
+  await page.getByRole("radio", { name: "8" }).check({ force: true });
+  await page.getByLabel("Always keep in mind").fill("No horror");
+  await page.getByLabel("Language model").selectOption("gemma3:12b");
+  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(page.getByText("It knows 900 of 900 titles")).toBeVisible({ timeout: 10000 }); // looks again by itself
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByLabel("Always keep in mind")).toHaveValue("No horror");
+  await expect(page.getByLabel("Language model")).toHaveValue("gemma3:12b");
+  await expect(page.getByRole("switch", { name: "Only what I can watch right now" })).toBeChecked();
+  await expect(page.getByRole("switch", { name: "Use my diary" })).not.toBeChecked();
+  await expect(page.getByRole("radio", { name: "8" })).toBeChecked();
+});
+
 test("without a language model there is no chat, and the switches say why", async ({ page, open }) => {
-  await open("/settings/streaming");
+  await open("/settings/chat");
   await page.route("**/api/meta", (route) => route.fulfill({ json: { fields: [], sources: [], providers: [], region: "DE", notifier: false, llm: false } }));
   await page.reload();
   await expect(page.getByRole("switch", { name: "Show the chat button" })).toBeDisabled();

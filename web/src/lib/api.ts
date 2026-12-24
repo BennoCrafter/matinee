@@ -1,5 +1,5 @@
 // The server's JSON API, see docs/api.md.
-import type { Account, Card, ChatAnswer, ChatMessage, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Settings, Status, Title, Token, User } from "./types";
+import type { Account, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Settings, Status, Title, Token, User } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -48,11 +48,11 @@ export async function* lines(response: Response) {
   }
 }
 
-async function chat(messages: ChatMessage[], signal: AbortSignal, onStatus: (text: string) => void): Promise<ChatAnswer> {
+async function chat(messages: ChatMessage[], signal: AbortSignal, onStep: (step: ChatStep) => void): Promise<ChatAnswer> {
   const response = await send("POST", "chat", { messages }, signal);
   try {
     for await (const line of lines(response)) {
-      if (line.type === "status") onStatus(line.text);
+      if (line.type === "step") onStep(line);
       if (line.type === "answer") return line;
       if (line.type === "error") throw new ApiError(line.error, response.status);
     }
@@ -91,6 +91,7 @@ export const api = {
 
   home: () => get<Home>("home"),
   chat,
+  chatStatus: () => get<ChatStatus>("chat/status"),
   watchlist: () => get<Listed[]>("watchlist"),
   list: (title: string, on: boolean, shared: boolean) => post("watchlist", { title, on, ...(shared ? { shared } : {}) }),
 

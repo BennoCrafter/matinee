@@ -2,7 +2,8 @@
 import { createEffect, createSignal, flush, For, Match, onSettled, Show, Switch } from "solid-js";
 import { known, t } from "../lib/i18n";
 import { useLoad } from "../lib/load";
-import type { ChatAnswer, Card } from "../lib/types";
+import { path } from "../lib/router";
+import type { Card, ChatAnswer, ChatStep } from "../lib/types";
 import { meta, settings } from "../state/session";
 import { CardActions } from "../ui/CardActions";
 import { closeOnEscape } from "../ui/escape";
@@ -45,14 +46,20 @@ function Corner() {
       heading.focus();
     }
   };
-  const close = () => {
+  const hide = () => {
     dialog.close();
     setOpen(false);
+  };
+  const close = () => {
+    hide();
     flush();
     button.focus({ preventScroll: true });
   };
   closeOnEscape(open, close);
-  const leave = () => !wide() && close();
+  const leave = () => {
+    if (dialog.open && !wide()) hide();
+  };
+  createEffect(path, leave); // a title opened from in here, or from an entry that lies on top
 
   return (
     <>
@@ -81,6 +88,9 @@ function Corner() {
               {t("New chat")}
             </button>
           </Show>
+          <a class="round" href="/settings/chat" aria-label={t("Chat settings")} onClick={leave}>
+            <Icon name="gear" />
+          </a>
           <button type="button" class="round" aria-label={t("Close")} onClick={close}>
             <Icon name="close" />
           </button>
@@ -108,6 +118,13 @@ function Talk(props: { chat: Chat; onLeave: () => void }) {
     () => {
       const last = box.querySelector<HTMLElement>(".turn:last-of-type");
       if (last) box.scrollTop = last.offsetTop - 12;
+    },
+  );
+  // while it works the newest step stays in sight
+  createEffect(
+    () => ({ busy: props.chat.busy, steps: props.chat.turns.at(-1)?.steps.map((s) => s.titles.length).join() }),
+    ({ busy }) => {
+      if (busy) box.scrollTop = box.scrollHeight;
     },
   );
   return (
@@ -146,10 +163,63 @@ function TurnView(props: { turn: Turn; chat: Chat; onLeave: () => void }) {
           <p class="muted">{t("Stopped.")}</p>
         </Match>
         <Match when={true}>
-          <p class="working">{props.turn.status || t("Thinking")}</p>
+          <Show when={props.turn.steps.length} fallback={<p class="working">{t("Thinking")}</p>}>
+            <Steps steps={props.turn.steps} live />
+          </Show>
         </Match>
       </Switch>
+      <Show when={(props.turn.answer || props.turn.error || props.turn.stopped) && props.turn.steps.length}>
+        <details class="how">
+          <summary class="muted small">
+            <span>{[t("How I searched"), props.turn.answer?.model, props.turn.answer && seconds(props.turn.answer.seconds)].filter(Boolean).join(" · ")}</span>
+            <Icon name="down" />
+          </summary>
+          <Steps steps={props.turn.steps} />
+        </details>
+      </Show>
     </div>
+  );
+}
+
+const seconds = (n: number) => `${Math.max(1, Math.round(n))} s`;
+
+/** live: the answer is still on its way */
+function Steps(props: { steps: ChatStep[]; live?: boolean }) {
+  return (
+    <ol class="steps">
+      <For each={props.steps} keyed={(step) => step.id}>
+        {(step) => (
+          <li class={{ bad: step().state === "failed" }}>
+            <Show when={step().state !== "running" || !props.live} fallback={<i class="spinner" />}>
+              <Icon name={step().state === "done" ? "check" : step().state === "failed" ? "close" : "minus"} />
+            </Show>
+            <div>
+              <span class="step-text">{step().text}</span>
+              <Show when={step().state === "failed"}>
+                <small class="error"> {t("Didn't work")}</small>
+              </Show>
+              <Show when={step().detail}>{(detail) => <small class="muted">{detail()}</small>}</Show>
+              <Show when={step().titles.length}>
+                <ul>
+                  <For each={step().titles} keyed={(title) => title.id}>
+                    {(title) => (
+                      <li>
+                        <a href={`/title/${title().id}`} aria-label={t("Open {title}", { title: title().title })} title={title().title}>
+                          <Poster card={title()} size="w185" />
+                        </a>
+                      </li>
+                    )}
+                  </For>
+                </ul>
+              </Show>
+            </div>
+            <small class="muted">
+              {[step().found !== null && t("{n} found", { n: step().found ?? 0 }), step().state !== "running" && step().seconds >= 1 && seconds(step().seconds)].filter(Boolean).join(" · ")}
+            </small>
+          </li>
+        )}
+      </For>
+    </ol>
   );
 }
 

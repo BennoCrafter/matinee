@@ -132,4 +132,5 @@ export const deServer: Record<string, string> = {
     "Damit findet der Chat Titel nach ihrem Inhalt, zum Beispiel embeddinggemma. Leer: Er sucht nur nach Fakten und Namen.",
   "{model} and {search} answered": "{model} und {search} haben geantwortet",
   "The answer broke off": "Die Antwort ist abgebrochen",
+  "Say what to look for": "Sag, wonach gesucht werden soll",
 };

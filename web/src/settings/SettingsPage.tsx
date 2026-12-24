@@ -8,6 +8,7 @@ import { Safe } from "../ui/Safe";
 import { About } from "./About";
 import { Account } from "./Account";
 import { Appearance } from "./Appearance";
+import { ChatSettings } from "./ChatSettings";
 import { DiarySettings } from "./DiarySettings";
 import { LetterboxdImport } from "./LetterboxdImport";
 import { Notifications } from "./Notifications";
@@ -21,6 +22,7 @@ type Section = { slug: string; label: () => string; admin?: boolean; view: Compo
 const SECTIONS: Section[] = [
   { slug: "appearance", label: () => t("Appearance"), view: Appearance },
   { slug: "streaming", label: () => t("Streaming and suggestions"), view: Streaming },
+  { slug: "chat", label: () => t("Chat"), view: ChatSettings },
   { slug: "diary", label: () => t("Diary and moods"), view: DiarySettings },
   { slug: "notifications", label: () => t("Notifications"), view: Notifications },
   { slug: "import", label: () => t("Letterboxd import"), view: LetterboxdImport },

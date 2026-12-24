@@ -81,6 +81,11 @@ export type Settings = {
   jellyfin: string | null;
   ai: boolean;
   chat: boolean;
+  chat_diary: boolean;
+  chat_available: boolean;
+  chat_seen: boolean;
+  chat_count: 3 | 5 | 8;
+  chat_note: string;
   notify: Notify;
 };
 
@@ -95,7 +100,19 @@ export type Status = { version: string; setup: boolean; me: Me | null };
 export type Reason = { type: "liked"; title: string } | { type: "shared" } | { type: "listed" } | { type: "text"; text: string };
 export type Suggestion = { title: Card; reason: Reason };
 export type ChatMessage = { role: "user" | "assistant"; text: string; titles?: string[] };
-export type ChatAnswer = { text: string; titles: { title: Card; reason: string }[] };
+/** One thing the chat does; the same id comes again when it is finished. */
+export type ChatStep = {
+  id: number;
+  tool: string;
+  text: string;
+  state: "running" | "done" | "failed";
+  detail: string;
+  found: number | null;
+  titles: Pick<Card, "id" | "title" | "year" | "poster">[];
+  seconds: number;
+};
+export type ChatAnswer = { text: string; titles: { title: Card; reason: string }[]; model: string; seconds: number };
+export type ChatStatus = { model: string; models: string[]; embed_model: string; known: number; total: number; building: boolean };
 export type UpNext = { title: Card; season: number; episode: number; episode_title: string; left: number };
 export type Home = { next: UpNext[]; tonight: Suggestion[]; recent: Entry[] };
 export type Listed = { title: Card; mine: boolean; shared: boolean; added: string };
