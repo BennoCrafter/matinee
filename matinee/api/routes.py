@@ -17,6 +17,7 @@ class Request:
     token: str
     query: dict[str, str]
     body: Any  # parsed JSON, or bytes for a zip
+    origin: str = ""  # how the client reached us, like http://minibob:8017
     path: list[str] = field(default_factory=list)  # the groups of the route's pattern
 
 
@@ -189,7 +190,33 @@ def meta(r: Request):
         "sources": [{"source": s.name, "label": s.label, "description": s.description, "ready": s.ready()} for s in plugins.active("source")],
         "providers": streaming.services() if plugins.get("service", "tmdb").ready() else [],
         "region": tmdb.region(),
+        "notifier": any(n.ready() for n in plugins.active("notifier")),
     }  # fmt: skip
+
+
+@route("GET", "/api/jellyfin/accounts")
+def jellyfin_accounts(r: Request):
+    jellyfin = plugins.get("source", "jellyfin")
+    if not (jellyfin.enabled() and jellyfin.ready()):
+        return []
+    taken = users.jellyfin_accounts(but=r.me["id"])
+    return [a for a in jellyfin.accounts() if a["id"] not in taken]
+
+
+@route("GET", "/api/tokens")
+def tokens(r: Request):
+    return users.tokens(r.me["id"])
+
+
+@route("POST", "/api/tokens")
+def create_token(r: Request):
+    return {"token": users.create_token(r.me["id"], r.body.get("name")), "url": f"{r.origin}/mcp"}
+
+
+@route("DELETE", r"/api/tokens/(\d{1,15})")
+def revoke_token(r: Request):
+    users.revoke_token(r.me["id"], int(r.path[0]))
+    return users.tokens(r.me["id"])
 
 
 @route("GET", "/api/plugins", ADMIN)

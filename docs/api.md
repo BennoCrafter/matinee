@@ -52,7 +52,7 @@ type Entry = {
   date: string | null;        // null: seen, but no idea when (imports)
   rating: number | null; moods: string[]; note: string; tags: string[];
   fields: Record<string, string>; // plugin fields by key, e.g. {"who": "Ben", "where": "Cinema"}
-  source: string;             // "manual" | "letterboxd" | "jellyfin"
+  source: string;             // "manual" | "letterboxd" | "jellyfin" | "claude"
 };
 
 type Settings = {             // per person

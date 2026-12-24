@@ -7,7 +7,7 @@ from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
-from matinee.api import images
+from matinee.api import images, mcp
 from matinee.api.routes import ADMIN, PUBLIC, ROUTES, Answer, Request
 from matinee.net import ServiceError
 from matinee.store import users
@@ -28,11 +28,15 @@ class Handler(SimpleHTTPRequestHandler):
             return self.image(path)
         if path.startswith("/api/"):
             return self.api()
+        if path == "/mcp":
+            return self.send(Answer({"error": "Use POST"}, 405))  # we never start a stream
         if "." not in path.rsplit("/", 1)[-1]:
             self.path = "/index.html"  # the web app's own pages, like /title/movie-603
         super().do_GET()
 
     def do_POST(self):
+        if urlparse(self.path).path == "/mcp":
+            return self.mcp()
         self.api()
 
     def do_DELETE(self):
@@ -55,6 +59,10 @@ class Handler(SimpleHTTPRequestHandler):
         except CookieError:
             return ""
         return cookie.value if cookie else ""
+
+    def origin(self) -> str:
+        proto = self.headers.get("X-Forwarded-Proto", "http")
+        return f"{'https' if proto == 'https' else 'http'}://{self.headers.get('Host', 'localhost')}"
 
     def body(self) -> object:
         length = self.headers.get("Content-Length") or "0"
@@ -100,11 +108,23 @@ class Handler(SimpleHTTPRequestHandler):
         if who == ADMIN and not me["admin"]:
             raise PermissionError("Only an admin can do this")
         body = self.body() if self.command != "GET" else {}
-        result = handler(Request(me, token, dict(parse_qsl(url.query)), body, list(m.groups())))
+        result = handler(
+            Request(me, token, dict(parse_qsl(url.query)), body, self.origin(), list(m.groups()))
+        )
         return result if isinstance(result, Answer) else Answer(result)
 
+    def mcp(self) -> None:
+        me = users.by_access_token(self.token())
+        if not me:
+            return self.send(Answer({"error": "This needs an access token from matinee's settings"}, 401))
+        try:
+            answer = mcp.handle(me, self.body())
+        except ValueError:
+            answer = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}}
+        self.send(Answer(answer) if answer else Answer(None, 202))
+
     def send(self, answer: Answer) -> None:
-        data = json.dumps(answer.body, ensure_ascii=False).encode()
+        data = b"" if answer.status == 202 else json.dumps(answer.body, ensure_ascii=False).encode()
         self.send_response(answer.status)
         if answer.token is not None:
             age = users.SESSION_DAYS * 86400 if answer.token else 0
