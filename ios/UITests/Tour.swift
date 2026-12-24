@@ -105,9 +105,15 @@ final class Tour: XCTestCase {
         let large = poster.frame.width
         XCTAssertGreaterThan(large, small)
         shot("67-pinched")
-        poster.pinch(withScale: 0.5, velocity: -2)
+        // In the middle size: a poster as wide as the screen would put a finger on the bars.
+        menu.tap()
+        app.buttons["Smaller posters"].firstMatch.tap()
+        app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.85)).tap()
         Thread.sleep(forTimeInterval: 1)
-        XCTAssertLessThan(poster.frame.width, large)
+        let middle = poster.frame.width
+        poster.pinch(withScale: 0.5, velocity: -1)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertLessThan(poster.frame.width, middle)
         shot("68-back")
     }
 
