@@ -87,7 +87,7 @@ function Next(props: { next: UpNext }) {
 function Welcome() {
   return (
     <div class="welcome">
-      <p>{t("Search for the last film or episode you watched and tap the check. That's your first diary entry.")}</p>
+      <p>{t("Search for the last film or episode you watched and tap the plus. That's your first diary entry.")}</p>
       <div class="actions">
         <Show when={!settings().services.length}>
           <a class="button quiet" href="/settings/streaming">

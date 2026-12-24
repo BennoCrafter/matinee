@@ -30,7 +30,7 @@ test("log a film from the search on Start, rate it, find it in the diary", async
 
 test("the rating works with the keyboard and can be cleared", async ({ page, open }) => {
   await open("/title/movie-10");
-  await page.getByRole("button", { name: "Watched", exact: true }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
   const slider = sheet(page).getByRole("slider", { name: "Rating" });
   await slider.focus();
   await page.keyboard.press("ArrowRight");
@@ -109,7 +109,7 @@ test("deleting: a plain entry can be undone, a rated one asks first", async ({ p
 
 test("a failed save says so and can be repeated", async ({ page, open }) => {
   await open("/title/movie-10");
-  await page.getByRole("button", { name: "Watched", exact: true }).click();
+  await page.getByRole("button", { name: "Log", exact: true }).click();
   await page.route("**/api/entries/*", (route) => route.fulfill({ status: 400, json: { error: "Something went wrong" } }), { times: 1 });
   await rate(page, 10);
   await sheet(page).getByRole("button", { name: "Not saved, try again" }).click();
@@ -127,3 +127,27 @@ for (const by of ["poster", "name"] as const)
     await expect(sheet(page)).toBeHidden();
     await expect(page.locator(".own").getByText("typed a moment ago")).toBeVisible();
   });
+
+test("the title page keeps what is done apart from what can be done", async ({ page, open }) => {
+  await open("/title/movie-10");
+  const status = page.locator(".seen-line");
+  const log = page.getByRole("button", { name: "Log", exact: true });
+  await expect(log).toBeVisible();
+  await expect(status).toHaveCount(0);
+  await log.click(); // one tap, and it is in the diary
+  await expect(status).toContainText(/^Seen on \d+ \w+ \d{4}$/);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Log again" })).toBeVisible();
+  await expect(log).toHaveCount(0);
+
+  await page.goto("/title/movie-12"); // two entries, one without a date
+  await expect(status).toContainText("2 times");
+  await expect(status.getByRole("img", { name: "4.5 out of 5 stars" })).toBeVisible();
+
+  await page.goto("/title/tv-1");
+  await expect(status).toContainText(/^S2 E1 seen on /);
+  await page.getByRole("button", { name: "Log S2 E2" }).click();
+  await expect(status).toContainText(/^S2 E2 seen on /);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Log S2 E3" })).toBeVisible();
+});

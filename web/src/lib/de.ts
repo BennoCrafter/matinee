@@ -51,8 +51,8 @@ export const de: Record<string, string> = {
   "Something funny under 100 minutes": "Etwas Lustiges unter 100 Minuten",
   "On your shared list": "Auf eurer gemeinsamen Liste",
   "On your watchlist": "Auf deiner Watchlist",
-  "Search for the last film or episode you watched and tap the check. That's your first diary entry.":
-    "Such den letzten Film oder die letzte Folge, die du gesehen hast, und tippe auf den Haken. Das ist dein erster Eintrag.",
+  "Search for the last film or episode you watched and tap the plus. That's your first diary entry.":
+    "Such den letzten Film oder die letzte Folge, die du gesehen hast, und tippe auf das Plus. Das ist dein erster Eintrag.",
   "Choose your streaming services": "Streamingdienste auswählen",
   "Import from Letterboxd": "Aus Letterboxd importieren",
   "What did you watch?": "Was hast du gesehen?",
@@ -114,9 +114,14 @@ export const de: Record<string, string> = {
   "Entry deleted": "Eintrag gelöscht",
 
   // title page
-  Watched: "Gesehen",
-  "Watched again": "Nochmal gesehen",
-  "{episode} watched": "{episode} gesehen",
+  Log: "Eintragen",
+  "Log again": "Nochmal eintragen",
+  "Log {episode}": "{episode} eintragen",
+  "Log {title} again": "{title} nochmal eintragen",
+  "Seen on {date}": "Gesehen am {date}",
+  "{what} seen on {date}": "{what} gesehen am {date}",
+  "{what} seen": "{what} gesehen",
+  "{n} times": "{n}-mal",
   "Your rating of the show": "Deine Bewertung der Serie",
   "Your rating of {season}": "Deine Bewertung für {season}",
   "Where to watch": "Wo es läuft",

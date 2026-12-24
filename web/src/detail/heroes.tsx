@@ -1,12 +1,12 @@
 import { Show } from "solid-js";
-import { cardLine, episodeCode } from "../lib/format";
+import { cardLine, episodeCode, formatDate } from "../lib/format";
 import { t } from "../lib/i18n";
 import type { Card, Title } from "../lib/types";
 import { logFilm, logNext, rate } from "../state/actions";
 import { createBusy, ListButton } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { imageUrl, Poster } from "../ui/Poster";
-import { RatingInput } from "../ui/Rating";
+import { Rating, RatingInput } from "../ui/Rating";
 
 /** title: null while the page still shows what the list already knew */
 type Props = { card: Card; title: Title | null; onRate: (rating: number | null) => void };
@@ -53,8 +53,38 @@ function Heading(props: Props) {
     <>
       <h1>{props.card.title}</h1>
       <p class="muted">{cardLine(props.card)}</p>
+      <SeenLine {...props} />
       <Show when={props.title?.tagline}>{(text) => <p class="tagline">{text()}</p>}</Show>
     </>
+  );
+}
+
+/** What is already in the diary: a state, so it never looks like a button. */
+function SeenLine(props: Props) {
+  const film = () => props.card.kind === "movie";
+  const entries = () => props.title?.entries ?? []; // newest first, undated last
+  const text = () => {
+    const last = entries()[0];
+    const date = last?.date && formatDate(last.date, { day: "numeric", month: "short", year: "numeric" });
+    if (props.card.seen) return date ? t("Seen on {date}", { date }) : t("Seen");
+    if (film() || !last || last.season === null) return "";
+    const what = last.episode === null ? t("Season {n}", { n: last.season }) : episodeCode(last.season, last.episode);
+    return date ? t("{what} seen on {date}", { what, date }) : t("{what} seen", { what });
+  };
+  const rating = () => (film() ? entries().find((e) => e.rating)?.rating : null); // a show has its stars below
+  return (
+    <Show when={text()}>
+      <p class="seen-line">
+        <span>
+          <Icon name="check" />
+          {text()}
+        </span>
+        <Show when={film() && entries().length > 1}>
+          <span class="muted">{t("{n} times", { n: entries().length })}</span>
+        </Show>
+        <Show when={rating()}>{(value) => <Rating value={value()} />}</Show>
+      </p>
+    </Show>
   );
 }
 
@@ -75,10 +105,10 @@ function Actions(props: Props) {
     <div class="hero-actions">
       <div class="actions">
         <Show when={film() || next()}>
-          <button type="button" class={["button", { busy: busy() }]} onClick={() => run(log)}>
-            <Icon name="check" />
-            <Show when={next()} fallback={props.card.seen ? t("Watched again") : t("Watched")}>
-              {(n) => <>{t("{episode} watched", { episode: episodeCode(n().season, n().episode) })}</>}
+          <button type="button" class={["button", { quiet: film() && props.card.seen, busy: busy() }]} onClick={() => run(log)}>
+            <Icon name="plus" />
+            <Show when={next()} fallback={props.card.seen ? t("Log again") : t("Log")}>
+              {(n) => <>{t("Log {episode}", { episode: episodeCode(n().season, n().episode) })}</>}
             </Show>
           </button>
         </Show>

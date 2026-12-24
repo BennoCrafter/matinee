@@ -6,12 +6,17 @@ import { SaveTick, Tick } from "./buttons";
 
 /** Save and log, next to a title in a list. */
 export function CardActions(props: { card: Card; onLog?: () => void }) {
+  const label = () => {
+    const { kind, seen, title } = props.card;
+    if (kind === "tv") return t("Log the next episode of {title}", { title });
+    return seen ? t("Log {title} again", { title }) : t("Log {title}", { title });
+  };
   return (
     <>
       <SaveTick card={props.card} />
       <Show when={props.card.kind === "movie" || !props.card.seen} fallback={<span class="tick-space" />}>
         <Tick
-          label={props.card.kind === "tv" ? t("Log the next episode of {title}", { title: props.card.title }) : t("Log {title}", { title: props.card.title })}
+          label={label()}
           onTap={async () => {
             props.onLog?.();
             await logCard(props.card);

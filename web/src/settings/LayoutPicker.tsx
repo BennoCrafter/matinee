@@ -66,8 +66,8 @@ function Mock(props: { layout: Layout; title: Title | null }) {
       </span>
       <span class="mock-buttons">
         <i>
-          <Icon name="check" />
-          {t("Watched")}
+          <Icon name="plus" />
+          {t("Log")}
         </i>
         <i>
           <Icon name="save" />

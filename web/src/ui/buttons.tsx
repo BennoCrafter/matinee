@@ -1,5 +1,5 @@
-// The two buttons that follow a title around: seen, and on the watchlist.
-import { createSignal } from "solid-js";
+// The two buttons that follow a title around: log it, and on the watchlist.
+import { createSignal, Show } from "solid-js";
 import { t } from "../lib/i18n";
 import type { Card } from "../lib/types";
 import { setListed } from "../state/actions";
@@ -20,6 +20,7 @@ export function createBusy() {
   return { busy, run };
 }
 
+/** With `on` it shows whether something is seen, without it is an action: only what is seen gets a check mark. */
 export function Tick(props: { label: string; on?: boolean; disabled?: boolean; onTap: () => Promise<unknown> }) {
   const { busy, run } = createBusy();
   return (
@@ -27,11 +28,14 @@ export function Tick(props: { label: string; on?: boolean; disabled?: boolean; o
       type="button"
       class={["tick", { on: !!props.on, busy: busy() }]}
       aria-label={props.label}
+      title={props.label}
       aria-pressed={props.on === undefined ? undefined : props.on ? "true" : "false"}
       disabled={props.disabled}
       onClick={() => run(() => props.onTap())}
     >
-      <Icon name="check" />
+      <Show when={props.on !== false}>
+        <Icon name={props.on ? "check" : "plus"} />
+      </Show>
     </button>
   );
 }
@@ -50,7 +54,7 @@ function createListed(card: () => Card, shared: boolean) {
 export function SaveTick(props: { card: Card }) {
   const { on, toggle } = createListed(() => props.card, false);
   return (
-    <button type="button" class={["tick", { on: on() }]} aria-pressed={on() ? "true" : "false"} aria-label={t("{title} on the watchlist", { title: props.card.title })} onClick={toggle}>
+    <button type="button" class={["tick", { on: on() }]} aria-pressed={on() ? "true" : "false"} aria-label={t("{title} on the watchlist", { title: props.card.title })} title={t("{title} on the watchlist", { title: props.card.title })} onClick={toggle}>
       <Icon name="save" />
     </button>
   );
