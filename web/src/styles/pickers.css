@@ -128,6 +128,8 @@
   container-type: inline-size;
   display: grid;
   align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: max-content;
   aspect-ratio: 10 / 16;
   overflow: hidden;
   border-radius: 18px 0 0 18px;
@@ -147,6 +149,7 @@
   z-index: -1;
   inset: 0;
   margin: 0;
+  width: 100%;
   scale: 1.4;
   filter: blur(14px) saturate(1.5);
   opacity: 0.26;
@@ -240,6 +243,12 @@
   font-size: 4.5cqw;
   line-height: 1.35;
 }
+.mock-plot span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
 .mock-poster .mock-picture {
   width: 52cqw;
   aspect-ratio: 2 / 3;
@@ -259,14 +268,12 @@
 }
 .mock-stage .mock-plot {
   order: 1;
-  max-height: 28cqw;
-  overflow: hidden;
 }
 .mock-stage .mock-watch {
   order: 2;
 }
 .mock-compact {
-  grid-template-columns: 34cqw 1fr;
+  grid-template-columns: 41% minmax(0, 1fr);
 }
 .mock-compact > * {
   grid-column: 1 / -1;
@@ -284,10 +291,6 @@
 }
 .mock-compact .mock-watch {
   order: 1;
-}
-.mock-compact .mock-plot {
-  max-height: 20cqw;
-  overflow: hidden;
 }
 
 @media (min-width: 860px) {

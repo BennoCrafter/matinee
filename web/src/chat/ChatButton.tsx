@@ -202,29 +202,29 @@ function Steps(props: { steps: ChatStep[]; live?: boolean }) {
             <Show when={step().state !== "running" || !props.live} fallback={<i class="spinner" />}>
               <Icon name={step().state === "done" ? "check" : step().state === "failed" ? "close" : "minus"} />
             </Show>
-            <div>
-              <span class="step-text">{step().text}</span>
+            <span class="step-text" title={step().text}>
+              {step().text}
               <Show when={step().state === "failed"}>
                 <small class="error"> {t("Didn't work")}</small>
               </Show>
-              <Show when={step().detail}>{(detail) => <small class="muted">{detail()}</small>}</Show>
-              <Show when={step().titles.length}>
-                <ul>
-                  <For each={step().titles} keyed={(title) => title.id}>
-                    {(title) => (
-                      <li>
-                        <a href={`/title/${title().id}`} aria-label={t("Open {title}", { title: title().title })} title={title().title}>
-                          <Poster card={title()} size="w185" />
-                        </a>
-                      </li>
-                    )}
-                  </For>
-                </ul>
-              </Show>
-            </div>
+            </span>
             <small class="muted">
               {[step().found !== null && t("{n} found", { n: step().found ?? 0 }), step().state !== "running" && step().seconds >= 1 && seconds(step().seconds)].filter(Boolean).join(" · ")}
             </small>
+            <Show when={step().detail}>{(detail) => <small class="muted step-more">{detail()}</small>}</Show>
+            <Show when={step().titles.length}>
+              <ul class="step-more">
+                <For each={step().titles} keyed={(title) => title.id}>
+                  {(title) => (
+                    <li>
+                      <a href={`/title/${title().id}`} aria-label={t("Open {title}", { title: title().title })} title={title().title}>
+                        <Poster card={title()} size="w185" />
+                      </a>
+                    </li>
+                  )}
+                </For>
+              </ul>
+            </Show>
           </li>
         )}
       </For>

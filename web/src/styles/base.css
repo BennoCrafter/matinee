@@ -346,6 +346,12 @@ section > h2 {
   color: var(--muted);
   opacity: 1;
 }
+/* Safari draws its own small one otherwise */
+select.input {
+  appearance: none;
+  padding-right: 40px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E") right 12px center / 18px no-repeat;
+}
 textarea.input {
   resize: vertical;
   field-sizing: content;

@@ -8,6 +8,7 @@ export default defineConfig({
   // FAKE=1 answers /api and /img from memory with invented titles, no Python needed
   plugins: [solid(), process.env.FAKE ? fakeServer() : null],
   server: process.env.FAKE ? {} : { proxy: { "/api": server, "/img": server } },
-  build: { target: "es2023" },
+  // the browsers that know light-dark() and oklch(from …): rewritten for older ones, the previews of both modes break
+  build: { target: "es2023", cssTarget: ["chrome125", "safari18", "firefox128"] },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });

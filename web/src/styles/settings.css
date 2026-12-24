@@ -228,8 +228,8 @@ progress {
 @media (min-width: 860px) {
   .settings {
     display: grid;
-    grid-template-columns: 220px minmax(0, 700px);
-    gap: 50px;
+    grid-template-columns: 236px minmax(0, 700px);
+    gap: 40px;
   }
   .settings-list h1 {
     font-size: 1.5rem;
