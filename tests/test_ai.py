@@ -31,11 +31,11 @@ def test_it_lists_models_and_knows_what_they_are_for(me, web):
 
 
 def test_a_key_is_never_shown_or_sent_elsewhere(me, web):
-    saved = me.post("/api/ai", {"chat": {"url": "https://cloud/v1", "key": "secret", "model": "gpt"}, "embed": {"url": "http://home:11434", "model": "gemma-e"}})  # fmt: skip
+    saved = me.post("/api/ai", {"chat": {"url": "https://cloud/v1", "key": "k-4711", "model": "gpt"}, "embed": {"url": "http://home:11434", "model": "gemma-e"}})  # fmt: skip
     assert saved["chat"] == {"url": "https://cloud/v1", "has_key": True, "model": "gpt"}
-    assert "secret" not in str(saved) + str(me.get("/api/plugins"))
+    assert "k-4711" not in str(saved) + str(me.get("/api/plugins"))
     me.post("/api/ai/models", {"part": "chat", "url": "https://cloud/v1/"})
-    assert web[-1] == ("https://cloud/v1/models", "Bearer secret")
+    assert web[-1] == ("https://cloud/v1/models", "Bearer k-4711")
     me.post("/api/ai/models", {"part": "chat", "url": "https://evil/v1"})
     assert web[-1] == ("https://evil/v1/models", None)
     me.post("/api/ai/models", {"part": "embed", "url": "http://home:11434"})
