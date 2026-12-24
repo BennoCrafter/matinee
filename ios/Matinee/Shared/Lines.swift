@@ -1,0 +1,47 @@
+import SwiftUI
+
+extension Card {
+    /// "2016 · 1h 56m · Drama · Mystery"
+    func facts(_ locale: Locale, genres count: Int = 3) -> String {
+        var parts = [String]()
+        if let year { parts.append(String(year)) }
+        if let runtime, runtime > 0 {
+            parts.append(Duration.seconds(runtime * 60).formatted(.units(allowed: [.hours, .minutes], width: .narrow).locale(locale)))
+        }
+        return (parts + genres.prefix(count)).joined(separator: " · ")
+    }
+}
+
+/// "S1 E4 · The Letter"
+func episodeLine(_ season: Int, _ episode: Int, _ title: String?) -> Text {
+    let number = Text("S\(season) E\(episode)")
+    guard let title, !title.isEmpty else { return number }
+    return Text("\(number) · \(title)")
+}
+
+extension Entry {
+    var episodeText: Text? {
+        guard let season, let episode else { return nil }
+        return episodeLine(season, episode, episode_title)
+    }
+}
+
+extension Home.Reason {
+    var text: Text {
+        switch type {
+        case "liked": Text("Because you liked \(title ?? "")")
+        case "shared": Text("On your shared list")
+        default: Text("On your watchlist")
+        }
+    }
+}
+
+struct SectionTitle: View {
+    var title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) { self.title = title }
+
+    var body: some View {
+        Text(title).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+    }
+}

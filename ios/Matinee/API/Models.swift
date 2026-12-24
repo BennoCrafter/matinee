@@ -1,0 +1,315 @@
+import Foundation
+
+// The types of docs/api.md.
+
+nonisolated enum Kind: String, Codable, Sendable {
+    case movie, tv
+}
+
+nonisolated struct Card: Codable, Hashable, Identifiable, Sendable {
+    var id: String
+    var kind: Kind
+    var title: String
+    var year: Int?
+    var poster: String?
+    var runtime: Int?
+    var genres: [String]
+    var watch: Offer?
+    var listed: Bool
+    var shared: Bool
+    var seen: Bool
+}
+
+nonisolated struct Offer: Codable, Hashable, Sendable {
+    enum Kind: String, Codable, Sendable {
+        case library, stream, free, rent, buy, search, unknown
+
+        // A newer server may add types; one of them must not make the whole title unreadable.
+        init(from decoder: any Decoder) throws {
+            self = Kind(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+        }
+    }
+
+    var source: String
+    var label: String
+    var url: String?
+    var logo: String?
+    var mine: Bool
+    var type: Kind
+}
+
+nonisolated struct Season: Codable, Hashable, Identifiable, Sendable {
+    var n: Int
+    var name: String
+    var episodes: Int
+    var aired: Int
+    var seen: Int
+    var rating: Int?
+    var id: Int { n }
+}
+
+nonisolated struct Episode: Codable, Hashable, Identifiable, Sendable {
+    var n: Int
+    var title: String
+    var overview: String
+    var air: String?
+    var runtime: Int?
+    var still: String?
+    var aired: Bool
+    var seen: Bool
+    var id: Int { n }
+}
+
+nonisolated struct Title: Decodable, Sendable {
+    struct Person: Decodable, Hashable, Sendable {
+        var name: String
+        var role: String
+        var photo: String?
+    }
+
+    struct Next: Decodable, Hashable, Sendable {
+        var season: Int
+        var episode: Int
+        var title: String
+    }
+
+    var card: Card
+    var original: String
+    var tagline: String
+    var overview: String
+    var backdrop: String?
+    var cast: [Person]
+    var rating: Int?
+    var seasons: [Season]
+    var next: Next?
+    var offers: [Offer]
+    var entries: [Entry]
+
+    enum CodingKeys: String, CodingKey {
+        case original, tagline, overview, backdrop, cast, rating, seasons, next, offers, entries
+    }
+
+    init(from decoder: any Decoder) throws {
+        card = try Card(from: decoder)
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        original = try c.decode(String.self, forKey: .original)
+        tagline = try c.decode(String.self, forKey: .tagline)
+        overview = try c.decode(String.self, forKey: .overview)
+        backdrop = try c.decodeIfPresent(String.self, forKey: .backdrop)
+        cast = try c.decode([Person].self, forKey: .cast)
+        rating = try c.decodeIfPresent(Int.self, forKey: .rating)
+        seasons = try c.decode([Season].self, forKey: .seasons)
+        next = try c.decodeIfPresent(Next.self, forKey: .next)
+        offers = try c.decode([Offer].self, forKey: .offers)
+        entries = try c.decode([Entry].self, forKey: .entries)
+    }
+}
+
+nonisolated struct Entry: Codable, Hashable, Identifiable, Sendable {
+    var id: Int
+    var title: Card
+    var season: Int?
+    var episode: Int?
+    var episode_title: String?
+    var date: String?
+    var rating: Int?
+    var moods: [String]
+    var note: String
+    var tags: [String]
+    var fields: [String: String]
+    var source: String
+
+    /// Deleting it would lose something the person typed or rated.
+    var hasDetails: Bool {
+        rating != nil || !moods.isEmpty || !note.isEmpty || !tags.isEmpty || fields.values.contains { !$0.isEmpty }
+    }
+}
+
+nonisolated struct Settings: Codable, Equatable, Sendable {
+    enum Scale: String, Codable, Sendable { case stars, ten }
+    enum Detail: String, Codable, Sendable { case poster, stage, compact }
+
+    struct Theme: Codable, Equatable, Sendable {
+        var color: String?
+
+        // Swift leaves nil out, but the server needs the null to go back to neutral.
+        func encode(to encoder: any Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(color, forKey: .color)
+        }
+    }
+
+    struct Source: Codable, Hashable, Identifiable, Sendable {
+        var source: String
+        var on: Bool
+        var id: String { source }
+    }
+
+    struct Mood: Codable, Hashable, Sendable {
+        var emoji: String
+        var label: String
+    }
+
+    var lang: String
+    var scale: Scale
+    var detail: Detail
+    var theme: Theme
+    var services: [Int]
+    var watch: [Source]
+    var moods: [Mood]
+    var `public`: Bool
+    var jellyfin: String?
+    var notify: Notify
+
+    struct Notify: Codable, Equatable, Sendable {
+        var episode: Bool
+        var season: Bool
+        var rating: Bool
+    }
+}
+
+nonisolated struct Me: Codable, Equatable, Sendable {
+    var id: Int
+    var name: String
+    var admin: Bool
+    var settings: Settings
+}
+
+nonisolated struct Status: Codable, Sendable {
+    var version: String
+    var setup: Bool
+    var me: Me?
+}
+
+nonisolated struct Login: Decodable, Sendable {
+    var token: String
+    var me: Me
+}
+
+nonisolated struct Person: Decodable, Hashable, Identifiable, Sendable {
+    var id: Int
+    var name: String
+    var admin: Bool
+    var `public`: Bool
+}
+
+nonisolated struct Home: Decodable, Sendable {
+    struct Next: Decodable, Identifiable, Sendable {
+        var title: Card
+        var season: Int
+        var episode: Int
+        var episode_title: String
+        var left: Int
+        var id: String { title.id }
+    }
+
+    struct Reason: Decodable, Sendable {
+        var type: String
+        var title: String?
+    }
+
+    struct Pick: Decodable, Identifiable, Sendable {
+        var title: Card
+        var reason: Reason
+        var id: String { title.id }
+    }
+
+    var next: [Next]
+    var tonight: [Pick]
+    var recent: [Entry]
+}
+
+nonisolated struct Saved: Decodable, Identifiable, Sendable {
+    var title: Card
+    var mine: Bool
+    var shared: Bool
+    var added: String
+    var id: String { title.id }
+}
+
+nonisolated struct DiaryPage: Decodable, Sendable {
+    var entries: [Entry]
+    var next: String?
+}
+
+nonisolated struct Logged: Decodable, Sendable {
+    var entry: Entry
+    var missed: Int
+}
+
+nonisolated struct Meta: Decodable, Sendable {
+    struct Field: Decodable, Identifiable, Sendable {
+        var key: String
+        var label: String
+        var suggest: [String]
+        var id: String { key }
+    }
+
+    struct Source: Decodable, Sendable {
+        var source: String
+        var label: String
+        var description: String
+        var ready: Bool
+    }
+
+    struct Provider: Decodable, Identifiable, Sendable {
+        var id: Int
+        var name: String
+        var logo: String?
+    }
+
+    var fields: [Field]
+    var sources: [Source]
+    var providers: [Provider]
+    var region: String
+    var notifier: Bool
+}
+
+nonisolated struct Plugin: Decodable, Identifiable, Sendable {
+    struct Option: Decodable, Identifiable, Sendable {
+        var key: String
+        var label: String
+        var hint: String
+        var secret: Bool
+        var value: String
+        var set: Bool
+        var id: String { key }
+    }
+
+    var ref: String
+    var label: String
+    var description: String
+    var switchable: Bool
+    var enabled: Bool
+    var options: [Option]
+    var id: String { ref }
+}
+
+nonisolated struct ImportState: Decodable, Sendable {
+    var running: Bool
+    var done: Int
+    var total: Int
+    var added: Int
+    var skipped: Int
+    var listed: Int
+    var missing: [String]
+    var error: String?
+}
+
+nonisolated struct JellyfinAccount: Decodable, Identifiable, Sendable {
+    var id: String
+    var name: String
+}
+
+nonisolated struct AccessToken: Decodable, Identifiable, Sendable {
+    var id: Int
+    var name: String
+    var created: String
+}
+
+nonisolated struct NewToken: Decodable, Identifiable, Sendable {
+    var token: String
+    var url: String
+    var id: String { token }
+    var command: String { "claude mcp add --transport http matinee \(url) --header \"Authorization: Bearer \(token)\"" }
+}

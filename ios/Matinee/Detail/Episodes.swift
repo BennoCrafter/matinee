@@ -1,0 +1,157 @@
+import SwiftUI
+
+struct EpisodesSection: View {
+    var title: Title
+    @Environment(Session.self) private var session
+    @Environment(\.palette) private var palette
+    @State private var picked: Int?
+    @State private var episodes: [Episode]?
+    /// The season `episodes` belongs to.
+    @State private var loaded: Int?
+    @State private var failure: Failure?
+    @State private var flow = LogFlow()
+
+    private struct Load: Equatable {
+        var season: Int?
+        var revision: Int
+    }
+
+    var body: some View {
+        if let season {
+            VStack(alignment: .leading, spacing: 12) {
+                header(season)
+                ProgressView(value: Double(min(season.seen, season.aired)), total: Double(max(season.aired, 1)))
+                    .accessibilityLabel("Progress")
+                    .accessibilityValue(Text("\(season.seen) of \(season.aired) episodes seen"))
+                VStack(spacing: 0) {
+                    if loaded == season.n, let episodes {
+                        ForEach(episodes) { episode in
+                            if episode.n != episodes.first?.n { Divider().overlay(palette.line.color) }
+                            EpisodeRow(card: title.card, season: season.n, episode: episode) {
+                                hasEarlierUnseen(season: season.n, episode: episode.n, seasons: title.seasons, episodes: episodes)
+                            }
+                        }
+                    } else {
+                        LoadingOrFailed(failure: failure)
+                    }
+                }
+                .padding(.leading, 16).padding(.trailing, 8).cardBackground(palette)
+                if season.seen > 0 || season.rating != nil {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("This season").font(.headline)
+                        SavedRating(id: title.card.id, season: season.n, rating: season.rating).id(season.n)
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 12).cardBackground(palette)
+                }
+            }
+            .task(id: Load(season: season.n, revision: session.revision)) { await load(season.n) }
+        }
+    }
+
+    /// Picked, else where one is, else the last one.
+    private var season: Season? {
+        let wanted = picked ?? title.next?.season
+        return title.seasons.first { $0.n == wanted } ?? title.seasons.last { $0.aired > 0 } ?? title.seasons.first
+    }
+
+    private func header(_ season: Season) -> some View {
+        HStack {
+            if title.seasons.count > 1 {
+                Menu {
+                    Picker("Season", selection: Binding { season.n } set: { picked = $0 }) {
+                        ForEach(title.seasons) { season in
+                            Text(verbatim: "\(season.name) · \(season.seen)/\(season.aired)").tag(season.n)
+                        }
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(season.name).font(.title2.bold()).multilineTextAlignment(.leading)
+                        Image(systemName: "chevron.up.chevron.down").font(.footnote.bold())
+                    }
+                }
+                .accessibilityLabel("Season").accessibilityValue(season.name)
+            } else {
+                Text(season.name).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            }
+            Spacer()
+            Text("\(season.seen) of \(season.aired)").font(.subheadline).foregroundStyle(.secondary).accessibilityHidden(true)
+            Menu("Whole season", systemImage: "ellipsis") {
+                let target = LogFlow.Target(card: title.card, season: season.n)
+                if season.seen < season.aired {
+                    Button("Mark the season as seen", systemImage: "checkmark.circle") { flow.setSeen(target, true, in: session) }
+                }
+                if season.seen > 0 {
+                    Button("Mark the season as unseen", systemImage: "circle") { flow.setSeen(target, false, in: session) }
+                }
+            }
+            .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
+            .disabled(season.aired == 0)
+            .logDialogs(flow)
+        }
+    }
+
+    private func load(_ season: Int) async {
+        do {
+            let fresh: [Episode] = try await session.get("titles/\(title.card.id)/season/\(season)")
+            withAnimation(loaded == season ? .default : nil) { episodes = fresh; loaded = season }
+            failure = nil
+        } catch {
+            if !error.isCancellation { failure = Failure(error) { Task { await load(season) } } }
+        }
+    }
+}
+
+private struct EpisodeRow: View {
+    var card: Card
+    var season: Int
+    var episode: Episode
+    var earlierUnseen: () -> Bool
+    @Environment(Session.self) private var session
+    @State private var flow = LogFlow()
+    @State private var open = false
+
+    var body: some View {
+        let target = LogFlow.Target(card: card, season: season, episode: episode.n)
+        HStack(alignment: .top, spacing: 10) {
+            Button { withAnimation { open.toggle() } } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("\(episode.n)").font(.headline).monospacedDigit().foregroundStyle(.secondary).frame(minWidth: 24, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(episode.title).font(.body.weight(.medium)).multilineTextAlignment(.leading)
+                        if let air = episode.air.flatMap(Day.date) {
+                            Text(air, format: .dateTime.day().month().year()).font(.footnote).foregroundStyle(.secondary)
+                        }
+                        if open, !episode.overview.isEmpty {
+                            Text(episode.overview).font(.subheadline).multilineTextAlignment(.leading).padding(.top, 4)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 12).contentShape(.rect)
+                .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(episode.overview.isEmpty ? "" : open ? "Hides the summary" : "Shows the summary")
+            if episode.aired {
+                CheckButton(
+                    label: episode.seen ? Text("Mark episode \(episode.n) as unseen") : Text("Log episode \(episode.n)"),
+                    seen: episode.seen, flow: flow
+                ) {
+                    if episode.seen { flow.setSeen(target, false, in: session) } else {
+                        flow.log(target, earlierUnseen: earlierUnseen(), in: session)
+                    }
+                }
+                .padding(.top, 3)
+            }
+        }
+        .contextMenu {
+            if episode.aired {
+                if episode.seen {
+                    Button("Seen again", systemImage: "arrow.clockwise") { flow.log(target, in: session) }
+                } else {
+                    Button("Mark as seen without an entry", systemImage: "checkmark") { flow.setSeen(target, true, in: session) }
+                }
+            }
+        }
+    }
+}

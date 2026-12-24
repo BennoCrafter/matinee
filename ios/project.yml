@@ -1,0 +1,75 @@
+name: Matinee
+options:
+  deploymentTarget:
+    iOS: "27.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+packages:
+  Kingfisher:
+    url: https://github.com/onevcat/Kingfisher
+    from: "8.0.0"
+configFiles:
+  Debug: Config/App.xcconfig
+  Release: Config/App.xcconfig
+settings:
+  SWIFT_VERSION: "6.0"
+  SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+  SWIFT_APPROACHABLE_CONCURRENCY: YES
+  SWIFT_EMIT_LOC_STRINGS: YES
+  TARGETED_DEVICE_FAMILY: "1"
+  CODE_SIGN_STYLE: Automatic
+targets:
+  Matinee:
+    type: application
+    platform: iOS
+    sources: [Matinee]
+    dependencies:
+      - package: Kingfisher
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: bennowo.matinee
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: Matinee/Info.plist
+      properties:
+        CFBundleDisplayName: matinee
+        CFBundleShortVersionString: "0.1"
+        CFBundleLocalizations: [en, de]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSLocalNetworkUsageDescription: matinee talks to your own server in your home network.
+        # The server is a plain http host the user types in. Exception domains must be known at build time, and
+        # NSAllowsLocalNetworking only covers bare names, .local and IP addresses, not matinee.minibob.bennowo.de.
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: true
+  MatineeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Matinee
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: bennowo.matinee.tests
+  MatineeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Matinee
+    settings:
+      GENERATE_INFOPLIST_FILE: YES
+      PRODUCT_BUNDLE_IDENTIFIER: bennowo.matinee.uitests
+schemes:
+  Matinee:
+    build:
+      targets:
+        Matinee: all
+    test:
+      targets: [MatineeTests]
+  MatineeUITests:
+    build:
+      targets:
+        Matinee: all
+    test:
+      targets: [MatineeUITests]

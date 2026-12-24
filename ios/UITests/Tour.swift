@@ -1,0 +1,135 @@
+import XCTest
+
+/// Walks through the app against dev/fake_server.py and takes a picture of every page:
+///
+///     python3 ios/dev/fake_server.py 8019 &
+///     TEST_RUNNER_SHOTS=/tmp/shots xcodebuild test -project ios/Matinee.xcodeproj -scheme MatineeUITests -destination …
+@MainActor
+final class Tour: XCTestCase {
+    private let app = XCUIApplication()
+    private let environment = ProcessInfo.processInfo.environment
+
+    override func setUp() async throws {
+        continueAfterFailure = true
+        app.launchArguments = ["-server", environment["SERVER"] ?? "http://127.0.0.1:8019"]
+        app.launch()
+        let name = app.textFields.firstMatch
+        if name.waitForExistence(timeout: 4) {
+            shot("00-sign-in")
+            name.tap()
+            name.typeText((environment["NAME"] ?? "Mia") + "\n")
+            app.typeText((environment["PASSWORD"] ?? "popcorn12") + "\n")
+        }
+        // The system offers to save the password.
+        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]
+        if later.waitForExistence(timeout: 3) { later.tap() }
+        XCTAssert(tab(0).waitForExistence(timeout: 10))
+    }
+
+    private func tab(_ i: Int) -> XCUIElement { app.tabBars.buttons.element(boundBy: i) }
+
+    private func shot(_ name: String) {
+        Thread.sleep(forTimeInterval: 1.2)
+        guard let folder = environment["SHOTS"] else { return }
+        let url = URL(filePath: folder).appending(path: name + ".png")
+        XCTAssertNoThrow(try XCUIScreen.main.screenshot().pngRepresentation.write(to: url))
+    }
+
+    func testPages() {
+        shot("01-start")
+        app.swipeUp()
+        shot("02-start-below")
+        app.swipeDown()
+
+        app.scrollViews.firstMatch.scrollViews.firstMatch.buttons.firstMatch.tap()
+        shot("03-show")
+        app.swipeUp()
+        shot("04-show-below")
+        app.swipeUp()
+        shot("05-show-bottom")
+        app.navigationBars.buttons.firstMatch.tap()
+
+        tab(1).tap()
+        shot("06-watchlist")
+        tab(2).tap()
+        shot("07-diary")
+        app.segmentedControls.buttons.element(boundBy: 1).tap()
+        shot("08-calendar")
+
+        tab(3).tap()
+        app.typeText("the")
+        shot("09-search")
+    }
+
+    func testLogging() {
+        let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log S'")).firstMatch
+        XCTAssert(check.waitForExistence(timeout: 5))
+        check.tap()
+        let rating = app.otherElements["Rating"].firstMatch
+        XCTAssert(rating.waitForExistence(timeout: 5))
+        shot("20-entry")
+        rating.coordinate(withNormalizedOffset: .init(dx: 0.68, dy: 0.5)).tap()
+        app.buttons["Thrilling"].tap()
+        shot("21-entry-rated")
+        app.swipeUp()
+        shot("22-entry-more")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssert(rating.waitForNonExistence(timeout: 5))
+        shot("23-start-after")
+    }
+
+    func testEpisodeQuestions() {
+        tab(3).tap()
+        app.typeText("undertow\n")
+        app.staticTexts["Undertow"].firstMatch.tap()
+        let later = app.buttons["Log episode 6"]
+        for _ in 0 ..< 4 where !(later.exists && later.isHittable) { app.swipeUp(velocity: .slow) }
+        later.tap()
+        XCTAssert(app.buttons["All up to here"].waitForExistence(timeout: 4))
+        shot("30-earlier")
+        app.buttons["All up to here"].tap()
+        let rating = app.otherElements["Rating"].firstMatch
+        XCTAssert(rating.waitForExistence(timeout: 5))
+        rating.coordinate(withNormalizedOffset: .init(dx: 0.9, dy: 0.5)).tap()
+        app.buttons["Done"].firstMatch.tap()
+        let seen = app.buttons["Mark episode 6 as unseen"]
+        XCTAssert(seen.waitForExistence(timeout: 5))
+        XCTAssert(app.buttons["Mark episode 4 as unseen"].exists)
+        Thread.sleep(forTimeInterval: 1)
+        seen.tap()
+        XCTAssert(app.buttons["Mark as unseen and delete"].waitForExistence(timeout: 4))
+        shot("31-unseen")
+        app.buttons["Mark as unseen and delete"].tap()
+        XCTAssert(later.waitForExistence(timeout: 5))
+    }
+
+    func testSettings() {
+        app.navigationBars.buttons.firstMatch.tap()
+        shot("40-settings")
+        app.swipeUp()
+        shot("41-settings-below")
+        app.swipeUp()
+        shot("42-settings-bottom")
+        app.swipeDown(); app.swipeDown()
+        for (label, name) in [
+            ("Streaming services", "43-services"), ("Where to look first", "44-sources"), ("Colour", "45-colour"), ("Moods", "46-moods"),
+            ("Import from Letterboxd", "47-import"), ("Access for Claude", "48-tokens"), ("Plugins", "49-plugins"), ("People", "50-people"),
+        ] {
+            let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+            for _ in 0 ..< 5 where !(row.exists && row.isHittable) { app.swipeUp(velocity: .slow) }
+            row.tap()
+            shot(name)
+            app.navigationBars.buttons.firstMatch.tap()
+            Thread.sleep(forTimeInterval: 0.6)
+        }
+    }
+
+    func testAccessibility() throws {
+        for i in 0 ..< 3 {
+            tab(i).tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            // Clipping is judged by eye in the large pictures: titles are cut on purpose.
+            try app.performAccessibilityAudit(for: [.contrast, .hitRegion, .sufficientElementDescription, .trait])
+        }
+    }
+}

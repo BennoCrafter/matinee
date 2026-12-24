@@ -1,0 +1,208 @@
+import SwiftUI
+
+struct TitlePage: View {
+    /// What the list already knew: the page is never empty while it loads.
+    let card: Card
+    @Environment(Session.self) private var session
+    @Environment(\.palette) private var appPalette
+    @State private var title: Title?
+    @State private var artwork: Artwork?
+    @State private var failure: Failure?
+    @State private var flow = LogFlow()
+
+    var body: some View {
+        let layout = session.me?.settings.detail ?? .poster
+        ScrollView {
+            VStack(alignment: .leading, spacing: layout == .compact ? 24 : 32) {
+                TitleHeader(card: current, title: title, layout: layout)
+                if let title {
+                    sections(title, layout).padding(.horizontal, 20)
+                } else {
+                    LoadingOrFailed(failure: failure)
+                }
+            }
+            .padding(.bottom, 32)
+        }
+        .ignoresSafeArea(edges: layout == .stage ? .top : [])
+        .background { ArtworkBackground(artwork: artwork) }
+        .themed(artwork?.palette ?? appPalette)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Menu("More", systemImage: "ellipsis") {
+                WatchlistButtons(card: current, mine: current.listed, shared: current.shared, flow: flow)
+                if let url = URL(string: "https://www.themoviedb.org/\(card.id.replacing("-", with: "/"))") {
+                    Link(destination: url) { Label("Open at TMDB", systemImage: "safari") }
+                }
+            }
+            .logDialogs(flow)
+        }
+        .refreshable { await load() }
+        .task(id: session.revision) { await load() }
+        .task {
+            let art = await Artwork.load(session.image(card.poster, .w185))
+            withAnimation(.easeIn(duration: 0.5)) { artwork = art }
+        }
+    }
+
+    private var current: Card { title?.card ?? card }
+
+    @ViewBuilder private func sections(_ title: Title, _ layout: Settings.Detail) -> some View {
+        StaleNote(failure: failure)
+        // The poster page starts with what is yours, the stage with what it is about.
+        if layout == .stage { Overview(title: title) }
+        OffersSection(offers: title.offers)
+        if card.kind == .tv { EpisodesSection(title: title) }
+        if !title.entries.isEmpty { EntriesSection(entries: title.entries) }
+        if card.kind == .tv { ShowRating(id: card.id, rating: title.rating) }
+        if layout != .stage { Overview(title: title) }
+        CastSection(cast: title.cast)
+    }
+
+    private func load() async {
+        do {
+            let fresh: Title = try await session.get("titles/\(card.id)")
+            withAnimation { title = fresh }
+            failure = nil
+        } catch {
+            if !error.isCancellation { failure = Failure(error) { Task { await load() } } }
+        }
+    }
+}
+
+private struct Overview: View {
+    var title: Title
+
+    var body: some View {
+        if !title.overview.isEmpty || !title.tagline.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionTitle("What it's about")
+                if !title.tagline.isEmpty { Text(title.tagline).font(.headline).foregroundStyle(.secondary) }
+                if !title.overview.isEmpty { Text(title.overview) }
+                if title.original != title.card.title, !title.original.isEmpty {
+                    Text("Original title: \(title.original)").font(.footnote).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+}
+
+private struct EntriesSection: View {
+    var entries: [Entry]
+    @Environment(Session.self) private var session
+    @Environment(\.palette) private var palette
+    @State private var all = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle("Your entries")
+            ForEach(all ? entries : Array(entries.prefix(3))) { entry in
+                Button { session.editing = entry } label: {
+                    VStack(alignment: .leading, spacing: 5) {
+                        if let date = entry.date.flatMap(Day.date) {
+                            Text(date, format: .dateTime.day().month(.wide).year()).font(.headline)
+                        } else {
+                            Text("No date").font(.headline)
+                        }
+                        entry.episodeText?.font(.subheadline).foregroundStyle(.secondary)
+                        EntryNotes(entry: entry)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(16).cardBackground(palette).contentShape(.rect)
+                    .accessibilityElement(children: .combine)
+                }
+                .buttonStyle(.plain)
+            }
+            if entries.count > 3, !all {
+                Button("Show all \(entries.count)") { withAnimation { all = true } }.buttonStyle(.glass)
+            }
+        }
+    }
+}
+
+private struct ShowRating: View {
+    var id: String
+    var rating: Int?
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            SectionTitle("The whole show")
+            SavedRating(id: id, season: nil, rating: rating)
+                .padding(.horizontal, 16).padding(.vertical, 10).cardBackground(palette)
+        }
+    }
+}
+
+/// A rating without a diary entry: of a show or one season.
+struct SavedRating: View {
+    var id: String
+    var season: Int?
+    var rating: Int?
+    @Environment(Session.self) private var session
+    @State private var draft: Int?
+    @State private var failure: Failure?
+
+    init(id: String, season: Int?, rating: Int?) {
+        self.id = id
+        self.season = season
+        self.rating = rating
+        _draft = State(initialValue: rating)
+    }
+
+    var body: some View {
+        RatingControl(rating: $draft)
+            .onChange(of: rating) { draft = rating }
+            .task(id: draft) {
+                guard draft != rating else { return }
+                try? await Task.sleep(for: .milliseconds(500))
+                if draft != rating, !Task.isCancelled { save() }
+            }
+            // A page that closes right after the tap still saves it.
+            .onDisappear { if draft != rating { save() } }
+            .failureAlert($failure)
+    }
+
+    private func save() {
+        var body: [String: Any] = ["rating": draft as Any? ?? NSNull()]
+        if let season { body["season"] = season }
+        Task {
+            do {
+                try await session.post("titles/\(id)/rating", body)
+                session.revision += 1
+            } catch {
+                draft = rating
+                failure = Failure(error)
+            }
+        }
+    }
+}
+
+private struct CastSection: View {
+    var cast: [Title.Person]
+    @Environment(\.palette) private var palette
+    @ScaledMetric private var width = 104
+
+    var body: some View {
+        if !cast.isEmpty {
+            VStack(alignment: .leading, spacing: 12) {
+                SectionTitle("Cast")
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: 14) {
+                        ForEach(cast, id: \.self) { person in
+                            VStack(alignment: .leading, spacing: 3) {
+                                Photo(path: person.photo, name: person.name).frame(width: min(width, 170), height: min(width, 170) * 1.25)
+                                Text(person.name).font(.subheadline.weight(.semibold))
+                                Text(person.role).font(.footnote).foregroundStyle(.secondary)
+                            }
+                            .lineLimit(2)
+                            .frame(width: min(width, 170), alignment: .leading)
+                            .accessibilityElement(children: .combine)
+                        }
+                    }
+                }
+                .scrollIndicators(.hidden)
+                .scrollClipDisabled()
+            }
+        }
+    }
+}

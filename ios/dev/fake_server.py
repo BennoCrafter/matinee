@@ -1,0 +1,320 @@
+"""A small stand-in for the matinee server with invented titles, for working on the app: everything lives in memory.
+
+    python3 ios/dev/fake_server.py [port] [--setup]      sign in as Mia / popcorn12
+
+POSTERS=<folder of jpg files> uses pictures of your own instead of drawn ones.
+"""
+
+import json
+import math
+import os
+import re
+import struct
+import sys
+import zlib
+from colorsys import hls_to_rgb
+from datetime import date, timedelta
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import RLock
+from urllib.parse import parse_qsl, urlparse
+
+LOCK = RLock()
+TODAY = date.today()
+POSTERS = sorted(Path(os.environ["POSTERS"]).glob("*[0-9].jpg")) if os.environ.get("POSTERS") else []
+
+
+def ago(n):
+    return (TODAY - timedelta(days=n)).isoformat()
+
+
+def offer(label, kind="stream", mine=False, source="streaming", url="https://example.com/watch"):
+    return {"source": source, "label": label, "url": url, "logo": None, "mine": mine, "type": kind}
+
+
+ORBIT, SOFA = offer("Orbit+", mine=True), offer("Jellyfin", "library", True, "jellyfin")
+MAGPIE = offer("Search in magpie", "search", False, "magpie", "http://minibob:8014/?q=x")
+PAID = [offer("Kinokiste", "rent"), offer("Kinokiste", "buy"), offer("Lumen"), offer("Filmbude", "free"), offer("Flimmer", "rent")]
+MOVIES = [
+    ("The Quiet Harbour", 2021, 104, ["Drama", "Mystery"], [ORBIT, *PAID]),
+    ("Paper Moons Over Lisbon", 2018, 96, ["Comedy", "Romance"], [SOFA]),
+    ("Eleven Minutes to Midnight", 2024, 131, ["Thriller"], [PAID[0], MAGPIE]),
+    ("Grandmother's Submarine", 2016, 88, ["Family", "Adventure"], [ORBIT]),
+    ("A Field Guide to Leaving", 2023, 117, ["Drama"], [MAGPIE]),
+    ("Sundays at the Laundromat", 2019, 101, ["Comedy"], []),
+]
+SHOWS = [
+    ("Night Shift at the Observatory", 2022, ["Drama", "Science Fiction"], [2, 9, 10], [SOFA, ORBIT, *PAID]),
+    ("The Bakers of Hill Street", 2020, ["Comedy"], [0, 8], [ORBIT]),
+    ("Undertow", 2017, ["Crime", "Mystery"], [0, 6, 6, 8], [PAID[2], MAGPIE]),
+]
+CAST = [("Ada Winter", "Captain Rook"), ("Jonas Feld", "The Lighthouse Keeper"), ("Priya Lund", "Nell"), ("Theo Marsh", "Uncle Bo")]
+T, EPISODES, SEEN = {}, {}, set()
+for i, (name, year, runtime, genres, offers) in enumerate(MOVIES):
+    T[f"movie-{i + 1}"] = {"kind": "movie", "title": name, "year": year, "runtime": runtime, "genres": genres, "offers": offers}
+for i, (name, year, genres, seasons, offers) in enumerate(SHOWS):
+    T[f"tv-{i + 1}"] = {"kind": "tv", "title": name, "year": year, "runtime": None, "genres": genres, "offers": offers}
+    EPISODES[f"tv-{i + 1}"] = {n: count for n, count in enumerate(seasons) if count}
+for i, (key, t) in enumerate(T.items()):
+    t |= {"id": key, "poster": None if key == "movie-6" else f"/poster{i:06d}.png"}
+AIRED = lambda key, s, e: not (key == "tv-1" and s == 2 and e > 6)
+WORDS = ["First Light", "The Long Way Round", "Salt", "What the Fog Kept", "Two Spoons", "A Door Ajar", "Low Tide", "Static", "Homeward", "Encore"]
+RATINGS, LISTED, SHARED = {}, ["movie-1", "movie-3", "tv-3", "movie-4", "movie-6"], {"movie-1", "tv-3"}
+MOODS = [("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", "Thrilling"), ("🤯", "Mind-blowing"), ("🤔", "Thoughtful"), ("😌", "Calm"), ("🍿", "Fun"), ("😴", "Boring"), ("😡", "Annoying")]
+ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
+    "lang": "en", "scale": "stars", "detail": "poster", "theme": {"color": None}, "services": [1],
+    "watch": [{"source": s, "on": True} for s in ("jellyfin", "streaming", "magpie")],
+    "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None,
+    "notify": {"episode": True, "season": True, "rating": False}}}
+USERS = [{"id": 1, "name": "Mia", "admin": True, "public": False}, {"id": 2, "name": "Ben", "admin": False, "public": True}]
+PLUGINS = [
+    {"ref": "service.tmdb", "label": "TMDB", "description": "Titles, posters and episodes. matinee doesn't work without it.", "switchable": False, "enabled": True, "options": [
+        {"key": "key", "label": "API key", "hint": "Free at themoviedb.org under Settings, API.", "secret": True, "value": "", "set": True},
+        {"key": "region", "label": "Country", "hint": "Two letters, like DE or US: decides which streaming services are shown.", "secret": False, "value": "DE", "set": True}]},
+    {"ref": "field.who", "label": "Watched with", "description": "A field for the people you watched with.", "switchable": True, "enabled": True, "options": []},
+]
+TOKENS, IMPORT, ENTRIES, STATE = [], {"value": None, "polls": 0}, [], {"setup": "--setup" in sys.argv}
+
+
+def add(title, day, season=None, episode=None, **more):
+    entry = {"id": len(ENTRIES) + 1, "owner": 1, "title": title, "season": season, "episode": episode, "date": day, "rating": None,
+             "moods": [], "note": "", "tags": [], "fields": {}, "source": "manual"} | more
+    ENTRIES.append(entry)
+    if episode:
+        SEEN.add((title, season, episode))
+    return entry
+
+
+for e in range(1, 4):
+    SEEN.add(("tv-3", 1, e))
+add("movie-2", None, source="letterboxd", rating=6)
+for n in range(1, 10):
+    add("tv-1", ago(30 - n), 1, n, rating=8 if n == 9 else None)
+add("tv-2", ago(8), 1, 1)
+add("tv-2", ago(8), 1, 2, rating=7, moods=["😂"])
+add("movie-4", ago(5), rating=9, moods=["🥰", "😌"], note="The periscope scene. Everyone in the room was crying a bit.", fields={"who": "Ben", "where": "Sofa"}, tags=["rewatch"])
+add("tv-1", ago(1), 2, 1, moods=["🤯"])
+add("tv-1", ago(1), 2, 2)
+add("tv-1", ago(1), 2, 3, rating=9)
+add("movie-5", ago(3), owner=2, rating=8, note="Slow, in a good way.")
+
+
+def seen_count(key, s):
+    return sum(1 for t, a, _ in SEEN if t == key and a == s)
+
+
+def aired_count(key, s):
+    return sum(AIRED(key, s, e) for e in range(1, EPISODES[key][s] + 1))
+
+
+def unseen(key, before=(99, 0)):
+    return [(s, e) for s, n in EPISODES[key].items() if s for e in range(1, n + 1) if AIRED(key, s, e) and (key, s, e) not in SEEN and (s, e) < before]
+
+
+def card(key):
+    t = T[key]
+    seen = any(e["title"] == key and e["owner"] == 1 for e in ENTRIES) if t["kind"] == "movie" else not unseen(key)
+    first = t["offers"][0] if t["offers"] else None
+    return {k: t[k] for k in ("id", "kind", "title", "year", "poster", "runtime", "genres")} | {
+        "watch": first, "listed": key in LISTED, "shared": key in SHARED, "seen": seen}
+
+
+def entry_json(e):
+    name = WORDS[(e["episode"] - 1) % len(WORDS)] if e["episode"] else None
+    return {k: v for k, v in e.items() if k != "owner"} | {"title": card(e["title"]), "episode_title": name}
+
+
+def mine(owner=1):
+    return sorted((e for e in ENTRIES if e["owner"] == owner), key=lambda e: (e["date"] or "", e["id"]), reverse=True)
+
+
+def detail(key):
+    seasons = [{"n": n, "name": f"Season {n}" if n else "Specials", "episodes": c, "aired": aired_count(key, n), "seen": seen_count(key, n), "rating": RATINGS.get((key, n))}
+               for n, c in EPISODES.get(key, {}).items()]
+    left = unseen(key) if seasons else []
+    return card(key) | {
+        "original": T[key]["title"], "tagline": "Some lights stay on for you.", "backdrop": None,
+        "overview": "On the edge of a small town, somebody keeps a promise longer than anyone asked them to. When a stranger arrives with a suitcase full of maps, the winter gets a good deal louder.",
+        "cast": [{"name": n, "role": r, "photo": None} for n, r in CAST], "rating": RATINGS.get((key, None)), "seasons": seasons,
+        "next": {"season": left[0][0], "episode": left[0][1], "title": WORDS[(left[0][1] - 1) % len(WORDS)]} if left else None,
+        "offers": T[key]["offers"], "entries": [entry_json(e) for e in mine() if e["title"] == key]}
+
+
+def png(name):
+    """An abstract poster: a sky, a sun and hills in colours that come from the name."""
+    seed = zlib.crc32(name.encode())
+    hue, w, h = (seed % 360) / 360, 200, 300
+    rgb = lambda dh, l, s: bytes(round(255 * v) for v in hls_to_rgb((hue + dh) % 1, l, s))
+    sun, cx, cy, r = rgb(0.45, 0.72, 0.85), 50 + seed % 100, 70 + seed // 7 % 70, 26 + seed // 11 % 22
+    hills = [(170 + 22 * i, 14 + seed // (i + 3) % 14, 30 + seed // (i + 5) % 30, rgb(0.05 * i, 0.38 - 0.1 * i, 0.55)) for i in range(4)]
+    raw = bytearray()
+    for y in range(h):
+        sky = rgb(0.12 * y / h, 0.28 + 0.5 * y / h, 0.6)
+        raw.append(0)
+        for x in range(w):
+            pixel = sun if (x - cx) ** 2 + (y - cy) ** 2 < r * r else sky
+            for base, amp, wave, color in hills:
+                if y > base + amp * math.sin(x / wave + base):
+                    pixel = color
+            raw += pixel
+    chunk = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes(raw))) + chunk(b"IEND", b"")
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.handle_any()
+
+    do_POST = do_DELETE = do_GET
+
+    def log_message(self, *args):
+        pass
+
+    def answer(self, body, status=200, kind="application/json"):
+        data = body if isinstance(body, bytes) else json.dumps(body).encode()
+        self.send_response(status)
+        self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def handle_any(self):
+        url = urlparse(self.path)
+        raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+        if m := re.fullmatch(r"/img/w\d+/poster(\d+)\.png", url.path):
+            n = int(m[1])
+            return self.answer(POSTERS[n % len(POSTERS)].read_bytes() if POSTERS else png(m[1]), kind="image/jpeg" if POSTERS else "image/png")
+        body = json.loads(raw) if raw and self.headers.get("Content-Type") == "application/json" else {}
+        with LOCK:
+            result = self.route(self.command, url.path.removeprefix("/api/"), dict(parse_qsl(url.query)), body)
+        self.answer(*(result if isinstance(result, tuple) else (result,)))
+
+    def route(self, method, path, query, b):
+        signed_in = self.headers.get("Authorization") == "Bearer fake"
+        if path == "status":
+            return {"version": "fake", "setup": STATE["setup"], "me": ME if signed_in else None}
+        if path == "setup":
+            STATE["setup"], ME["name"] = False, b["name"]
+            return {}
+        if path == "login":
+            ok = b.get("name") == ME["name"] and len(b.get("password", "")) >= 8
+            return {"token": "fake", "me": ME} if ok else ({"error": "Wrong name or password"}, 401)
+        if not signed_in:
+            return {"error": "Sign in first"}, 401
+        parts = path.split("/")
+        match (method, *parts):
+            case ("POST", "logout") | ("POST", "me", "password"):
+                return {}
+            case ("POST", "me", "settings"):
+                ME["settings"] |= b
+                return ME
+            case ("GET", "search"):
+                return [card(k) for k, t in T.items() if query["q"].lower() in t["title"].lower()]
+            case ("GET", "titles", key):
+                return detail(key)
+            case ("GET", "titles", key, "season", n):
+                n = int(n)
+                return [{"n": e, "title": WORDS[(e - 1) % len(WORDS)], "overview": "A quiet night turns out to be anything but, and somebody finally answers the phone.",
+                         "air": ago(60 - 7 * e) if AIRED(key, n, e) else (TODAY + timedelta(days=7 * (e - 6))).isoformat(), "runtime": 48, "still": None,
+                         "aired": AIRED(key, n, e), "seen": (key, n, e) in SEEN} for e in range(1, EPISODES[key][n] + 1)]
+            case ("POST", "titles", key, "rating"):
+                RATINGS[(key, b.get("season"))] = b["rating"]
+                return {}
+            case ("GET", "diary"):
+                found = mine(int(query.get("user", 1)))
+                if "month" in query:
+                    return {"entries": [entry_json(e) for e in found if (e["date"] or "").startswith(query["month"])], "next": None}
+                start, limit = int(query.get("before", 0)), int(query.get("limit", 50))
+                return {"entries": [entry_json(e) for e in found[start : start + limit]], "next": str(start + limit) if len(found) > start + limit else None}
+            case ("POST", "log"):
+                key, at = b["title"], (b.get("season"), b.get("episode"))
+                earlier = unseen(key, at) if at[1] else []
+                if b.get("previous"):
+                    SEEN.update((key, *x) for x in earlier)
+                if key in LISTED:
+                    LISTED.remove(key)
+                return {"entry": entry_json(add(key, b.get("date") or ago(0), *at)), "missed": 0 if b.get("previous") else len(earlier)}
+            case ("POST" | "DELETE", "entries", n):
+                entry = next((e for e in ENTRIES if e["id"] == int(n)), None)
+                if not entry:
+                    return {"error": "This entry is gone"}, 404
+                if method == "POST":
+                    return entry_json(entry | b) if entry.update(b) is None else None
+                ENTRIES.remove(entry)
+                SEEN.discard((entry["title"], entry["season"], entry["episode"]))
+                return {}
+            case ("POST", "seen"):
+                key, s = b["title"], b["season"]
+                numbers = [b["episode"]] if b.get("episode") else [e for e in range(1, EPISODES[key][s] + 1) if AIRED(key, s, e)]
+                if b["seen"]:
+                    SEEN.update((key, s, e) for e in numbers)
+                    return {}
+                gone = [e for e in mine() if e["title"] == key and e["season"] == s and e["episode"] in numbers]
+                loses = sum(bool(e["rating"] or e["moods"] or e["note"] or e["tags"] or e["fields"]) for e in gone)
+                if loses and not b.get("force"):
+                    return {"error": "Ratings, moods or notes would be lost", "loses": loses}, 409
+                for e in gone:
+                    ENTRIES.remove(e)
+                SEEN.difference_update((key, s, e) for e in numbers)
+                return {}
+            case ("GET", "home"):
+                shows = [(k, unseen(k)) for k in EPISODES if any(t == k for t, *_ in SEEN)]
+                picks = [("movie-1", {"type": "shared"}), ("movie-5", {"type": "liked", "title": MOVIES[3][0]}), ("movie-3", {"type": "listed"})]
+                return {"next": [{"title": card(k), "season": u[0][0], "episode": u[0][1], "episode_title": WORDS[(u[0][1] - 1) % len(WORDS)], "left": len(u)} for k, u in shows if u],
+                        "tonight": [{"title": card(k), "reason": r} for k, r in picks if not card(k)["seen"]], "recent": [entry_json(e) for e in mine()[:4]]}
+            case ("GET", "watchlist"):
+                return [{"title": card(k), "mine": k in LISTED, "shared": k in SHARED, "added": ago(i)} for i, k in enumerate(dict.fromkeys([*LISTED, *sorted(SHARED)]))]
+            case ("POST", "watchlist"):
+                if b.get("shared"):
+                    (SHARED.add if b["on"] else SHARED.discard)(b["title"])
+                else:
+                    LISTED[:] = [b["title"]] * b["on"] + [k for k in LISTED if k != b["title"]]
+                return {}
+            case ("GET", "meta"):
+                return {"fields": [{"key": "who", "label": "Watched with", "suggest": ["Ben", "Everyone"]}, {"key": "where", "label": "Watched at", "suggest": ["Sofa"]}],
+                        "sources": [{"source": "jellyfin", "label": "Jellyfin", "description": "What is already in your own library.", "ready": True},
+                                    {"source": "streaming", "label": "Streaming services", "description": "The services you ticked, then free ones, then renting and buying.", "ready": True},
+                                    {"source": "magpie", "label": "magpie", "description": "Search for the title in magpie when it runs nowhere else.", "ready": False}],
+                        "providers": [{"id": i + 1, "name": n, "logo": None} for i, n in enumerate(["Orbit+", "Lumen", "Kinokiste", "Filmbude", "Flimmer"])],
+                        "region": "DE", "notifier": False}
+            case ("GET", "plugins"):
+                return PLUGINS
+            case ("POST", "plugins"):
+                plugin = next(p for p in PLUGINS if p["ref"] == b["ref"])
+                plugin["enabled"] = b.get("enabled", plugin["enabled"])
+                return PLUGINS
+            case ("POST", "plugins", "test"):
+                return {"text": "TMDB answered: the key works"}
+            case ("GET", "jellyfin", "accounts"):
+                return [{"id": "a1", "name": "mia"}, {"id": "b2", "name": "guest"}]
+            case ("GET", "tokens"):
+                return TOKENS
+            case ("POST", "tokens"):
+                TOKENS.append({"id": len(TOKENS) + 1, "name": b["name"], "created": ago(0)})
+                return {"token": "invented-token-0000", "url": f"http://127.0.0.1:{PORT}/mcp"}
+            case ("DELETE", "tokens", n):
+                TOKENS[:] = [t for t in TOKENS if t["id"] != int(n)]
+                return TOKENS
+            case ("GET", "users"):
+                return USERS
+            case ("POST", "users"):
+                USERS.append({"id": len(USERS) + 1, "name": b["name"], "admin": False, "public": False})
+                return USERS
+            case ("DELETE", "users", n):
+                USERS[:] = [u for u in USERS if u["id"] != int(n)]
+                return USERS
+            case ("POST", "import", "letterboxd"):
+                IMPORT["value"] = {"running": True, "done": 0, "total": 40, "added": 0, "skipped": 0, "listed": 0, "missing": [], "error": None}
+                return IMPORT["value"]
+            case ("GET", "import"):
+                if (state := IMPORT["value"]) and state["running"]:
+                    done = min(state["done"] + 8, 40)
+                    state |= {"done": done, "added": done - 2, "running": done < 40, "missing": ["Untitled Heist (1974)"] if done == 40 else []}
+                return IMPORT["value"]
+        return {"error": "Not found"}, 404
+
+
+if __name__ == "__main__":
+    PORT = next((int(a) for a in sys.argv[1:] if a.isdigit()), 8019)
+    print(f"http://127.0.0.1:{PORT}  Mia / popcorn12")
+    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
