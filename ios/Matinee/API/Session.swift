@@ -99,13 +99,7 @@ final class Session {
     }
 
     func signIn(name: String, password: String, creating: Bool) async throws {
-        let body = ["name": name, "password": password]
-        // Setup signs in with a cookie only, the token comes from login.
-        if creating {
-            try await post("setup", body)
-            phase = .signIn
-        }
-        let login: Login = try await post("login", body)
+        let login: Login = try await post(creating ? "setup" : "login", ["name": name, "password": password])
         token = login.token
         Keychain.token = login.token
         apply(try await get("status", cacheAs: "status"))

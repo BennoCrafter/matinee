@@ -3007,6 +3007,28 @@
         }
       }
     },
+    "Say what to look for" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag, wonach gesucht werden soll"
+          }
+        }
+      }
+    },
+    "Say what you feel like" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreib, worauf du Lust hast"
+          }
+        }
+      }
+    },
     "Search" : {
       "localizations" : {
         "de" : {
@@ -3661,6 +3683,17 @@
         }
       }
     },
+    "The answer broke off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort ist abgebrochen"
+          }
+        }
+      }
+    },
     "The app may not look around" : {
       "localizations" : {
         "de" : {
@@ -3742,6 +3775,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der erste Eintrag, der einen Titel hat, wird zum Ansehen-Knopf. Zieh, um die Reihenfolge zu ändern."
+          }
+        }
+      }
+    },
+    "The import failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import ist fehlgeschlagen"
           }
         }
       }

@@ -247,7 +247,7 @@ class Handler(BaseHTTPRequestHandler):
             return {"version": "fake", "setup": STATE["setup"], "me": ME if signed_in else None}
         if path == "setup":
             STATE["setup"], ME["name"] = False, b["name"]
-            return {}
+            return {"token": "fake", "me": ME}
         if path == "login":
             ok = b.get("name") == ME["name"] and len(b.get("password", "")) >= 8
             return {"token": "fake", "me": ME} if ok else ({"error": "Wrong name or password"}, 401)
