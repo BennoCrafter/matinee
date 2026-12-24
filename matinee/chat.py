@@ -23,7 +23,7 @@ You don't answer yet: a program carries out your plan and shows you the results 
 - "suggest": they want something to watch, or ask which film it is that they describe
 - "title": a question about one certain title; put its name into `query`
 - "progress": their next episode or which shows they are watching
-- "watchlist": what is on their watchlist
+- "watchlist": what is on their watchlist or one of their lists
 - "diary": what they watched or how they liked it
 - "talk": a greeting, thanks or small talk only. Any wish for a film or show is "suggest", however vague
 For "suggest" fill in all of these, for the others leave them empty:
@@ -73,7 +73,7 @@ SAYS = {
         "search_titles": "Looking up “{query}”",
         "get_title": "Reading the details",
         "whats_next": "Checking your shows",
-        "read_watchlist": "Checking your watchlist",
+        "read_watchlist": "Checking your lists",
         "read_diary": "Reading your diary",
         "write": "Choosing the best ones",
         "ideas": "Ideas",
@@ -90,7 +90,7 @@ SAYS = {
         "search_titles": "Schlägt „{query}“ nach",
         "get_title": "Liest die Details",
         "whats_next": "Schaut nach deinen Serien",
-        "read_watchlist": "Schaut in deine Watchlist",
+        "read_watchlist": "Schaut in deine Listen",
         "read_diary": "Liest in deinem Tagebuch",
         "write": "Wählt die besten aus",
         "ideas": "Ideen",

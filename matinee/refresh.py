@@ -15,7 +15,12 @@ log = logging.getLogger(__name__)
 def once() -> None:
     langs = {r[0] or "en" for r in app.db.all("SELECT DISTINCT json_extract(settings, '$.lang') FROM users")}
     # shows someone follows and everything on a list change; films already seen hardly do
-    daily = {r[0] for r in app.db.all("SELECT title FROM watchlist UNION SELECT title FROM seen")}
+    daily = {
+        r[0]
+        for r in app.db.all(
+            "SELECT title FROM watchlist UNION SELECT title FROM list_titles UNION SELECT title FROM seen"
+        )
+    }
     rest = {r[0] for r in app.db.all("SELECT title FROM entries")} - daily
     for title_id, age in [(t, tmdb.DAY) for t in sorted(daily)] + [(t, 90 * tmdb.DAY) for t in sorted(rest)]:
         for lang in langs:

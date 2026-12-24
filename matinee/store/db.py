@@ -29,8 +29,20 @@ CREATE TABLE IF NOT EXISTS seen (
     user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, title TEXT NOT NULL,
     season INTEGER NOT NULL, episode INTEGER NOT NULL, PRIMARY KEY (user_id, title, season, episode)
 ) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS watchlist ( -- owner 0 is the household's shared list
+CREATE TABLE IF NOT EXISTS watchlist (
     owner INTEGER NOT NULL, title TEXT NOT NULL, added TEXT NOT NULL, PRIMARY KEY (owner, title)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS lists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, creator INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+    public INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS list_members ( -- the creator is one too
+    list INTEGER NOT NULL REFERENCES lists ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+    PRIMARY KEY (list, user_id)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS list_titles (
+    list INTEGER NOT NULL REFERENCES lists ON DELETE CASCADE, title TEXT NOT NULL, added TEXT NOT NULL,
+    PRIMARY KEY (list, title)
 ) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS plugins (ref TEXT PRIMARY KEY, config TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL);
@@ -50,7 +62,28 @@ CREATE TABLE IF NOT EXISTS vectors ( -- what the chat searches by meaning, see c
 
 # SQL that brings an existing database to SCHEMA, oldest first; its place in the list is the version it starts from.
 # Change SCHEMA and append here in the same commit. Never edit or remove one that was released.
-MIGRATIONS: list[str] = []
+MIGRATIONS: list[str] = [
+    # the household's shared watchlist, owner 0, becomes a list with everyone on it
+    """CREATE TABLE lists (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, creator INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+    public INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE list_members ( -- the creator is one too
+    list INTEGER NOT NULL REFERENCES lists ON DELETE CASCADE, user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
+    PRIMARY KEY (list, user_id)
+) WITHOUT ROWID;
+CREATE TABLE list_titles (
+    list INTEGER NOT NULL REFERENCES lists ON DELETE CASCADE, title TEXT NOT NULL, added TEXT NOT NULL,
+    PRIMARY KEY (list, title)
+) WITHOUT ROWID;
+INSERT INTO lists (name, creator)
+    SELECT 'Together', id FROM users WHERE EXISTS (SELECT 1 FROM watchlist WHERE owner = 0) ORDER BY admin DESC, id LIMIT 1;
+INSERT INTO list_members SELECT lists.id, users.id FROM lists, users;
+INSERT INTO list_titles SELECT lists.id, title, added FROM lists, watchlist WHERE owner = 0;
+DELETE FROM watchlist WHERE owner = 0;
+UPDATE cache SET data = replace(data, '{"type": "shared"}', '{"type": "list", "name": "Together"}')
+    WHERE key LIKE 'tonight:%';""",
+]
 
 
 class DB:

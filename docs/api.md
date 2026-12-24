@@ -20,7 +20,8 @@ type Card = {                 // a title in a list
   runtime: number | null;     // minutes
   genres: string[];
   watch: Offer | null;        // the best way for this user to watch it, null when there is none
-  listed: boolean; shared: boolean; // on my watchlist / on the household's
+  listed: boolean;            // on my watchlist
+  lists: number[];            // the lists it is on, of those I'm a member of
   seen: boolean;              // movie: has an entry; tv: every aired episode seen
 };
 
@@ -113,7 +114,7 @@ type Me = User & { settings: Settings };
 | `GET /api/diary/YYYY?user=<id>` | `{year, days: {"YYYY-MM-DD": number}, years: number[]}`: how many entries each day of the year has, and every year with a dated entry, newest first |
 | `GET /api/recap/YYYY` | my own year added up, see below. 404 when nothing is dated in it |
 | `GET /api/recap/music` | the music for it, as sound: `recap.m4a` or `recap.mp3` from the data folder, else a track that comes with matinee |
-| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. A show without `episode` is an entry for that season, without `season` too for the whole show; both can be rated like any entry. `previous: true` marks every earlier aired episode seen too, or every aired one of that season or show, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts those episodes that are still unseen (0 after `previous`). Specials never count and are never marked along. Takes the title off my own watchlist, not off the shared one |
+| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. A show without `episode` is an entry for that season, without `season` too for the whole show; both can be rated like any entry. `previous: true` marks every earlier aired episode seen too, or every aired one of that season or show, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts those episodes that are still unseen (0 after `previous`). Specials never count and are never marked along. Takes the title off my watchlist, but not off any list |
 | `POST /api/entries/<id>` `Partial<{date, rating, moods, note, tags, fields}>` | edits, returns `Entry` |
 | `DELETE /api/entries/<id>` | deletes the entry; an episode without another entry becomes unseen |
 | `POST /api/seen` `{title, season, episode?, seen}` | marks an episode, or a whole season without `episode`, seen (no diary entry) or unseen. Unseen deletes the entries of those episodes. If that would lose a rating, mood, note, tag or field it answers 409 `{"error", "loses": number}` unless `force: true` |
@@ -153,11 +154,31 @@ busy day or a streak. Episodes that were ticked off without an entry have no dat
 |---|---|
 | `GET /api/home` | `{next: {title: Card, season, episode, episode_title, left: number}[], tonight: {title: Card, reason: Reason}[], can_choose: boolean, recent: Entry[]}`; `left`: aired unseen episodes |
 | `POST /api/home/tonight` | has the LLM pick anew right now, if possible other titles, and returns the same as `GET /api/home`. Takes up to a minute or two. Offer it next to "For you" when `can_choose` |
-| `GET /api/watchlist` | `{title: Card, mine: boolean, shared: boolean, added: string}[]`, newest first |
-| `POST /api/watchlist` `{title, on, shared?}` | adds or removes; `shared: true` is the household list |
+| `GET /api/watchlist` | `{title: Card, added: string}[]`, newest first. Only mine, nobody else sees it |
+| `POST /api/watchlist` `{title, on}` | adds or removes |
+| `GET /api/lists` | `List[]`: those I'm a member of by name, then those others show to everyone |
+| `POST /api/lists` `{name, members?: number[], public?}` | makes a list, returns `List` |
+| `GET /api/lists/<id>` | `List & {titles: {title: Card, added: string}[]}`, newest first. 404 when I may not see it |
+| `POST /api/lists/<id>` `Partial<{name, members, public}>` | creator only: changes it, returns `List`. `members` replaces them; the creator always stays one |
+| `DELETE /api/lists/<id>` | creator only: deletes the list for everyone |
+| `POST /api/lists/<id>/titles` `{title, on}` | members only: adds or removes a title |
 
-`Reason` is `{"type": "liked", "title": "Arrival"}` (because you liked that), `{"type": "shared"}` (on your shared
-list), `{"type": "listed"}` (on your watchlist), or `{"type": "text", "text": "..."}`: a sentence by the LLM in the
+```ts
+type List = {
+  id: number; name: string;
+  public: boolean;            // everyone in the household may look at it
+  mine: boolean;              // I made it
+  member: boolean;            // I can put titles on it; else it is only shown to me
+  people: { id: number; name: string }[]; // the members, who made it first
+  count: number;
+  posters: string[];          // of its newest titles, at most 3
+};
+```
+
+When the creator is deleted, the list goes to the member who has been in the household longest; without one it is deleted.
+
+`Reason` is `{"type": "liked", "title": "Arrival"}` (because you liked that), `{"type": "list", "name": "Together"}`
+(on a list of yours), `{"type": "listed"}` (on your watchlist), or `{"type": "text", "text": "..."}`: a sentence by the LLM in the
 user's language, show it as it is. `tonight` starts with picks by rule; with `settings.ai` the LLM's picks replace them
 as soon as they are there. It picks anew every day at `settings.ai_at`; until then the last picks stay.
 

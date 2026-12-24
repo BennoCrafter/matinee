@@ -8,7 +8,7 @@ but have a backup of your own too.
 
 - **Log in one tap**, then add stars, a mood and a note if you feel like it
 - **Shows by episode**, with what's up next on the start page
-- **Watchlists**, your own and one for the household
+- **Lists**: your own watchlist, and named ones you fill together with others
 - **Where to watch**: your Jellyfin, your streaming services with direct links, or a search in [magpie](https://github.com/BennoCrafter/magpie), in the order you choose
 - **Jellyfin** logs what you finish by itself
 - **Letterboxd import** with ratings, reviews, tags and watchlist

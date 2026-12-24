@@ -32,9 +32,12 @@ class View:
 
     def __init__(self, me: dict) -> None:
         self.me, self.settings, self.lang = me, me["settings"], me["settings"]["lang"]
-        lists = app.db.all("SELECT owner, title FROM watchlist WHERE owner IN (0, ?)", me["id"])
-        self.shared = {r["title"] for r in lists if r["owner"] == 0}
-        self.listed = {r["title"] for r in lists if r["owner"] != 0}
+        self.listed = {
+            r["title"] for r in app.db.all("SELECT title FROM watchlist WHERE owner = ?", me["id"])
+        }
+        self.lists: dict[str, list[int]] = {}  # those I'm a member of
+        for r in app.db.all("SELECT list, title FROM list_titles JOIN list_members USING (list) WHERE user_id = ? ORDER BY list", me["id"]):  # fmt: skip
+            self.lists.setdefault(r["title"], []).append(r["list"])
         whole = app.db.all(
             "SELECT DISTINCT title FROM entries WHERE user_id = ? AND season IS NULL", me["id"]
         )
@@ -78,7 +81,7 @@ class View:
         return {k: data[k] for k in ("id", "kind", "title", "year", "poster", "runtime", "genres")} | {
             "watch": next((o for o in offers if _good(o)), None),
             "listed": data["id"] in self.listed,
-            "shared": data["id"] in self.shared,
+            "lists": self.lists.get(data["id"], []),
             "seen": self.seen(data),
         }
 

@@ -1,4 +1,4 @@
-"""The start page and the watchlists."""
+"""The start page and the watchlist."""
 
 import random
 import threading
@@ -35,13 +35,11 @@ def ranked(view: View, seed: object) -> list[dict]:
         for s in source.get("similar", [])[:4]:
             full = app.cache.peek(f"title:{view.lang}:{s['id']}") or s
             found[s["id"]] = (full, {"type": "liked", "title": source["title"]}, 1)
-    for title_id in view.shared | view.listed:
-        reason = "shared" if title_id in view.shared else "listed"
-        found[title_id] = (
-            tmdb.known(title_id, view.lang),
-            {"type": reason},
-            2 if reason == "shared" else 1.5,
-        )
+    names = {r["id"]: r["name"] for r in app.db.all("SELECT id, name FROM lists")}
+    for title_id in {*view.lists} | view.listed:
+        on = view.lists.get(title_id)
+        reason = {"type": "list", "name": names[on[0]]} if on else {"type": "listed"}
+        found[title_id] = (tmdb.known(title_id, view.lang), reason, 2 if on else 1.5)
     luck = random.Random(f"{seed} {view.me['id']}")
     scored, used = [], {}
     for title_id, (data, reason, score) in sorted(found.items()):
@@ -101,24 +99,18 @@ def choose_again(me: dict) -> dict:
 
 def watchlist(me: dict) -> list[dict]:
     view = View(me)
-    rows = app.db.all("SELECT title, MAX(added) AS added FROM watchlist WHERE owner IN (0, ?) GROUP BY title ORDER BY MAX(added) DESC, title", me["id"])  # fmt: skip
-    return [
-        {
-            "title": view.card(tmdb.known(r["title"], view.lang)),
-            "mine": r["title"] in view.listed,
-            "shared": r["title"] in view.shared,
-            "added": r["added"][:10],
-        }
-        for r in rows
-    ]
+    rows = app.db.all("SELECT title, added FROM watchlist WHERE owner = ? ORDER BY added DESC, title", me["id"])  # fmt: skip
+    return [{"title": view.card(tmdb.known(r["title"], view.lang)), "added": r["added"][:10]} for r in rows]
 
 
-def put_on_list(me: dict, title_id: str, on: bool, shared: bool = False) -> None:
+def put_on_list(me: dict, title_id: str, on: bool) -> None:
     tmdb.title(title_id, me["settings"]["lang"], 30 * tmdb.DAY)
-    owner = 0 if shared else me["id"]
     if on:
         app.db.run(
-            "INSERT OR IGNORE INTO watchlist VALUES (?, ?, ?)", owner, title_id, datetime.now(UTC).isoformat()
+            "INSERT OR IGNORE INTO watchlist VALUES (?, ?, ?)",
+            me["id"],
+            title_id,
+            datetime.now(UTC).isoformat(),
         )
     else:
-        app.db.run("DELETE FROM watchlist WHERE owner = ? AND title = ?", owner, title_id)
+        app.db.run("DELETE FROM watchlist WHERE owner = ? AND title = ?", me["id"], title_id)

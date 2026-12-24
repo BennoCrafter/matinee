@@ -95,6 +95,8 @@ def create(name: Any, password: Any, first: bool = False) -> dict:
 def delete(user_id: int) -> None:
     with app.db.tx():
         app.db.run("DELETE FROM watchlist WHERE owner = ?", user_id)
+        # a list others are on stays theirs, the rest goes with the person
+        app.db.run("UPDATE lists SET creator = (SELECT MIN(user_id) FROM list_members WHERE list = lists.id AND user_id != creator) WHERE creator = ? AND EXISTS (SELECT 1 FROM list_members WHERE list = lists.id AND user_id != creator)", user_id)  # fmt: skip
         app.db.run("DELETE FROM users WHERE id = ?", user_id)
 
 

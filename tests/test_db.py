@@ -40,6 +40,21 @@ def test_an_old_database_ends_up_like_a_new_one(old, tmp_path):
     assert shape(db.DB(old)) == shape(db.DB(tmp_path / "new.db"))
 
 
+def test_the_shared_watchlist_becomes_a_list(old):
+    con = sqlite3.connect(old)
+    con.execute("INSERT INTO users (name, password, admin) VALUES ('Jo', 'x', 1)")
+    con.executemany("INSERT INTO watchlist VALUES (?, ?, 'today')", [(0, "movie-1"), (1, "movie-2")])
+    con.execute("""INSERT INTO cache VALUES ('tonight:1', '{"reason": {"type": "shared"}}', 0)""")
+    con.commit()
+    con.close()
+    d = db.DB(old)
+    assert tuple(d.one("SELECT name, creator FROM lists")) == ("Together", 2)
+    assert [r["user_id"] for r in d.all("SELECT user_id FROM list_members")] == [1, 2]
+    assert [tuple(r) for r in d.all("SELECT title, added FROM list_titles")] == [("movie-1", "today")]
+    assert [r["title"] for r in d.all("SELECT title FROM watchlist")] == ["movie-2"]
+    assert d.one("SELECT data FROM cache")["data"] == '{"reason": {"type": "list", "name": "Together"}}'
+
+
 def test_migrations_run_once_and_keep_everything(old, tmp_path, monkeypatch):
     monkeypatch.setattr(db, "MIGRATIONS", [ADD, REBUILD])
     for _ in range(2):  # the second start has nothing to do

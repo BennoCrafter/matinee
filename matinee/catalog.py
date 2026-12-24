@@ -54,7 +54,7 @@ def _wanted(lang: str) -> dict[str, dict]:
             for d in app.cache.get(f"popular:{lang}:{kind}:{page}", MONTH, lambda k=kind, p=page: tmdb.popular(k, p, lang)):  # fmt: skip
                 out[d["id"]] = d
     for r in app.db.all(
-        "SELECT title FROM watchlist UNION SELECT title FROM entries UNION SELECT title FROM seen"
+        "SELECT title FROM watchlist UNION SELECT title FROM list_titles UNION SELECT title FROM entries UNION SELECT title FROM seen"
     ):
         if data := app.cache.peek(f"title:{lang}:{r['title']}"):
             out[r["title"]] = data

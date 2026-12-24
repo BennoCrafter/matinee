@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from matinee import ai, catalog, chat, diary, home, letterboxd, library, plugins, recap, themes
+from matinee import ai, catalog, chat, diary, home, letterboxd, library, lists, plugins, recap, themes
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 from matinee.plugins.sources import streaming
@@ -255,7 +255,42 @@ def watchlist(r: Request):
 
 @route("POST", "/api/watchlist")
 def put_on_list(r: Request):
-    home.put_on_list(r.me, r.body.get("title"), r.body.get("on") is True, r.body.get("shared") is True)
+    home.put_on_list(r.me, r.body.get("title"), r.body.get("on") is True)
+    return {}
+
+
+LIST = r"/api/lists/(\d{1,15})"
+
+
+@route("GET", "/api/lists")
+def all_lists(r: Request):
+    return lists.visible(r.me)
+
+
+@route("POST", "/api/lists")
+def new_list(r: Request):
+    return lists.save(r.me, None, r.body)
+
+
+@route("GET", LIST)
+def read_list(r: Request):
+    return lists.read(r.me, int(r.path[0]))
+
+
+@route("POST", LIST)
+def change_list(r: Request):
+    return lists.save(r.me, int(r.path[0]), r.body)
+
+
+@route("DELETE", LIST)
+def delete_list(r: Request):
+    lists.delete(r.me, int(r.path[0]))
+    return {}
+
+
+@route("POST", f"{LIST}/titles")
+def put_on_named_list(r: Request):
+    lists.put(r.me, int(r.path[0]), r.body.get("title"), r.body.get("on") is True)
     return {}
 
 

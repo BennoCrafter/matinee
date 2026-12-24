@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from matinee import diary, finder, home, library, plugins
+from matinee import diary, finder, home, library, lists, plugins
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 
@@ -37,7 +37,7 @@ def _brief(card: dict) -> dict:
     out = {k: card[k] for k in ("id", "title", "year", "runtime", "genres", "seen")}
     return out | {
         "watch": card["watch"] and card["watch"]["label"],
-        "on_watchlist": card["listed"] or card["shared"],
+        "on_watchlist": card["listed"],
     }
 
 
@@ -106,9 +106,20 @@ def read_diary(me: dict, before: str = "", month: str = "", limit: int = 50) -> 
     return {"entries": [_entry(e) for e in page["entries"]], "next": page["next"]}
 
 
-@tool("The person's own and the household's shared watchlist.")
+def _titles(rows: list[dict]) -> list[dict]:
+    return [r | {"title": _brief(r["title"])} for r in rows]
+
+
+@tool("The person's watchlist, and the named lists they share with others.")
 def read_watchlist(me: dict) -> Any:
-    return [w | {"title": _brief(w["title"])} for w in home.watchlist(me)]
+    named = [lists.read(me, x["id"]) for x in lists.visible(me) if x["member"]]
+    return {
+        "watchlist": _titles(home.watchlist(me)),
+        "lists": [
+            {"id": x["id"], "name": x["name"], "members": [p["name"] for p in x["people"]], "titles": _titles(x["titles"])}
+            for x in named
+        ],
+    }  # fmt: skip
 
 
 @tool("The moods and extra fields this person uses in diary entries.")
@@ -160,9 +171,12 @@ def rate_show(me: dict, title: str, rating: int, season: int | None = None) -> A
     return _entry(diary.rate(me, title, rating, season))
 
 
-@tool("Put a title on the watchlist; shared means the whole household's.", ("title",), False, title=ID, shared=FLAG)  # fmt: skip
-def add_to_watchlist(me: dict, title: str, shared: bool = False) -> Any:
-    home.put_on_list(me, title, True, shared is True)
+@tool("Put a title on the watchlist, or with `list` on one of the named lists from read_watchlist.", ("title",), False, title=ID, list=NUMBER)  # fmt: skip
+def add_to_watchlist(me: dict, title: str, list: int | None = None) -> Any:
+    if list is None:
+        home.put_on_list(me, title, True)
+    else:
+        lists.put(me, list, title, True)
     return {"ok": True}
 
 

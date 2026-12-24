@@ -86,11 +86,15 @@ def test_home(me):
     me.post("/api/log", {"title": SHOW, "season": 1, "episode": 1})
     entry = me.post("/api/log", {"title": FILM})["entry"]["id"]
     me.post(f"/api/entries/{entry}", {"rating": 9})
-    me.post("/api/watchlist", {"title": OTHER, "on": True, "shared": True})
+    together = me.post("/api/lists", {"name": "Together"})["id"]
+    me.post(f"/api/lists/{together}/titles", {"title": OTHER, "on": True})
     home = me.get("/api/home")
     assert [(n["episode"], n["left"], n["episode_title"]) for n in home["next"]] == [(2, 4, "S1E2")]
     reasons = {t["title"]["title"]: t["reason"] for t in home["tonight"]}
-    assert reasons == {"Contact": {"type": "liked", "title": "Arrival"}, "Perfect Days": {"type": "shared"}}
+    assert reasons == {
+        "Contact": {"type": "liked", "title": "Arrival"},
+        "Perfect Days": {"type": "list", "name": "Together"},
+    }
 
 
 def test_ratings_of_shows_and_seasons(me):
