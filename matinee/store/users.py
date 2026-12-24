@@ -5,6 +5,7 @@ import json
 import re
 import secrets
 import time
+from datetime import UTC, date, datetime
 from typing import Any
 
 from matinee import app, plugins
@@ -23,6 +24,8 @@ DEFAULTS = {
     "watch": [],
     "moods": [{"emoji": e, "label": label} for e, label in MOODS],
     "public": False,
+    "jellyfin": None,
+    "notify": {"episode": True, "season": True, "rating": True},
 }
 
 
@@ -132,6 +135,34 @@ def close_session(token: str) -> None:
     app.db.run("DELETE FROM sessions WHERE token = ?", _digest(token))
 
 
+# ---------- access tokens for Claude: they open /mcp and nothing else ----------
+
+
+def tokens(user_id: int) -> list[dict]:
+    return [
+        dict(r)
+        for r in app.db.all("SELECT id, name, created FROM tokens WHERE user_id = ? ORDER BY id", user_id)
+    ]
+
+
+def create_token(user_id: int, name: Any) -> str:
+    token = "mat_" + secrets.token_urlsafe(32)
+    name = str(name or "").strip()[:40] or "Claude"
+    app.db.run("INSERT INTO tokens (user_id, name, token, created) VALUES (?, ?, ?, ?)", user_id, name, _digest(token), date.today().isoformat())  # fmt: skip
+    return token
+
+
+def revoke_token(user_id: int, token_id: int) -> None:
+    app.db.run("DELETE FROM tokens WHERE id = ? AND user_id = ?", token_id, user_id)
+
+
+def by_access_token(token: str) -> dict | None:
+    row = app.db.one(
+        "SELECT u.* FROM tokens t JOIN users u ON u.id = t.user_id WHERE t.token = ?", _digest(token)
+    )
+    return me(row) if row else None
+
+
 # ---------- settings ----------
 
 
@@ -166,6 +197,12 @@ def _watch(value: Any) -> list[dict]:
     return [{"source": k, "on": v} for k, v in out.items()]
 
 
+def _jellyfin(value: Any) -> str | None:
+    if value is not None and not re.fullmatch(r"[0-9a-fA-F-]{32,36}", value):
+        raise ValueError("is not a Jellyfin account")
+    return value
+
+
 CLEAN = {
     "lang": _choice("en", "de"),
     "scale": _choice("stars", "ten"),
@@ -175,7 +212,14 @@ CLEAN = {
     "watch": _watch,
     "moods": _moods,
     "public": bool,
+    "jellyfin": _jellyfin,
+    "notify": lambda v: {k: bool(v[k]) for k in DEFAULTS["notify"]},
 }
+
+
+def jellyfin_accounts(but: int) -> set[str]:
+    rows = app.db.all("SELECT json_extract(settings, '$.jellyfin') FROM users WHERE id != ?", but)
+    return {r[0] for r in rows if r[0]}
 
 
 def save_settings(user_id: int, changes: dict) -> dict:
@@ -191,5 +235,10 @@ def save_settings(user_id: int, changes: dict) -> dict:
             raise ValueError(f"{key} {e}") from None
     with app.db.tx():
         saved = json.loads(app.db.one("SELECT settings FROM users WHERE id = ?", user_id)["settings"])
+        if (account := clean.get("jellyfin")) and account != saved.get("jellyfin"):
+            if account in jellyfin_accounts(but=user_id):
+                raise ValueError("Someone else uses this Jellyfin account")
+            # only what is finished from now on gets logged, not years of history
+            app.db.run("REPLACE INTO state VALUES (?, 'jellyfin', ?)", user_id, datetime.now(UTC).isoformat())
         app.db.run("UPDATE users SET settings = ? WHERE id = ?", json.dumps(saved | clean), user_id)
     return get(user_id)

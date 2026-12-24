@@ -1,5 +1,7 @@
 """Films and shows in the household's own Jellyfin library."""
 
+import urllib.parse
+
 from matinee import app
 from matinee.net import ServiceError, request
 from matinee.plugins.core import Option, register
@@ -32,6 +34,40 @@ class Jellyfin(Source):
             ids = {k.lower(): v for k, v in (item.get("ProviderIds") or {}).items()}
             if "tmdb" in ids:
                 out[f"{'tv' if item['Type'] == 'Series' else 'movie'}-{ids['tmdb']}"] = item["Id"]
+        return out
+
+    def accounts(self) -> list[dict]:
+        return [{"id": u["Id"], "name": u["Name"]} for u in self._ask("Users")]
+
+    def finished(self, account: str) -> list[dict]:
+        """The last films and episodes an account played to the end, newest first: {title, season, episode, at}"""
+        query = urllib.parse.urlencode({
+            "userId": account, "recursive": "true", "includeItemTypes": "Movie,Episode", "isPlayed": "true",
+            "sortBy": "DatePlayed", "sortOrder": "Descending", "limit": 100, "fields": "ProviderIds",
+        })  # fmt: skip
+        items = self._ask(f"Items?{query}")["Items"]
+        shows = (
+            {v: k for k, v in self._library().items()} if any(i["Type"] == "Episode" for i in items) else {}
+        )
+        out = []
+        for i in items:
+            at = i.get("UserData", {}).get("LastPlayedDate")
+            if i["Type"] == "Episode":
+                title, season, first = (
+                    shows.get(i.get("SeriesId")),
+                    i.get("ParentIndexNumber"),
+                    i.get("IndexNumber"),
+                )
+                if not (at and title) or season is None or first is None:
+                    continue
+                for n in range(
+                    first, (i.get("IndexNumberEnd") or first) + 1
+                ):  # one file can hold two episodes
+                    out.append({"title": title, "season": season, "episode": n, "at": at})
+            elif at and (
+                number := {k.lower(): v for k, v in (i.get("ProviderIds") or {}).items()}.get("tmdb")
+            ):
+                out.append({"title": f"movie-{number}", "season": None, "episode": None, "at": at})
         return out
 
     def test(self) -> str:

@@ -38,6 +38,16 @@ MIGRATIONS = (
     CREATE TABLE plugins (ref TEXT PRIMARY KEY, config TEXT NOT NULL);
     CREATE TABLE cache (key TEXT PRIMARY KEY, data TEXT NOT NULL, at INTEGER NOT NULL);
     """,
+    """
+    CREATE TABLE tokens ( -- for Claude at /mcp
+        id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, name TEXT NOT NULL,
+        token TEXT NOT NULL UNIQUE, created TEXT NOT NULL
+    );
+    CREATE TABLE state ( -- how far the Jellyfin sync got, and which notifications went out
+        user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, key TEXT NOT NULL, value TEXT NOT NULL,
+        PRIMARY KEY (user_id, key)
+    ) WITHOUT ROWID;
+    """,
 )
 
 

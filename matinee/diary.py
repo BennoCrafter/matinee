@@ -80,7 +80,7 @@ def _date(value: Any) -> str:
     return day.isoformat()
 
 
-def add(me: dict, title_id: str, season: int | None = None, episode: int | None = None, day: str | None = None, previous: bool = False) -> dict:  # fmt: skip
+def add(me: dict, title_id: str, season: int | None = None, episode: int | None = None, day: str | None = None, previous: bool = False, source: str = "manual") -> dict:  # fmt: skip
     lang = me["settings"]["lang"]
     data = tmdb.title(title_id, lang, 30 * tmdb.DAY)
     day = _date(day) if day else date.today().isoformat()
@@ -93,7 +93,7 @@ def add(me: dict, title_id: str, season: int | None = None, episode: int | None 
         if season:
             earlier = View(me).unseen(data, before=(season, episode))
     with app.db.tx():
-        new = app.db.run("INSERT INTO entries (user_id, title, season, episode, date) VALUES (?, ?, ?, ?, ?)", me["id"], title_id, season, episode, day).lastrowid  # fmt: skip
+        new = app.db.run("INSERT INTO entries (user_id, title, season, episode, date, source) VALUES (?, ?, ?, ?, ?, ?)", me["id"], title_id, season, episode, day, source).lastrowid  # fmt: skip
         if episode is not None:
             marks = [(season, episode)] + ([e[:2] for e in earlier] if previous else [])
             for s, n in marks:
