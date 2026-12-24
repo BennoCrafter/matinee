@@ -133,4 +133,10 @@ export const deServer: Record<string, string> = {
   "{model} and {search} answered": "{model} und {search} haben geantwortet",
   "The answer broke off": "Die Antwort ist abgebrochen",
   "Say what to look for": "Sag, wonach gesucht werden soll",
+  "Unknown part": "Unbekannter Teil",
+  "Enter an address first": "Gib zuerst eine Adresse ein",
+  "This address doesn't answer like a language model server": "Diese Adresse antwortet nicht wie ein Server für Sprachmodelle",
+  "Address for search by meaning": "Adresse für die Suche nach Bedeutung",
+  "API key for search by meaning": "API-Schlüssel für die Suche nach Bedeutung",
+  "Only when another server does that.": "Nur, wenn das ein anderer Server macht.",
 };

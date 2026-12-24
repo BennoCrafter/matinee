@@ -193,5 +193,6 @@ test("without a language model there is no chat, and the switches say why", asyn
   await page.reload();
   await expect(page.getByRole("switch", { name: "Show the chat button" })).toBeDisabled();
   await expect(page.getByText("There is no language model yet.").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Set one up" })).toHaveAttribute("href", "/settings/model");
   await expect(button(page)).toHaveCount(0);
 });

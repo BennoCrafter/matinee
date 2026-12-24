@@ -8,6 +8,8 @@ import { notify } from "../ui/Capsule";
 import { Loaded } from "../ui/Loaded";
 import { Segmented } from "../ui/Segmented";
 import { Switch } from "../ui/Switch";
+import { Progress } from "./ai/LanguageModel";
+import { NoModel } from "./NoModel";
 
 const COUNTS = (["3", "5", "8"] as const).map((value) => ({ value, label: value }));
 
@@ -72,7 +74,8 @@ export function ChatSettings() {
 function Off() {
   return (
     <section>
-      <Switch label={t("Show the chat button")} hint={t("There is no language model yet. An admin sets one up under Plugins.")} disabled on={false} onChange={() => {}} />
+      <Switch label={t("Show the chat button")} disabled on={false} onChange={() => {}} />
+      <NoModel />
     </section>
   );
 }
@@ -98,18 +101,14 @@ function Behind() {
         {(data) => (
           <>
             <Model status={data()} onChoose={choose} />
-            <div class="switch">
-              <span>
-                {t("Search by meaning")}
-                <Show when={data().embed_model} fallback={<small class="muted">{t("Not set up. The chat only searches by facts and names.")}</small>}>
-                  <small class="muted">
-                    {t("It knows {known} of {total} titles by what they are about.", { known: data().known, total: data().total })} {data().building ? t("Still learning, this goes on by itself.") : ""}
-                  </small>
-                </Show>
-              </span>
-            </div>
-            <Show when={data().embed_model && data().building}>
-              <progress aria-label={t("Search by meaning")} value={data().known} max={data().total || 1} />
+            <h3>{t("Search by meaning")}</h3>
+            <Show when={data().embed_model} fallback={<p class="muted small">{t("Not set up. The chat only searches by facts and names.")}</p>}>
+              <Progress search={data()} />
+            </Show>
+            <Show when={me().admin}>
+              <a class="inline-link" href="/settings/model">
+                {t("Language model settings")}
+              </a>
             </Show>
           </>
         )}

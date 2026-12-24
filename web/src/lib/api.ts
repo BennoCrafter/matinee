@@ -1,5 +1,5 @@
 // The server's JSON API, see docs/api.md.
-import type { Account, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Settings, Status, Title, Token, User } from "./types";
+import type { Account, Ai, AiChange, AiModel, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Settings, Status, Title, Token, User } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -92,6 +92,10 @@ export const api = {
   home: () => get<Home>("home"),
   chat,
   chatStatus: () => get<ChatStatus>("chat/status"),
+  ai: () => get<Ai>("ai"),
+  saveAi: (patch: { enabled?: boolean; chat?: AiChange; embed?: AiChange }) => post<Ai>("ai", patch),
+  aiModels: (part: "chat" | "embed", url: string, key?: string) => post<AiModel[]>("ai/models", { part, url, key }),
+  testAi: () => post<{ text: string }>("ai/test"),
   watchlist: () => get<Listed[]>("watchlist"),
   list: (title: string, on: boolean, shared: boolean) => post("watchlist", { title, on, ...(shared ? { shared } : {}) }),
 

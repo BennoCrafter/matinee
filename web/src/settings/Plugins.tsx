@@ -10,10 +10,16 @@ export function Plugins() {
   const plugins = useLoad(createLoad(api.plugins));
   return (
     <section>
+      <p class="muted">
+        {t("The language model has its own page:")}{" "}
+        <a class="inline-link" href="/settings/model">
+          {t("Language model")}
+        </a>
+      </p>
       <Loaded from={plugins}>
         {(list) => (
           <ul class="plugins">
-            <For each={list()} keyed={(p) => p.ref}>
+            <For each={list().filter((p) => p.ref !== "service.llm")} keyed={(p) => p.ref}>
               {(plugin) => (
                 <li class="card">
                   <PluginCard plugin={plugin()} onSaved={() => plugins.reload()} />

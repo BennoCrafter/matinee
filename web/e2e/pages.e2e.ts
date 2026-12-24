@@ -179,7 +179,7 @@ test("no page scrolls sideways on a narrow phone, and targets are big enough", a
   test.skip(!phone, "phone only");
   await page.setViewportSize({ width: 360, height: 740 });
   await open("/", { settings: { lang: "de", scale: "ten" } });
-  for (const path of ["/", "/watchlist", "/diary", "/title/tv-1", "/title/movie-13", ...["", "/appearance", "/streaming", "/chat", "/diary", "/notifications", "/import", "/claude", "/account", "/people", "/plugins", "/about"].map((s) => `/settings${s}`)]) {
+  for (const path of ["/", "/watchlist", "/diary", "/title/tv-1", "/title/movie-13", ...["", "/appearance", "/streaming", "/chat", "/diary", "/notifications", "/import", "/claude", "/account", "/people", "/model", "/plugins", "/about"].map((s) => `/settings${s}`)]) {
     await page.goto(path);
     await expect(page.locator("main h1").filter({ visible: true }).first()).toBeVisible();
     await expect(page.locator(".skeleton")).toHaveCount(0);

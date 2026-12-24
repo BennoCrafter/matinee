@@ -7,6 +7,7 @@ import { Icon } from "../ui/Icon";
 import { Safe } from "../ui/Safe";
 import { About } from "./About";
 import { Account } from "./Account";
+import { LanguageModel } from "./ai/LanguageModel";
 import { Appearance } from "./Appearance";
 import { ChatSettings } from "./ChatSettings";
 import { DiarySettings } from "./DiarySettings";
@@ -18,35 +19,60 @@ import { Streaming } from "./Streaming";
 import { Tokens } from "./Tokens";
 
 type Section = { slug: string; label: () => string; admin?: boolean; view: Component };
+type Group = { label?: () => string; sections: Section[] };
 
-const SECTIONS: Section[] = [
-  { slug: "appearance", label: () => t("Appearance"), view: Appearance },
-  { slug: "streaming", label: () => t("Streaming and suggestions"), view: Streaming },
-  { slug: "chat", label: () => t("Chat"), view: ChatSettings },
-  { slug: "diary", label: () => t("Diary and moods"), view: DiarySettings },
-  { slug: "notifications", label: () => t("Notifications"), view: Notifications },
-  { slug: "import", label: () => t("Letterboxd import"), view: LetterboxdImport },
-  { slug: "claude", label: () => t("Claude access"), view: Tokens },
-  { slug: "account", label: () => t("Account"), view: Account },
-  { slug: "people", label: () => t("People"), admin: true, view: People },
-  { slug: "plugins", label: () => t("Plugins"), admin: true, view: Plugins },
-  { slug: "about", label: () => t("About"), view: About },
+const GROUPS: Group[] = [
+  {
+    label: () => t("You"),
+    sections: [
+      { slug: "appearance", label: () => t("Appearance"), view: Appearance },
+      { slug: "diary", label: () => t("Diary and moods"), view: DiarySettings },
+      { slug: "streaming", label: () => t("Streaming and suggestions"), view: Streaming },
+      { slug: "chat", label: () => t("Chat"), view: ChatSettings },
+      { slug: "notifications", label: () => t("Notifications"), view: Notifications },
+      { slug: "account", label: () => t("Account"), view: Account },
+    ],
+  },
+  {
+    label: () => t("Household"),
+    sections: [
+      { slug: "people", label: () => t("People"), admin: true, view: People },
+      { slug: "model", label: () => t("Language model"), admin: true, view: LanguageModel },
+      { slug: "plugins", label: () => t("Plugins"), admin: true, view: Plugins },
+    ],
+  },
+  {
+    label: () => t("Data"),
+    sections: [
+      { slug: "import", label: () => t("Letterboxd import"), view: LetterboxdImport },
+      { slug: "claude", label: () => t("Claude access"), view: Tokens },
+    ],
+  },
+  { sections: [{ slug: "about", label: () => t("About"), view: About }] },
 ];
 
 export function SettingsPage(props: { section: string }) {
-  const sections = () => SECTIONS.filter((s) => !s.admin || me().admin);
-  const current = () => sections().find((s) => s.slug === props.section) ?? sections()[0];
+  const allowed = (group: Group) => group.sections.filter((s) => !s.admin || me().admin);
+  const groups = () => GROUPS.filter((g) => allowed(g).length);
+  const current = () => groups().flatMap(allowed).find((s) => s.slug === props.section) ?? GROUPS[0].sections[0];
   return (
     <div class={["settings", { chosen: !!props.section }]}>
       <div class="settings-list">
         <h1>{t("Settings")}</h1>
         <nav aria-label={t("Settings")}>
-          <For each={sections()}>
-            {(s) => (
-              <a href={`/settings/${s.slug}`} aria-current={s === current() ? "page" : undefined}>
-                {s.label()}
-                <Icon name="next" />
-              </a>
+          <For each={groups()}>
+            {(group) => (
+              <div class="settings-group">
+                <Show when={group.label}>{(label) => <h2>{label()()}</h2>}</Show>
+                <For each={allowed(group)}>
+                  {(s) => (
+                    <a href={`/settings/${s.slug}`} aria-current={s === current() ? "page" : undefined}>
+                      {s.label()}
+                      <Icon name="next" />
+                    </a>
+                  )}
+                </For>
+              </div>
             )}
           </For>
         </nav>

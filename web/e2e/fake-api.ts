@@ -1,6 +1,6 @@
 // docs/api.md in memory, with invented titles. The dev server (FAKE=1) and the Playwright tests answer from here.
 import themes from "./themes.json" with { type: "json" };
-import type { Card, Entry, Episode, Import, Listed, Me, Offer, Plugin, Season, Settings, Title } from "../src/lib/types";
+import type { Ai, AiModel, Card, Entry, Episode, Import, Listed, Me, Offer, Plugin, Season, Settings, Title } from "../src/lib/types";
 
 /** lines: JSON lines that arrive one after the other */
 export type Answer = { status: number; body?: unknown; lines?: unknown[] };
@@ -45,12 +45,29 @@ const TITLES: Seed[] = [
   { id: "movie-14", title: "Snow on Mars", year: 2020, runtime: 132, genres: ["Science Fiction", "Adventure"], overview: "The first winter on another planet.", offers: [offer("Flimmer", "stream", true), offer("Kinotheke", "buy", false)] },
 ];
 
-export function createFake(options: { setup?: boolean; signedIn?: boolean; settings?: Partial<Settings>; empty?: boolean } = {}) {
+const OLLAMA = "http://localhost:11434";
+const PRESETS: Ai["presets"] = [
+  { name: "ollama", label: "Ollama", url: OLLAMA, needs_key: false, key_url: null, local: true },
+  { name: "lmstudio", label: "LM Studio", url: "http://localhost:1234/v1", needs_key: false, key_url: null, local: true },
+  { name: "openai", label: "OpenAI", url: "https://openai.example/v1", needs_key: true, key_url: "https://openai.example/keys", local: false },
+  { name: "openrouter", label: "OpenRouter", url: "https://openrouter.example/v1", needs_key: true, key_url: "https://openrouter.example/keys", local: false },
+  { name: "mistral", label: "Mistral", url: "https://mistral.example/v1", needs_key: true, key_url: "https://mistral.example/keys", local: false },
+  { name: "gemini", label: "Google Gemini", url: "https://gemini.example/v1", needs_key: true, key_url: "https://gemini.example/keys", local: false },
+];
+const chats = (name: string, size: string | null = null): AiModel => ({ name, size, chat: true, embed: false });
+const embeds = (name: string, size: string | null = null): AiModel => ({ name, size, chat: false, embed: true });
+const MODELS: Record<string, AiModel[]> = {
+  [OLLAMA]: [embeds("embeddinggemma", "307M"), chats("gemma3:12b", "12.2B"), chats("qwen3:8b", "8.2B")],
+  "http://localhost:1234/v1": [embeds("nomic-embed-text")],
+  "https://openai.example/v1": [...Array.from({ length: 60 }, (_, i) => chats(`large-${i + 1}`)), embeds("text-embedding-small")],
+};
+
+export function createFake(options: { setup?: boolean; signedIn?: boolean; settings?: Partial<Settings>; empty?: boolean; admin?: boolean; noModel?: boolean } = {}) {
   let nextId = 100;
   let signedIn = options.signedIn ?? !options.setup;
   let setup = !!options.setup;
   const me: Me = {
-    id: 1, name: "Robin", admin: true,
+    id: 1, name: "Robin", admin: options.admin ?? true,
     settings: {
       lang: "en", scale: "stars", detail: "poster", theme: { name: null, mode: "auto", color: null }, services: [8], public: false, ai: true, chat: true, chat_diary: true, chat_available: false, chat_seen: false, chat_count: 5, chat_note: "", jellyfin: null,
       watch: ["jellyfin", "streaming", "magpie"].map((source) => ({ source, on: true })),
@@ -82,11 +99,21 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   let plugins: Plugin[] = [
     { ref: "service.tmdb", label: "TMDB", description: "Titles, posters and episodes. matinee doesn't work without it.", switchable: false, enabled: true, options: [{ key: "key", label: "API key", hint: "Free at themoviedb.org under Settings, API.", secret: true, value: "", set: true }, { key: "region", label: "Country", hint: "Two letters, like DE or US: decides which streaming services are shown.", secret: false, value: "DE", set: true }] },
     { ref: "source.jellyfin", label: "Jellyfin", description: "What is already in your own library.", switchable: true, enabled: true, options: [{ key: "url", label: "Address", hint: "", secret: false, value: "http://jellyfin.local:8096", set: true }] },
+    { ref: "service.llm", label: "Language model", description: "Powers the chat.", switchable: true, enabled: true, options: [] },
     { ref: "field.who", label: "Watched with", description: "A field for the people you watched with.", switchable: true, enabled: true, options: [] },
   ];
   let tokens = [{ id: 1, name: "Laptop", created: day(20) }];
   let job: Import | null = null;
-  let model = "qwen3:8b";
+  const ai: Omit<Ai, "presets" | "search"> = {
+    enabled: !options.noModel,
+    chat: { url: options.noModel ? "" : OLLAMA, has_key: false, model: options.noModel ? "" : "qwen3:8b" },
+    embed: { url: "", has_key: false, model: options.noModel ? "" : "embeddinggemma" },
+  };
+  const llm = () => ai.enabled && !!ai.chat.model;
+  const progress = () => {
+    learned = ai.embed.model ? Math.min(900, learned + 300) : 0;
+    return { known: learned, total: 900, building: !!ai.embed.model && learned < 900 };
+  };
   let learned = 0;
 
   const seedOf = (id: string) => TITLES.find((x) => x.id === id);
@@ -139,8 +166,26 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         recent: sorted(1).slice(0, 6).map(full),
       });
     if (path === "chat/status") {
-      learned = Math.min(900, learned + 300);
-      return ok({ model, models: me.admin ? ["qwen3:8b", "gemma3:12b"] : [], embed_model: "embeddinggemma", known: learned, total: 900, building: learned < 900 });
+      return ok({ model: ai.chat.model, models: me.admin ? ["qwen3:8b", "gemma3:12b"] : [], embed_model: ai.embed.model, ...progress() });
+    }
+    if (head === "ai" && !me.admin) return fail(403, "Only an admin can do this");
+    if (path === "ai/models") {
+      const saved = ai[body.part as "chat" | "embed"];
+      const found = MODELS[body.url];
+      if (!found) return fail(502, `${new URL(body.url).host} can't be reached`);
+      if (body.url.startsWith("https:") && !(body.key || (body.url === saved.url && saved.has_key))) return fail(502, `${new URL(body.url).host} refused the key or login`);
+      return ok(found);
+    }
+    if (path === "ai/test") return ok({ text: [ai.chat.model, ai.embed.model].filter(Boolean).join(" and ") + " answered" });
+    if (path === "ai") {
+      if (method === "POST") {
+        for (const part of ["chat", "embed"] as const) {
+          const next = body[part];
+          if (next) ai[part] = { url: next.url, model: next.model, has_key: next.key === undefined ? next.url === ai[part].url && ai[part].has_key : !!next.key };
+        }
+        if (body.enabled !== undefined) ai.enabled = body.enabled;
+      }
+      return ok({ ...ai, presets: PRESETS, search: progress() });
     }
     if (path === "chat") {
       const titles = [["movie-11", "Five bakers and a vault: light, quick and never mean."], ["movie-13", "A night train, if you want more tension."]];
@@ -221,11 +266,11 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         fields: [{ key: "who", label: "Watched with", suggest: ["Joba"] }, { key: "where", label: "Watched at", suggest: ["Cinema"] }],
         sources: [{ source: "jellyfin", label: "Jellyfin", description: "What is already in your own library.", ready: true }, { source: "streaming", label: "Streaming services", description: "The services you ticked, then free ones, then renting and buying.", ready: true }, { source: "magpie", label: "magpie", description: "Search for the title in magpie when it runs nowhere else.", ready: false }],
         providers: ["Flimmer", "Kinotheke", "Nordlicht+", "Videopalast", ...Array.from({ length: 60 }, (_, i) => `Channel ${i + 1}`)].map((name, i) => ({ id: i + 8, name, logo: `/logo-${name.toLowerCase().replace(/\W/g, "")}.svg` })),
-        region: "DE", themes, notifier: true, llm: true,
+        region: "DE", themes, notifier: true, llm: llm(),
       });
     if (path === "plugins/test") return ok({ text: "TMDB answered: the key works" });
     if (path === "plugins") {
-      if (method === "POST" && body.ref === "service.llm") model = body.options.model;
+      if (method === "POST" && body.ref === "service.llm") ai.chat.model = body.options.model;
       if (method === "POST")
         plugins = plugins.map((p) => (p.ref === body.ref ? { ...p, enabled: body.enabled ?? p.enabled, options: p.options.map((o) => ({ ...o, value: o.secret ? "" : (body.options?.[o.key] ?? o.value) })) } : p));
       return ok(plugins);

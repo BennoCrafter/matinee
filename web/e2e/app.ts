@@ -32,7 +32,7 @@ export const test = base.extend<{ open: Open; phone: boolean; problems: string[]
   open: async ({ page, problems }, use) => {
     page.on("pageerror", (e) => problems.push(e.message));
     page.on("console", (m) => {
-      if (["error", "warning"].includes(m.type()) && !m.text().includes("status of 4")) problems.push(m.text());
+      if (["error", "warning"].includes(m.type()) && !/status of (4|502)/.test(m.text())) problems.push(m.text());
     });
     await use(async (path, { image, ...options } = {}) => {
       const fake = createFake(options);
