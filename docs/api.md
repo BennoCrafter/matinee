@@ -58,7 +58,11 @@ type Entry = {
 type Settings = {             // per person
   lang: "en" | "de"; scale: "stars" | "ten";
   detail: "poster" | "stage" | "compact";     // layout of the detail page
-  theme: { color: string | null };            // "#rrggbb" tints background and accent, null is neutral
+  theme: {
+    name: string | null;                      // a palette from meta.themes; wins over color
+    mode: "auto" | "light" | "dark";          // auto follows the device
+    color: string | null;                     // "#rrggbb" tints background and accent, null is neutral
+  };
   services: number[];         // provider ids the person subscribes to
   watch: { source: string; on: boolean }[];   // where to look first, in order; the first hit becomes Card.watch
   moods: { emoji: string; label: string }[];  // the person's own set, 1 to 24
@@ -163,6 +167,10 @@ knows. An admin changes the model with `POST /api/plugins` `{ref: "service.llm",
 | `GET /api/users` | `(User & {public: boolean})[]`, everyone in the household |
 | `POST /api/users` `{name, password}` | admin: adds a person |
 | `DELETE /api/users/<id>` | admin: deletes a person and their diary; not yourself |
+
+`GET /api/meta` has `themes: {name, label, light: Palette, dark: Palette}[]`, complete palettes with the colours `bg`,
+`card`, `fg`, `muted`, `line`, `control`, `accent`, `on_accent` as "#rrggbb". Clients keep the chosen palette locally, so
+that the app starts in the right colours.
 
 `GET /api/meta` also has `llm: boolean`: whether an admin set up a language model; without one hide everything about it
 except the disabled `settings.ai` and `settings.chat` switches with an explanation. And `notifier: boolean`: whether an admin set up a way to send notifications. Without one, show

@@ -8,7 +8,7 @@ import time
 from datetime import UTC, date, datetime
 from typing import Any
 
-from matinee import app, plugins
+from matinee import app, plugins, themes
 
 SESSION_DAYS = 180
 MOODS = [
@@ -19,7 +19,7 @@ DEFAULTS = {
     "lang": "en",
     "scale": "stars",
     "detail": "poster",
-    "theme": {"color": None},
+    "theme": {"name": None, "mode": "auto", "color": None},
     "services": [],
     "watch": [],
     "moods": [{"emoji": e, "label": label} for e, label in MOODS],
@@ -27,6 +27,11 @@ DEFAULTS = {
     "jellyfin": None,
     "ai": True,
     "chat": True,
+    "chat_diary": True,
+    "chat_available": False,
+    "chat_seen": False,
+    "chat_count": 5,
+    "chat_note": "",
     "notify": {"episode": True, "season": True, "rating": True},
 }
 
@@ -49,6 +54,7 @@ def _matches(password: Any, stored: str) -> bool:
 
 def me(row: Any) -> dict:
     saved = {**DEFAULTS, **json.loads(row["settings"])}
+    saved["theme"] = DEFAULTS["theme"] | saved["theme"]
     known = [s["source"] for s in saved["watch"]]
     names = plugins.registry()["source"]
     # sources added by an update appear at the end; removed ones disappear
@@ -171,7 +177,7 @@ def by_access_token(token: str) -> dict | None:
 def _choice(*allowed: str):
     def clean(value: Any) -> str:
         if value not in allowed:
-            raise ValueError("must be one of " + ", ".join(allowed))
+            raise ValueError("must be one of " + ", ".join(map(str, allowed)))
         return value
 
     return clean
@@ -181,7 +187,12 @@ def _theme(value: Any) -> dict:
     color = value["color"]
     if color is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
         raise ValueError("needs a colour like #a3243b")
-    return {"color": color}
+    name, mode = value.get("name"), value.get("mode", "auto")
+    if name is not None and name not in themes.NAMES:
+        raise ValueError("unknown theme")
+    if mode not in ("auto", "light", "dark"):
+        raise ValueError("needs auto, light or dark")
+    return {"name": name, "mode": mode, "color": color}
 
 
 def _moods(value: Any) -> list[dict]:
@@ -217,6 +228,11 @@ CLEAN = {
     "jellyfin": _jellyfin,
     "ai": bool,
     "chat": bool,
+    "chat_diary": bool,
+    "chat_available": bool,
+    "chat_seen": bool,
+    "chat_count": _choice(3, 5, 8),
+    "chat_note": lambda v: str(v).strip()[:500],
     "notify": lambda v: {k: bool(v[k]) for k in DEFAULTS["notify"]},
 }
 
