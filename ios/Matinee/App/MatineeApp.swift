@@ -69,7 +69,7 @@ struct RootView: View {
             .themed(palette)
             .preferredColorScheme(look.scheme)
             .onChange(of: look) { if session.me != nil { Look.stored = look } }
-            .background(palette.background.color, ignoresSafeAreaEdges: .all)
+            .background { palette.background.color.ignoresSafeArea() }
             .environment(\.locale, session.locale)
             .task { await session.start() }
             .onChange(of: scenePhase) { old, new in

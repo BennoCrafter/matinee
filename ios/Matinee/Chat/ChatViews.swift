@@ -62,7 +62,7 @@ struct ChatPage: View {
             }
             .defaultScrollAnchor(.bottom, for: .sizeChanges)
             .scrollDismissesKeyboard(.interactively)
-            .background(palette.background.color, ignoresSafeAreaEdges: .all)
+            .background { palette.background.color.ignoresSafeArea() }
             .safeAreaBar(edge: .bottom) { input }
             .navigationTitle("Ask matinee")
             .navigationBarTitleDisplayMode(.inline)

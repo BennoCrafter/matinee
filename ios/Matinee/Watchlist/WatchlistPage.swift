@@ -25,7 +25,7 @@ struct WatchlistPage: View {
                 }
                 .padding(.bottom, ChatButton.room)
             }
-            .background(palette.background.color, ignoresSafeAreaEdges: .all)
+            .background { palette.background.color.ignoresSafeArea() }
             .navigationTitle("Watchlist")
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
@@ -41,6 +41,7 @@ struct WatchlistPage: View {
             .sensoryFeedback(.selection, trigger: size)
             .refreshable { await load() }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
+            .ignoresSafeArea(.keyboard)
             .task(id: session.revision) { await load() }
         }
     }

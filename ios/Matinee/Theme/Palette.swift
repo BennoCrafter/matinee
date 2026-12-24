@@ -162,12 +162,18 @@ extension View {
 /// Keeps lines readable in wide windows: the content stays in the middle, scrolling works everywhere.
 private struct Readable: ViewModifier {
     var width: CGFloat
-    @State private var margin: CGFloat?
+    @State private var margins = EdgeInsets()
 
     func body(content: Content) -> some View {
         content
-            .contentMargins(.horizontal, margin, for: .scrollContent)
-            .onGeometryChange(for: CGFloat?.self) { $0.size.width > width + 40 ? ($0.size.width - width) / 2 : nil } action: { margin = $0 }
+            .contentMargins(.leading, margins.leading > 0 ? margins.leading : nil, for: .scrollContent)
+            .contentMargins(.trailing, margins.trailing > 0 ? margins.trailing : nil, for: .scrollContent)
+            .onGeometryChange(for: EdgeInsets.self) {
+                guard $0.size.width > width + 40 else { return EdgeInsets() }
+                let side = ($0.size.width - width) / 2
+                // Margins count from the window's edge, the space beside a sidebar doesn't.
+                return EdgeInsets(top: 0, leading: $0.safeAreaInsets.leading + side, bottom: 0, trailing: $0.safeAreaInsets.trailing + side)
+            } action: { margins = $0 }
     }
 }
 
@@ -201,7 +207,7 @@ struct ThemedForm: ViewModifier {
     func body(content: Content) -> some View {
         content
             .scrollContentBackground(.hidden)
-            .background(palette.background.color)
+            .background { palette.background.color.ignoresSafeArea() }
             .labeledContentStyle(QuietValue())
             .toggleStyle(Switch())
             .themed(palette)

@@ -19,7 +19,7 @@ struct DiaryTab: View {
                 }
             }
             .id(person?.id)
-            .background(palette.background.color, ignoresSafeAreaEdges: .all)
+            .background { palette.background.color.ignoresSafeArea() }
             .navigationTitle(person.map { Text("Diary of \($0.name)") } ?? Text("Diary"))
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
@@ -36,9 +36,10 @@ struct DiaryTab: View {
                     Label("Calendar", systemImage: "calendar").tag(Mode.calendar)
                 }
                 .pickerStyle(.segmented)
-                .frame(minWidth: 88)
+                .frame(minWidth: 88, maxWidth: 120)
             }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
+            .ignoresSafeArea(.keyboard)
             .task(id: session.revision) {
                 guard let all: [Person] = try? await session.get("users") else { return }
                 people = all.filter { $0.public && $0.id != session.me?.id }

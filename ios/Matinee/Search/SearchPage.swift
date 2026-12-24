@@ -27,7 +27,7 @@ struct SearchPage: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .background(palette.background.color, ignoresSafeAreaEdges: .all)
+            .background { palette.background.color.ignoresSafeArea() }
             .overlay {
                 if failure == nil {
                     if query.isEmpty {
@@ -47,6 +47,8 @@ struct SearchPage: View {
         // By itself a wide window hides the field behind a button.
         .searchable(text: $text, placement: width == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic, prompt: "Film or show")
         .searchFocused($typing)
+        // A keyboard left open would keep its space on the other pages.
+        .onChange(of: session.tab) { if session.tab != .search { typing = false } }
         .task(id: session.searches) {
             // The field appears a moment after its tab and can't take the cursor before.
             guard session.searches > 0, (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }

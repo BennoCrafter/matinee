@@ -19,14 +19,15 @@ struct StartPage: View {
                 .padding(.bottom, ChatButton.room)
             }
             .onWide(820) { wide = $0 }
-            .background(palette.background.color, ignoresSafeAreaEdges: .all)
-            .navigationTitle("Up next")
+            .background { palette.background.color.ignoresSafeArea() }
+            .navigationTitle(width == .regular ? "Start" : "Up next")
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
                 Button("Settings", systemImage: "person.crop.circle") { settings = true }
             }
             .refreshable { await load() }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
+            .ignoresSafeArea(.keyboard)
             .task(id: session.revision) { await load() }
         }
         .sheet(isPresented: $settings) { SettingsPage() }
@@ -50,7 +51,7 @@ struct StartPage: View {
 
     @ViewBuilder private func ahead(_ home: Home) -> some View {
         if !home.next.isEmpty {
-            // In a wide window the tabs stand where the page's title would be.
+            // A wide window has more than this on the page, or the tabs in place of its title.
             if width == .regular { SectionTitle("Up next").padding(.horizontal, 20).padding(.bottom, -18) }
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 16) {
