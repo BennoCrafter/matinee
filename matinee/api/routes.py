@@ -1,0 +1,241 @@
+"""The JSON API, described in docs/api.md."""
+
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+from matinee import diary, home, letterboxd, library, plugins
+from matinee.plugins.services import tmdb
+from matinee.plugins.sources import streaming
+from matinee.store import users
+
+
+@dataclass
+class Request:
+    me: dict | None
+    token: str
+    query: dict[str, str]
+    body: Any  # parsed JSON, or bytes for a zip
+    path: list[str] = field(default_factory=list)  # the groups of the route's pattern
+
+
+@dataclass
+class Answer:
+    body: Any
+    status: int = 200
+    token: str | None = None  # set (or with "" clear) the session cookie
+
+
+PUBLIC, USER, ADMIN = "public", "user", "admin"
+ROUTES: list[tuple[str, re.Pattern, str, Callable[[Request], Any]]] = []
+TITLE = r"((?:movie|tv)-\d+)"
+
+
+def route(method: str, pattern: str, who: str = USER):
+    def add(f: Callable[[Request], Any]):
+        ROUTES.append((method, re.compile(pattern), who, f))
+        return f
+
+    return add
+
+
+def number(value: Any, what: str) -> int:
+    if type(value) is not int or not 0 <= value < 100_000:
+        raise ValueError(f"The {what} must be a number")
+    return value
+
+
+def maybe(value: Any, what: str) -> int | None:
+    return None if value is None else number(value, what)
+
+
+# ---------- signing in ----------
+
+
+@route("GET", "/api/status", PUBLIC)
+def status(r: Request):
+    from matinee import VERSION
+
+    return {"version": VERSION, "setup": users.setup_needed(), "me": r.me}
+
+
+@route("POST", "/api/setup", PUBLIC)
+def setup(r: Request):
+    me = users.create(r.body.get("name"), r.body.get("password"), first=True)
+    token = users.open_session(me["id"])
+    return Answer({"token": token, "me": me}, token=token)
+
+
+@route("POST", "/api/login", PUBLIC)
+def login(r: Request):
+    me = users.login(r.body.get("name"), r.body.get("password"))
+    if not me:
+        return Answer({"error": "Wrong name or password"}, 401)
+    token = users.open_session(me["id"])
+    return Answer({"token": token, "me": me}, token=token)
+
+
+@route("POST", "/api/logout")
+def logout(r: Request):
+    users.close_session(r.token)
+    return Answer({}, token="")
+
+
+@route("POST", "/api/me/password")
+def password(r: Request):
+    users.change_password(r.me["id"], r.body.get("old"), r.body.get("new"), r.token)
+    return {}
+
+
+@route("POST", "/api/me/settings")
+def settings(r: Request):
+    return users.save_settings(r.me["id"], r.body)
+
+
+# ---------- titles ----------
+
+
+@route("GET", "/api/search")
+def search(r: Request):
+    query = r.query.get("q", "").strip()[:200]
+    if not query:
+        return []
+    view = library.View(r.me)
+    return [view.card(d) for d in tmdb.search(query, view.lang)]
+
+
+@route("GET", f"/api/titles/{TITLE}")
+def title(r: Request):
+    return library.detail(r.me, r.path[0])
+
+
+@route("GET", rf"/api/titles/{TITLE}/season/(\d{{1,4}})")
+def season(r: Request):
+    return library.season(r.me, r.path[0], int(r.path[1]))
+
+
+@route("POST", f"/api/titles/{TITLE}/rating")
+def rate(r: Request):
+    library.rate(r.me, r.path[0], diary.rating(r.body.get("rating")), maybe(r.body.get("season"), "season"))
+    return {}
+
+
+# ---------- diary and lists ----------
+
+
+@route("GET", "/api/diary")
+def read_diary(r: Request):
+    owner = int(r.query.get("user") or r.me["id"])
+    if owner != r.me["id"]:
+        other = users.get(owner)
+        if not other or not other["settings"]["public"]:
+            raise PermissionError("This diary is private")
+    return diary.page(r.me, owner, r.query.get("before", ""), int(r.query.get("limit") or 50), r.query.get("month", ""))  # fmt: skip
+
+
+@route("POST", "/api/log")
+def log(r: Request):
+    b = r.body
+    return diary.add(r.me, b.get("title"), maybe(b.get("season"), "season"), maybe(b.get("episode"), "episode"), b.get("date"), b.get("previous") is True)  # fmt: skip
+
+
+@route("POST", r"/api/entries/(\d{1,15})")
+def edit(r: Request):
+    return diary.edit(r.me, int(r.path[0]), r.body)
+
+
+@route("DELETE", r"/api/entries/(\d{1,15})")
+def delete(r: Request):
+    diary.delete(r.me, int(r.path[0]))
+    return {}
+
+
+@route("POST", "/api/seen")
+def seen(r: Request):
+    b = r.body
+    if not isinstance(b.get("seen"), bool):
+        raise ValueError("seen must be true or false")
+    try:
+        diary.mark(r.me, b.get("title"), number(b.get("season"), "season"), maybe(b.get("episode"), "episode"), b["seen"], b.get("force") is True)  # fmt: skip
+    except diary.Loses as e:
+        return Answer({"error": "Ratings, moods or notes would be lost", "loses": e.count}, 409)
+    return {}
+
+
+@route("GET", "/api/home")
+def start(r: Request):
+    return home.home(r.me)
+
+
+@route("GET", "/api/watchlist")
+def watchlist(r: Request):
+    return home.watchlist(r.me)
+
+
+@route("POST", "/api/watchlist")
+def put_on_list(r: Request):
+    home.put_on_list(r.me, r.body.get("title"), r.body.get("on") is True, r.body.get("shared") is True)
+    return {}
+
+
+# ---------- settings ----------
+
+
+@route("GET", "/api/meta")
+def meta(r: Request):
+    return {
+        "fields": [{"key": f.name, "label": f.label, "suggest": diary.suggestions(r.me, f.name)} for f in plugins.active("field")],
+        "sources": [{"source": s.name, "label": s.label, "description": s.description, "ready": s.ready()} for s in plugins.active("source")],
+        "providers": streaming.services() if plugins.get("service", "tmdb").ready() else [],
+        "region": tmdb.region(),
+    }  # fmt: skip
+
+
+@route("GET", "/api/plugins", ADMIN)
+def catalog(r: Request):
+    return plugins.catalog()
+
+
+@route("POST", "/api/plugins", ADMIN)
+def save_plugin(r: Request):
+    return plugins.save(r.body.get("ref"), r.body.get("enabled"), r.body.get("options"))
+
+
+@route("POST", "/api/plugins/test", ADMIN)
+def test_plugin(r: Request):
+    return {"text": plugins.test(r.body.get("ref"), r.body.get("options"))}
+
+
+@route("GET", "/api/users")
+def people(r: Request):
+    return users.listing()
+
+
+@route("POST", "/api/users", ADMIN)
+def add_person(r: Request):
+    users.create(r.body.get("name"), r.body.get("password"))
+    return users.listing()
+
+
+@route("DELETE", r"/api/users/(\d{1,15})", ADMIN)
+def remove_person(r: Request):
+    if int(r.path[0]) == r.me["id"]:
+        raise ValueError("You can't delete yourself")
+    users.delete(int(r.path[0]))
+    return users.listing()
+
+
+# ---------- import ----------
+
+
+@route("POST", "/api/import/letterboxd")
+def import_letterboxd(r: Request):
+    if not isinstance(r.body, bytes):
+        raise ValueError("This is not a Letterboxd export")
+    return letterboxd.start(r.me, r.body)
+
+
+@route("GET", "/api/import")
+def import_status(r: Request):
+    return letterboxd.status(r.me["id"])

@@ -1,0 +1,28 @@
+"""TMDB's images through our own disk: clients talk to one server, and posters stay when TMDB is slow."""
+
+import re
+import secrets
+from pathlib import Path
+
+from matinee import app
+from matinee.net import request
+
+TYPES = {"jpg": "image/jpeg", "png": "image/png"}
+
+
+def get(path: str) -> tuple[bytes, str]:
+    m = re.fullmatch(r"/img/(w185|w500|w1280)/(\w{10,60})\.(jpg|png)", path, re.ASCII)
+    if not m:
+        raise LookupError("Not found")
+    size, name, ext = m.groups()
+    file: Path = app.data / "img" / size / f"{name}.{ext}"
+    if not file.exists():
+        content = request(f"https://image.tmdb.org/t/p/{size}/{name}.{ext}", raw=True)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = file.with_suffix(
+            f".{secrets.token_hex(4)}.tmp"
+        )  # two requests may fetch the same image at once
+        tmp.write_bytes(content)
+        tmp.replace(file)
+        return content, TYPES[ext]
+    return file.read_bytes(), TYPES[ext]
