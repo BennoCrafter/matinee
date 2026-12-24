@@ -29,6 +29,7 @@ function Corner() {
   let button!: HTMLButtonElement;
   let dialog!: HTMLDialogElement;
   let field!: HTMLTextAreaElement;
+  let heading!: HTMLHeadingElement;
 
   onSettled(() => chat.clear); // signed out or switched off
 
@@ -39,7 +40,10 @@ function Corner() {
     if (wide()) {
       dialog.show();
       field.focus();
-    } else dialog.showModal();
+    } else {
+      dialog.showModal();
+      heading.focus();
+    }
   };
   const close = () => {
     dialog.close();
@@ -62,7 +66,9 @@ function Corner() {
         onClose={() => open() && close()}
       >
         <header>
-          <h2>{t("Ask matinee")}</h2>
+          <h2 ref={heading} tabindex={-1}>
+            {t("Ask matinee")}
+          </h2>
           <Show when={chat.turns.length}>
             <button
               type="button"
@@ -172,7 +178,7 @@ function Pick(props: { card: Card; reason: string; onLeave: () => void }) {
         </span>
       </TitleLink>
       <div class="pick-actions">
-        <Show when={watch()} fallback={<span />}>
+        <Show when={watch()} fallback={<span class="muted small">{props.card.watch && known(props.card.watch.label)}</span>}>
           {(offer) => (
             <a class="button text" href={offer().url ?? ""} target="_blank" rel="noreferrer">
               {offer().type === "search" ? known(offer().label) : t("Watch on {name}", { name: known(offer().label) })}

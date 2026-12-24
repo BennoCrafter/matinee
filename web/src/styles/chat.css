@@ -32,6 +32,9 @@
   padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   overflow: hidden;
 }
+.chat h2:focus {
+  outline: none;
+}
 .chat header {
   display: flex;
   align-items: center;
