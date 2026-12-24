@@ -16,6 +16,7 @@ BUILTINS = (
     "matinee.plugins.sources.magpie",
     "matinee.plugins.fields.who",
     "matinee.plugins.fields.where",
+    "matinee.plugins.notifiers.pigeon",
 )
 
 
@@ -33,7 +34,7 @@ class Option:
 
 
 class Plugin:
-    kind: ClassVar[str] = ""  # service, source or field
+    kind: ClassVar[str] = ""  # service, source, field or notifier
     name: ClassVar[str] = ""  # unique within its kind
     label: ClassVar[str] = ""
     description: ClassVar[str] = ""

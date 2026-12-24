@@ -3,6 +3,7 @@
 import logging
 import threading
 import time
+from collections.abc import Callable
 
 from matinee import app
 from matinee.net import ServiceError
@@ -26,13 +27,15 @@ def once() -> None:
                 log.warning("refreshing %s: %s", title_id, e)
 
 
-def start() -> None:
+def repeat(job: Callable[[], None], seconds: int) -> None:
+    """Runs a job in its own thread for as long as matinee runs."""
+
     def loop() -> None:
         while True:
             try:
-                once()
+                job()
             except Exception:
-                log.exception("refresh failed")
-            time.sleep(1800)
+                log.exception("%s failed", job.__module__)
+            time.sleep(seconds)
 
     threading.Thread(target=loop, daemon=True).start()
