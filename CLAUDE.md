@@ -10,6 +10,8 @@ A self-hosted tracker for films and shows for one household: a diary with moods,
 
 ## Rules
 - Small commits, one topic each, English imperative subject. No co-author or "generated with" lines.
+- Not released yet: no migrations and no compatibility code. Change the schema or the API directly. `data/` holds the
+  owner's real diary all the same: back it up and adjust it by hand, never drop it.
 - Comment only the non-obvious why.
 - UI text exists in English and German. English is the key, German the translation.
 - Logging is one tap: it saves right away, details are optional afterwards.
