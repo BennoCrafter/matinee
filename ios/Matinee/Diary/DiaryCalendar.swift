@@ -3,7 +3,7 @@ import SwiftUI
 struct DiaryCalendar: View {
     var person: Person?
     @Environment(Session.self) private var session
-    @State private var month = Month()
+    @Binding var month: Month
     @State private var entries: [Entry]?
     @State private var failure: Failure?
     @State private var selected: String?

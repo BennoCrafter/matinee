@@ -26,6 +26,8 @@ nonisolated struct Month: Hashable, Sendable {
     var year: Int
     var month: Int
 
+    init(year: Int, month: Int) { (self.year, self.month) = (year, month) }
+
     init(_ date: Date = .now) {
         let c = Day.calendar.dateComponents([.year, .month], from: date)
         year = c.year!

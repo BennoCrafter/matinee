@@ -1,11 +1,12 @@
 import SwiftUI
 
 struct DiaryTab: View {
-    private enum Mode { case timeline, calendar }
+    private enum Mode { case timeline, calendar, year }
 
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
     @State private var mode = Mode.timeline
+    @State private var month = Month()
     @State private var people: [Person] = []
     /// Whose diary: nil is one's own.
     @State private var person: Person?
@@ -15,7 +16,12 @@ struct DiaryTab: View {
             Group {
                 switch mode {
                 case .timeline: DiaryTimeline(person: person)
-                case .calendar: DiaryCalendar(person: person)
+                case .calendar: DiaryCalendar(person: person, month: $month)
+                case .year:
+                    DiaryYear(person: person) { chosen in
+                        month = chosen
+                        withAnimation { mode = .calendar }
+                    }
                 }
             }
             .id(person?.id)
@@ -34,9 +40,10 @@ struct DiaryTab: View {
                 Picker("View", selection: $mode) {
                     Label("Timeline", systemImage: "list.bullet").tag(Mode.timeline)
                     Label("Calendar", systemImage: "calendar").tag(Mode.calendar)
+                    Label("Year", systemImage: "square.grid.3x3").tag(Mode.year)
                 }
                 .pickerStyle(.segmented)
-                .frame(minWidth: 88, maxWidth: 120)
+                .frame(minWidth: 132, maxWidth: 170)
             }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
             .ignoresSafeArea(.keyboard)

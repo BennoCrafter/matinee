@@ -10,12 +10,14 @@ struct StartPage: View {
     @State private var wide = false
     @State private var choosing = false
     @State private var chooseFailure: Failure?
+    @State private var recap: RecapYear?
 
     var body: some View {
         TitleStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 32) {
                     StaleNote(failure: home == nil ? nil : failure).padding(.horizontal, 20)
+                    if let home, let year = lookBack(home) { recapCard(year).padding(.horizontal, 20) }
                     if let home { sections(home) } else { LoadingOrFailed(failure: failure) }
                 }
                 .padding(.bottom, ChatButton.room)
@@ -33,6 +35,29 @@ struct StartPage: View {
             .task(id: session.revision) { await load() }
         }
         .sheet(isPresented: $settings) { SettingsPage() }
+        .fullScreenCover(item: $recap) { RecapPage(year: $0.id) }
+    }
+
+    /// This year's recap, in December.
+    private func lookBack(_ home: Home) -> Int? {
+        let now = Month()
+        return now.month == 12 && home.recent.contains { $0.date?.hasPrefix("\(now.year)-") == true } ? now.year : nil
+    }
+
+    private func recapCard(_ year: Int) -> some View {
+        Button { recap = RecapYear(id: year) } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "play.fill")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Your \(String(year))").font(.headline)
+                    Text("A look back at what you've watched.").font(.subheadline)
+                }
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(Slide.Tone.mustard.text)
+            .padding(16).background(Slide.Tone.mustard.ground, in: .rect(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
     }
 
     @ViewBuilder private func sections(_ home: Home) -> some View {

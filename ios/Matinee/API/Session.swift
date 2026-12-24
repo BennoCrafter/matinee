@@ -178,6 +178,8 @@ final class Session {
         return value
     }
 
+    func data(_ path: String) async throws -> Data { try await call("GET", path) }
+
     func post<T: Decodable>(_ path: String, _ body: [String: Any] = [:], timeout: TimeInterval = 20) async throws -> T {
         try JSONDecoder().decode(T.self, from: await call("POST", path, body: JSONSerialization.data(withJSONObject: body), timeout: timeout))
     }

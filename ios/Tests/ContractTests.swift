@@ -1,6 +1,7 @@
 import Foundation
 @testable import Matinee
 import Testing
+import UIKit
 
 private let cardJSON = """
 {"id":"tv-1","kind":"tv","title":"Undertow","year":null,"poster":null,"runtime":null,"genres":[],"watch":{"source":"x","label":"X","url":null,"logo":null,"mine":false,"type":"stream"},"listed":false,"shared":false,"seen":false}
@@ -224,5 +225,34 @@ struct Offers {
         #expect(foldedOffers(all, all: false).folded == 1)
         #expect(foldedOffers(all, all: true).folded == 0)
         #expect(foldedOffers([all[4]], all: false).shown.isEmpty)
+    }
+}
+
+struct Recaps {
+    private let json = """
+    {"year":2025,"so_far":false,"films":1,"shows":0,"episodes":0,"minutes":100,"months":[1,0,0,0,0,0,0,0,0,0,0,0],"top":[],"genres":[],"moods":[],
+     "change":{"genre":null,"mood":null},"busiest":null,"streak":null,"show":null,"longest":{"title":\(cardJSON),"minutes":100},
+     "first":{"title":\(cardJSON),"date":"2025-01-02"},"last":{"title":\(cardJSON),"date":"2025-01-02"},"people":[],"quote":null}
+    """
+
+    private func big(_ slide: Slide) -> String? {
+        slide.blocks.lazy.compactMap { if case .big(let text) = $0 { text } else { nil } }.first
+    }
+
+    @Test func oneFilmIsEnoughAndTheLanguageIsThePersons() throws {
+        let recap = try JSONDecoder().decode(Recap.self, from: Data(json.utf8))
+        let slides = recap.slides(scale: .stars, moods: [], locale: Locale(identifier: "de"))
+        #expect(slides.map(\.id) == ["start", "total", "summary"])
+        #expect(slides.map(big) == ["Dein 2025", "2 Stunden", "Mein 2025"])
+    }
+
+    @Test func aLongWordGetsSmaller() {
+        #expect(SlideView.fitting("2026") > SlideView.fitting("Wissenschaftsdokumentation"))
+    }
+
+    @Test func aScreenBecomesAPicture() throws {
+        let slide = Slide(id: "streak", tone: .coral, blocks: [.big("16 days"), .months([1, 2], names: ["May", "June"])])
+        let image = try #require(try UIImage(data: SlidePicture(slide: slide, images: [:], locale: Locale(identifier: "en"), name: "x.png").png()))
+        #expect(image.size.width * image.scale == 1080 && image.size.height * image.scale == 1920)
     }
 }

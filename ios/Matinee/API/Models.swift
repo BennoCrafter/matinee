@@ -252,6 +252,95 @@ nonisolated struct Home: Decodable, Sendable {
     var recent: [Entry]
 }
 
+nonisolated struct Year: Decodable, Sendable {
+    var year: Int
+    /// Entries by `YYYY-MM-DD`.
+    var days: [String: Int]
+}
+
+nonisolated struct Recap: Decodable, Sendable {
+    struct Rated: Decodable, Sendable {
+        var title: Card
+        var rating: Int
+    }
+
+    struct Genre: Decodable, Sendable {
+        var name: String
+        var count: Int
+    }
+
+    struct Mood: Decodable, Sendable {
+        var emoji: String
+        var count: Int
+    }
+
+    /// The favourites of the first and the second half, nil when they stayed the same.
+    struct Change: Decodable, Sendable {
+        var genre: [String]?
+        var mood: [String]?
+    }
+
+    struct Busiest: Decodable, Sendable {
+        var date: String
+        var count: Int
+        var titles: [Card]
+    }
+
+    struct Streak: Decodable, Sendable {
+        var days: Int
+        var from: String
+        var to: String
+    }
+
+    struct Show: Decodable, Sendable {
+        var title: Card
+        var episodes: Int
+        var minutes: Int
+    }
+
+    struct Film: Decodable, Sendable {
+        var title: Card
+        var minutes: Int
+    }
+
+    struct Dated: Decodable, Sendable {
+        var title: Card
+        var date: String
+    }
+
+    struct Face: Decodable, Sendable {
+        var name: String
+        var photo: String?
+        var titles: [String]
+    }
+
+    struct Quote: Decodable, Sendable {
+        var text: String
+        var title: Card
+        var date: String
+    }
+
+    var year: Int
+    var so_far: Bool
+    var films: Int
+    var shows: Int
+    var episodes: Int
+    var minutes: Int
+    var months: [Int]
+    var top: [Rated]
+    var genres: [Genre]
+    var moods: [Mood]
+    var change: Change
+    var busiest: Busiest?
+    var streak: Streak?
+    var show: Show?
+    var longest: Film?
+    var first: Dated
+    var last: Dated
+    var people: [Face]
+    var quote: Quote?
+}
+
 nonisolated struct Saved: Decodable, Identifiable, Sendable {
     var title: Card
     var mine: Bool

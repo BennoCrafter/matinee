@@ -165,6 +165,24 @@ def detail(key):
         "offers": T[key]["offers"], "entries": [entry_json(e) for e in mine() if e["title"] == key]}
 
 
+def recap(y):
+    """Made up as a whole: the sums are the real server's work."""
+    dated = lambda key, day: {"title": card(key), "date": f"{y}-{day}"}
+    return {
+        "year": int(y), "so_far": int(y) == TODAY.year, "films": 84, "shows": 6, "episodes": 52, "minutes": 11940, "months": [6, 9, 12, 5, 8, 3, 2, 7, 11, 34, 21, 18],
+        "top": [{"title": card(k), "rating": n} for k, n in (("movie-4", 10), ("tv-1", 9), ("movie-1", 9), ("movie-3", 8), ("movie-2", 8))],
+        "genres": [{"name": n, "count": c} for n, c in (("Drama", 31), ("Science Fiction", 22), ("Comedy", 14), ("Mystery", 9), ("Romance", 4))],
+        "moods": [{"emoji": e, "count": c} for e, c in (("🥰", 19), ("😂", 14), ("🤔", 8), ("😭", 5), ("🤯", 2))],
+        "change": {"genre": ["Comedy", "Drama"], "mood": ["😂", "🥰"]},
+        "busiest": {"date": f"{y}-10-18", "count": 7, "titles": [card(k) for k in ("tv-1", "movie-3", "movie-2")]},
+        "streak": {"days": 16, "from": f"{y}-10-09", "to": f"{y}-10-24"},
+        "show": {"title": card("tv-1"), "episodes": 31, "minutes": 1488}, "longest": {"title": card("movie-3"), "minutes": 191},
+        "first": dated("movie-5", "01-02"), "last": dated("movie-2", "12-20"),
+        "people": [{"name": n, "photo": None, "titles": [t["title"] for t in list(T.values())[: 4 - i]]} for i, (n, _) in enumerate(CAST[:3])],
+        "quote": dated("movie-4", "11-06") | {"text": "The periscope scene. Everyone in the room was crying a bit."},
+    }
+
+
 def png(name):
     """An abstract poster: a sky, a sun and hills in colours that come from the name."""
     seed = zlib.crc32(name.encode())
@@ -279,6 +297,13 @@ class Handler(BaseHTTPRequestHandler):
                     return {"entries": [entry_json(e) for e in found if (e["date"] or "").startswith(query["month"])], "next": None}
                 start, limit = int(query.get("before", 0)), int(query.get("limit", 50))
                 return {"entries": [entry_json(e) for e in found[start : start + limit]], "next": str(start + limit) if len(found) > start + limit else None}
+            case ("GET", "diary", y):
+                dated = [e["date"] for e in mine(int(query.get("user", 1))) if e["date"]]
+                return {"year": int(y), "days": {d: dated.count(d) for d in dated if d.startswith(y)}, "years": sorted({int(d[:4]) for d in dated}, reverse=True)}
+            case ("GET", "recap", "music"):
+                return (Path(__file__).parents[2] / "matinee/music/entertainer.m4a").read_bytes(), 200, "audio/mp4"
+            case ("GET", "recap", y):
+                return recap(y)
             case ("POST", "log"):
                 key, at = b["title"], (b.get("season"), b.get("episode"))
                 earlier = unseen(key, at) if at[1] else [x for x in unseen(key) if at[0] in (None, x[0])] if key in EPISODES else []
