@@ -38,7 +38,7 @@ struct StartPage: View {
                 "Nothing here yet", systemImage: "popcorn",
                 description: Text("Search for something you have seen. One tap puts it into your diary."))
         } else if wide {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
                 VStack(alignment: .leading, spacing: 32) { ahead(home) }.frame(maxWidth: .infinity, alignment: .leading)
                 if !home.recent.isEmpty { lately(home).frame(width: 340) }
             }

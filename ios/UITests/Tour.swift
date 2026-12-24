@@ -140,6 +140,7 @@ final class Tour: XCTestCase {
             app.buttons["Done"].firstMatch.tap()
             app.typeKey("k", modifierFlags: .command)
             Thread.sleep(forTimeInterval: 1)
+            shot("97-cmd-k-\(name)")
             app.typeText("the")
             shot("97-search-\(name)")
             app.typeKey("1", modifierFlags: .command)

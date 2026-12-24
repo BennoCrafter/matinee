@@ -3,6 +3,7 @@ import SwiftUI
 struct SearchPage: View {
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
+    @Environment(\.horizontalSizeClass) private var width
     @State private var text = ""
     @State private var results: [Card]?
     @State private var failure: Failure?
@@ -43,9 +44,14 @@ struct SearchPage: View {
             .navigationTitle("Search")
             .toolbarTitleDisplayMode(.inlineLarge)
         }
-        .searchable(text: $text, prompt: "Film or show")
+        // By itself a wide window hides the field behind a button.
+        .searchable(text: $text, placement: width == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic, prompt: "Film or show")
         .searchFocused($typing)
-        .onChange(of: session.searches, initial: true) { if session.searches > 0 { typing = true } }
+        .task(id: session.searches) {
+            // The field appears a moment after its tab and can't take the cursor before.
+            guard session.searches > 0, (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
+            typing = true
+        }
         .autocorrectionDisabled()
         // A new letter cancels the request of the one before.
         .task(id: Query(text: query, revision: session.revision)) { await search() }
