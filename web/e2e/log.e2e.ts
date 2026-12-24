@@ -193,6 +193,7 @@ test("stars on a show and a season make one entry each and offer a note", async 
   await open("/title/tv-1");
   const show = page.getByRole("slider", { name: "Your rating of the show" });
   const own = page.locator(".own li");
+  await expect(own.first()).toBeVisible();
   const before = await own.count();
   await show.focus();
   for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
