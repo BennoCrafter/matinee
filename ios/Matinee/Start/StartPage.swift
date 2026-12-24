@@ -119,7 +119,7 @@ private struct UpNextCard: View {
                     }
                 }
                 Spacer(minLength: 0)
-                CheckButton(label: Text("Log S\(next.season) E\(next.episode) of \(next.title.title)"), flow: flow) {
+                LogButton(label: Text("Log S\(next.season) E\(next.episode) of \(next.title.title)"), flow: flow) {
                     flow.save(.init(card: next.title, season: next.season, episode: next.episode), in: session)
                 }
             }

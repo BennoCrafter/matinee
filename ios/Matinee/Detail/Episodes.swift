@@ -79,10 +79,10 @@ struct EpisodesSection: View {
             Menu("Whole season", systemImage: "ellipsis") {
                 let target = LogFlow.Target(card: title.card, season: season.n)
                 if season.seen < season.aired {
-                    Button("Mark the season as seen", systemImage: "checkmark.circle") { flow.setSeen(target, true, in: session) }
+                    Button("Mark the season as seen", systemImage: "eye") { flow.setSeen(target, true, in: session) }
                 }
                 if season.seen > 0 {
-                    Button("Mark the season as unseen", systemImage: "circle") { flow.setSeen(target, false, in: session) }
+                    Button("Mark the season as unseen", systemImage: "eye.slash") { flow.setSeen(target, false, in: session) }
                 }
             }
             .labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44)
@@ -136,9 +136,9 @@ private struct EpisodeRow: View {
             .buttonStyle(.plain)
             .accessibilityHint(episode.overview.isEmpty ? "" : open ? "Hides the summary" : "Shows the summary")
             if episode.aired {
-                CheckButton(
+                LogButton(
                     label: episode.seen ? Text("Mark episode \(episode.n) as unseen") : Text("Log episode \(episode.n)"),
-                    seen: episode.seen, flow: flow
+                    symbol: "circle", seen: episode.seen, flow: flow
                 ) {
                     if episode.seen { flow.setSeen(target, false, in: session) } else {
                         flow.log(target, earlierUnseen: earlierUnseen(), in: session)
@@ -150,9 +150,9 @@ private struct EpisodeRow: View {
         .contextMenu {
             if episode.aired {
                 if episode.seen {
-                    Button("Seen again", systemImage: "arrow.clockwise") { flow.log(target, in: session) }
+                    Button("Log again", systemImage: "plus") { flow.log(target, in: session) }
                 } else {
-                    Button("Mark as seen without an entry", systemImage: "checkmark") { flow.setSeen(target, true, in: session) }
+                    Button("Mark as seen without an entry", systemImage: "eye") { flow.setSeen(target, true, in: session) }
                 }
             }
         }

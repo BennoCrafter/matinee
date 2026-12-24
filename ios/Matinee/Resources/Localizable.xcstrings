@@ -160,6 +160,16 @@
         }
       }
     },
+    "%lld times" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-mal"
+          }
+        }
+      }
+    },
     "1 to 10" : {
       "localizations" : {
         "de" : {
@@ -1736,12 +1746,32 @@
         }
       }
     },
+    "Log" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintragen"
+          }
+        }
+      }
+    },
     "Log %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ eintragen"
+          }
+        }
+      }
+    },
+    "Log S%lld E%lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S%1$lld F%2$lld eintragen"
           }
         }
       }
@@ -1756,12 +1786,32 @@
         }
       }
     },
+    "Log again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nochmal eintragen"
+          }
+        }
+      }
+    },
     "Log episode %lld" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Folge %lld eintragen"
+          }
+        }
+      }
+    },
+    "Log the next episode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächste Folge eintragen"
           }
         }
       }
@@ -2005,16 +2055,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neu, noch ohne Konten"
-          }
-        }
-      }
-    },
-    "Next episode seen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächste Folge gesehen"
           }
         }
       }
@@ -2796,16 +2836,6 @@
         }
       }
     },
-    "S%lld E%lld seen" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "S%1$lld F%2$lld gesehen"
-          }
-        }
-      }
-    },
     "Sad" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3013,12 +3043,12 @@
         }
       }
     },
-    "Seen again" : {
+    "Seen on %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nochmal gesehen"
+            "value" : "Gesehen am %@"
           }
         }
       }

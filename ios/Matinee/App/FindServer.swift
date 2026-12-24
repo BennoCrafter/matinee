@@ -9,7 +9,7 @@ struct WelcomePage: View {
             Form {
                 Hero(title: Text(verbatim: "matinee"), text: Text("The films and shows of your household."))
                 Section {
-                    point("checkmark.circle", "Log with one tap", "What you watched, how it was and with whom.")
+                    point("plus.circle", "Log with one tap", "What you watched, how it was and with whom.")
                     point("play.rectangle.on.rectangle", "Know what's next", "Your next episode, and where a film is running.")
                     point("house", "It stays at home", "Everything is on your own server.")
                 }

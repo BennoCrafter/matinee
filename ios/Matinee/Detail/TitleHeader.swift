@@ -56,6 +56,7 @@ struct TitleHeader: View {
         VStack(alignment: alignment, spacing: 6) {
             Text(card.title).font(font.weight(.heavy)).accessibilityAddTraits(.isHeader)
             Text(card.facts(locale)).font(.subheadline).foregroundStyle(.muted)
+            SeenLine(card: card, title: title)
         }
         .multilineTextAlignment(alignment == .center ? .center : .leading)
     }
@@ -74,7 +75,42 @@ struct TitleHeader: View {
     }
 }
 
-/// Seen and saved: the two things one does with a title.
+/// What is, never something to tap: whether, when and how often this was seen.
+private struct SeenLine: View {
+    var card: Card
+    var title: Title?
+    @Environment(\.locale) private var locale
+
+    var body: some View {
+        if let text {
+            HStack(spacing: 8) {
+                Label { text } icon: { Image(systemName: "checkmark.circle.fill") }.labelIconToTitleSpacing(5)
+                if let rating { RatingLabel(rating: rating) }
+            }
+            .font(.subheadline.weight(.medium)).foregroundStyle(.muted)
+            .padding(.top, 2)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("seen")
+        }
+    }
+
+    private var rating: Int? { title?.rating ?? title?.entries.first { $0.episode == nil && $0.rating != nil }?.rating }
+
+    private var text: Text? {
+        guard card.seen else {
+            let seasons = (title?.seasons ?? []).filter { $0.n > 0 }
+            let (seen, aired) = (seasons.reduce(0) { $0 + $1.seen }, seasons.reduce(0) { $0 + $1.aired })
+            return seen > 0 ? Text("\(seen) of \(aired) episodes seen") : nil
+        }
+        let entries = title?.entries ?? []
+        guard let day = entries.first?.date.flatMap(Day.date) else { return Text("Seen") }
+        let date = Text("Seen on \(day.formatted(.dateTime.day().month(.abbreviated).year().locale(locale)))")
+        // A show has one entry per episode, their number says nothing about how often.
+        return card.kind == .movie && entries.count > 1 ? Text("\(date) · \(Text("\(entries.count) times"))") : date
+    }
+}
+
+/// Logging and saving: the two things one does with a title.
 private struct TitleActions: View {
     var card: Card
     var title: Title?
@@ -99,12 +135,12 @@ private struct TitleActions: View {
         if card.kind == .movie || title?.next != nil {
             Button(action: logIt) {
                 Label { label } icon: {
-                    Image(systemName: log.justDone ? "checkmark.circle.fill" : "checkmark")
+                    Image(systemName: log.justDone ? "checkmark" : "plus")
                         .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
                 }
-                .foregroundStyle(palette.onAccent.color)
+                .foregroundStyle(card.seen ? palette.text.color : palette.onAccent.color)
             }
-            .buttonStyle(.glassProminent)
+            .modifier(MainAction(prominent: !card.seen))
             .disabled(title == nil)
             .logDialogs(log)
         }
@@ -118,8 +154,8 @@ private struct TitleActions: View {
     }
 
     private var label: Text {
-        if let next = title?.next { return Text("S\(next.season) E\(next.episode) seen") }
-        return card.seen ? Text("Seen again") : Text("Seen")
+        if let next = title?.next { return Text("Log S\(next.season) E\(next.episode)") }
+        return card.seen ? Text("Log again") : Text("Log")
     }
 
     private func logIt() {
@@ -132,5 +168,13 @@ private struct TitleActions: View {
         } else {
             log.log(.init(card: card), in: session)
         }
+    }
+}
+
+private struct MainAction: ViewModifier {
+    var prominent: Bool
+
+    func body(content: Content) -> some View {
+        if prominent { content.buttonStyle(.glassProminent) } else { content.buttonStyle(.glass) }
     }
 }

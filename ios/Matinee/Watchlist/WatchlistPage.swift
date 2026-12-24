@@ -169,7 +169,7 @@ private struct SavedCell: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button(card.kind == .movie ? "Seen" : "Next episode seen", systemImage: "checkmark.circle") { flow.logNext(card, in: session) }
+            Button(card.kind == .movie ? "Log" : "Log the next episode", systemImage: "plus") { flow.logNext(card, in: session) }
             if let watch = card.watch, let url = watch.url.flatMap(URL.init(string:)) {
                 Button { openURL(url) } label: { Label { watch.action } icon: { Image(systemName: "play") } }
             }

@@ -333,6 +333,30 @@ final class Tour: XCTestCase {
         shot("57-saved")
     }
 
+    /// The button says what it does, the line says what is: they swap when a film is logged.
+    func testLogAndSeen() {
+        tab(3).tap()
+        app.searchFields.firstMatch.typeText("The Quiet Harbour\n")
+        app.cells.firstMatch.staticTexts.firstMatch.tap()
+        let log = app.buttons.matching(NSPredicate(format: "label IN {'Log', 'Eintragen'}")).firstMatch
+        XCTAssert(log.waitForExistence(timeout: 5))
+        let seen = app.descendants(matching: .any)["seen"].firstMatch
+        XCTAssertFalse(seen.exists)
+        shot("15-unseen")
+        log.tap()
+        let done = app.buttons["Done"].firstMatch
+        XCTAssert(done.waitForExistence(timeout: 5))
+        done.tap()
+        XCTAssert(seen.waitForExistence(timeout: 5))
+        XCTAssert(app.buttons.matching(starts("Log again", "Nochmal eintragen")).firstMatch.exists)
+        shot("16-seen")
+        app.buttons.matching(starts("Log again", "Nochmal eintragen")).firstMatch.tap()
+        XCTAssert(done.waitForExistence(timeout: 5))
+        done.tap()
+        shot("17-twice")
+        XCTAssert(seen.label.contains("2"))
+    }
+
     /// Flips every source and the first services on and off again and opens every plugin. Leaves everything as it was.
     func testSwitches() {
         app.navigationBars.buttons.firstMatch.tap()

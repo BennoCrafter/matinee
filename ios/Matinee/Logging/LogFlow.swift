@@ -139,9 +139,10 @@ private struct LogDialogs: ViewModifier {
     }
 }
 
-/// The round check mark: one tap and it is in the diary.
-struct CheckButton: View {
+/// One tap and it is in the diary. A check mark only ever means seen, so an unseen one shows a plus.
+struct LogButton: View {
     var label: Text
+    var symbol = "plus.circle"
     var seen = false
     var flow: LogFlow
     var action: () -> Void
@@ -149,7 +150,7 @@ struct CheckButton: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: seen || flow.justDone ? "checkmark.circle.fill" : "checkmark.circle")
+            Image(systemName: seen || flow.justDone ? "checkmark.circle.fill" : symbol)
                 .font(.system(size: 32, weight: .medium))
                 .foregroundStyle(.tint)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
@@ -173,7 +174,7 @@ struct QuickLogButton: View {
     var body: some View {
         if card.seen {
             Menu {
-                if card.kind == .movie { Button("Seen again", systemImage: "arrow.clockwise") { flow.logNext(card, in: session) } }
+                if card.kind == .movie { Button("Log again", systemImage: "plus") { flow.logNext(card, in: session) } }
                 else { Text("You have seen every aired episode") }
             } label: {
                 Image(systemName: "checkmark.circle.fill").font(.system(size: 32, weight: .medium)).foregroundStyle(.tint)
@@ -182,7 +183,7 @@ struct QuickLogButton: View {
             .accessibilityLabel("\(card.title): seen")
             .logDialogs(flow)
         } else {
-            CheckButton(label: card.kind == .movie ? Text("Log \(card.title)") : Text("Log the next episode of \(card.title)"), flow: flow) {
+            LogButton(label: card.kind == .movie ? Text("Log \(card.title)") : Text("Log the next episode of \(card.title)"), flow: flow) {
                 flow.logNext(card, in: session)
             }
         }
