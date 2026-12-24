@@ -8,6 +8,7 @@ A self-hosted diary for films and shows, for you and the people you live with.
 - **Where to watch**: your Jellyfin, your streaming services with direct links, or a search in [magpie](https://github.com/BennoCrafter/magpie), in the order you choose
 - **Jellyfin** logs what you finish by itself
 - **Letterboxd import** with ratings, reviews, tags and watchlist
+- **A chat** that finds something for tonight, with a language model of your choice, for example on your own [Ollama](https://ollama.com). Optional
 - **Claude** can read and fill your diary over MCP, but never delete
 - Web app and a native iPhone app (`ios/`), English and German
 
