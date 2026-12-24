@@ -132,11 +132,15 @@ def save(ref: Any, enabled: Any = None, options: Any = None) -> list[dict]:
     config = p._saved() | _clean(p, options or {})
     if enabled is not None and p.switchable:
         config["enabled"] = bool(enabled)
-    app.db.run("REPLACE INTO plugins VALUES (?, ?)", p.ref, json.dumps(config))
+    write(p.ref, config)
+    return catalog()
+
+
+def write(ref: str, config: dict) -> None:
+    app.db.run("REPLACE INTO plugins VALUES (?, ?)", ref, json.dumps(config))
     app.cache.forget()
     global _changes
     _changes += 1
-    return catalog()
 
 
 def changes() -> int:

@@ -5,7 +5,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from matinee import catalog, chat, diary, home, letterboxd, library, plugins, themes
+from matinee import ai, catalog, chat, diary, home, letterboxd, library, plugins, themes
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 from matinee.plugins.sources import streaming
@@ -179,18 +179,37 @@ def start(r: Request):
 
 @route("GET", "/api/chat/status")
 def chat_status(r: Request):
-    llm = plugins.get("service", "llm")
-    models = []
+    llm, models = plugins.get("service", "llm"), []
     if r.me["admin"] and llm.usable():
         try:
-            models = llm.models()
-        except (ServiceError, LookupError, KeyError, TypeError):
+            models = [m["name"] for m in llm.server().models() if m["chat"]]
+        except ServiceError:
             pass  # the picker falls back to a text field
     return {
         "model": llm.opt("model"),
         "models": models,
         "embed_model": llm.opt("embed_model"),
     } | catalog.progress()
+
+
+@route("GET", "/api/ai", ADMIN)
+def ai_settings(r: Request):
+    return ai.overview()
+
+
+@route("POST", "/api/ai", ADMIN)
+def save_ai(r: Request):
+    return ai.save(r.body)
+
+
+@route("POST", "/api/ai/models", ADMIN)
+def ai_models(r: Request):
+    return ai.models(r.body)
+
+
+@route("POST", "/api/ai/test", ADMIN)
+def test_ai(r: Request):
+    return {"text": ai.test()}
 
 
 @route("POST", "/api/chat")

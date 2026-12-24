@@ -152,6 +152,20 @@ Show the steps while it works, and keep them folded away under the answer ("How 
 which model answers, which ones the server offers (admins only, else empty), and how many titles the search by meaning
 knows. An admin changes the model with `POST /api/plugins` `{ref: "service.llm", options: {model}}`.
 
+## Language model
+
+For admins. The clients show this on its own page; hide `service.llm` in the plugin list and link here instead.
+
+- `GET /api/ai` → `{enabled, presets: {name, label, url, needs_key, key_url: string | null, local: boolean}[], chat: Part, embed: Part, search: {known, total, building}}`
+  with `Part = {url: string, has_key: boolean, model: string}`. `embed` is the search by meaning; an empty `embed.url`
+  means the same server as the chat, an empty `embed.model` means it is off
+- `POST /api/ai/models` `{part: "chat" | "embed", url, key?}` → `{name, size: string | null, chat: boolean, embed: boolean}[]`: connects to
+  an address before anything is saved and lists what it offers. Leave `key` out to use the saved one; it is only sent to the address it was saved with
+- `POST /api/ai` `{enabled?, chat?: {url, model, key?}, embed?: {url, model, key?}}` → like `GET`. `key: ""` clears it
+- `POST /api/ai/test` → `{text}`: asks the saved models something small, takes up to a minute
+
+A preset with `local: false` sends questions, ratings and, with `chat_diary`, the diary to that company: say so before saving.
+
 ## Settings
 
 | Route | Does |

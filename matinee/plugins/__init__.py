@@ -9,4 +9,5 @@ from matinee.plugins.core import (  # noqa: F401
     registry,
     save,
     test,
+    write,
 )
