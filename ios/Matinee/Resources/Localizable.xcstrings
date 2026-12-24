@@ -455,16 +455,6 @@
         }
       }
     },
-    "Add to the shared list" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf die gemeinsame Liste"
-          }
-        }
-      }
-    },
     "Added to your diary" : {
       "localizations" : {
         "de" : {
@@ -2472,16 +2462,6 @@
         }
       }
     },
-    "On your shared list" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auf eurer gemeinsamen Liste"
-          }
-        }
-      }
-    },
     "On your watchlist" : {
       "localizations" : {
         "de" : {
@@ -2892,16 +2872,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Von meiner Watchlist nehmen"
-          }
-        }
-      }
-    },
-    "Remove from the shared list" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von der gemeinsamen Liste nehmen"
           }
         }
       }
@@ -3327,16 +3297,6 @@
         }
       }
     },
-    "Shared" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gemeinsam"
-          }
-        }
-      }
-    },
     "Show" : {
       "localizations" : {
         "de" : {
@@ -3656,16 +3616,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Mischung ändert sich jeden Tag ein bisschen."
-          }
-        }
-      }
-    },
-    "They come from your watchlists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sie kommen aus deinen Watchlists und von Titeln, die denen ähneln, die du gut bewertet hast. Was du schon gesehen oder angefangen hast, fehlt hier. Was du sofort schauen kannst, steht meistens oben."
           }
         }
       }
@@ -5836,6 +5786,241 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "They come from your lists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie kommen aus deinen Listen und von Titeln, die denen ähneln, die du gut bewertet hast. Was du schon gesehen oder angefangen hast, fehlt hier. Was du sofort schauen kannst, steht meistens oben."
+          }
+        }
+      }
+    },
+    "Lists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listen"
+          }
+        }
+      }
+    },
+    "New list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Liste"
+          }
+        }
+      }
+    },
+    "Edit list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste bearbeiten"
+          }
+        }
+      }
+    },
+    "Delete list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste löschen"
+          }
+        }
+      }
+    },
+    "Delete this list?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Liste löschen?"
+          }
+        }
+      }
+    },
+    "On the list “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Liste „%@“"
+          }
+        }
+      }
+    },
+    "by %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von %@"
+          }
+        }
+      }
+    },
+    "just you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nur du"
+          }
+        }
+      }
+    },
+    "Everyone can look at it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle können sie ansehen"
+          }
+        }
+      }
+    },
+    "Nothing on this list yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dieser Liste steht noch nichts"
+          }
+        }
+      }
+    },
+    "Open a title and tap Lists to add it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffne einen Titel und tippe auf Listen, um ihn hinzuzufügen."
+          }
+        }
+      }
+    },
+    "Together with" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammen mit"
+          }
+        }
+      }
+    },
+    "They can add and remove titles too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie können auch Titel hinzufügen und entfernen."
+          }
+        }
+      }
+    },
+    "Show it to everyone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allen zeigen"
+          }
+        }
+      }
+    },
+    "The others here can look at it, but not change it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die anderen hier können sie ansehen, aber nicht ändern."
+          }
+        }
+      }
+    },
+    "It will be gone for everyone on it. The titles stay in your diaries." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie ist dann für alle weg, die dabei sind. In euren Tagebüchern bleiben die Titel."
+          }
+        }
+      }
+    },
+    "The titles stay in your diary." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In deinem Tagebuch bleiben die Titel."
+          }
+        }
+      }
+    },
+    "This list is gone" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Liste gibt es nicht mehr"
+          }
+        }
+      }
+    },
+    "Only the person who made this list can change it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wer die Liste angelegt hat, kann sie ändern"
+          }
+        }
+      }
+    },
+    "Only its members can change what is on this list" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur wer dabei ist, kann diese Liste ändern"
+          }
+        }
+      }
+    },
+    "The name needs 1 to 60 characters" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Name braucht 1 bis 60 Zeichen"
+          }
+        }
+      }
+    },
+    "Unknown person" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Person gibt es nicht"
           }
         }
       }

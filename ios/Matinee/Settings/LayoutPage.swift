@@ -99,7 +99,7 @@ private struct PageMiniature: View {
 private extension Title {
     /// For a diary that is still empty.
     static let example = Title(
-        card: Card(id: "", kind: .movie, title: "matinee", year: 2026, poster: nil, runtime: 104, genres: [], watch: nil, listed: false, shared: false, seen: false),
+        card: Card(id: "", kind: .movie, title: "matinee", year: 2026, poster: nil, runtime: 104, genres: [], watch: nil, listed: false, lists: [], seen: false),
         original: "", tagline: "", overview: String(repeating: "– ", count: 90), backdrop: nil, cast: [], rating: nil, seasons: [], next: nil,
         offers: [Offer(source: "", label: "…", url: "about:blank", logo: nil, mine: true, type: .stream)], entries: [])
 }

@@ -152,7 +152,7 @@ final class Tour: XCTestCase {
             app.swipeUp()
             shot("93-title-below-\(name)")
             app.typeKey("2", modifierFlags: .command)
-            shot("94-watchlist-\(name)")
+            shot("94-lists-\(name)")
             app.typeKey("3", modifierFlags: .command)
             shot("95-diary-\(name)")
             app.cells.buttons.matching(NSPredicate(format: "label CONTAINS 'Submarine'")).firstMatch.tap()
@@ -204,7 +204,7 @@ final class Tour: XCTestCase {
 
         app.swipeDown()
         tab(1).tap()
-        shot("06-watchlist")
+        shot("06-lists")
         tab(2).tap()
         shot("07-diary")
         app.segmentedControls.buttons.element(boundBy: 1).tap()

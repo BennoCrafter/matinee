@@ -25,7 +25,7 @@ struct TitlePage: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Menu("More", systemImage: "ellipsis") {
-                WatchlistButtons(card: current, mine: current.listed, shared: current.shared, flow: flow)
+                ListButtons(card: current, flow: flow)
                 if let url = URL(string: "https://www.themoviedb.org/\(card.id.replacing("-", with: "/"))") {
                     Link(destination: url) { Label("Open at TMDB", systemImage: "safari") }
                 }

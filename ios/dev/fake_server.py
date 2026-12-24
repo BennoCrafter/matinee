@@ -61,7 +61,9 @@ for i, (key, t) in enumerate(T.items()):
     t |= {"id": key, "poster": None if key == "movie-6" else f"/poster{i:06d}.png"}
 AIRED = lambda key, s, e: not (key == "tv-1" and s == 2 and e > 6)
 WORDS = ["First Light", "The Long Way Round", "Salt", "What the Fog Kept", "Two Spoons", "A Door Ajar", "Low Tide", "Static", "Homeward", "Encore"]
-LISTED, SHARED = ["movie-1", "movie-3", "tv-3", "movie-4", "movie-6"], {"movie-1", "tv-3"}
+LISTED = ["movie-1", "movie-3", "tv-3", "movie-4", "movie-6"]
+LISTS = [{"id": 1, "name": "Together", "creator": 1, "public": False, "members": [1, 2], "titles": ["tv-3", "movie-1"]},
+         {"id": 2, "name": "Worth crying over", "creator": 2, "public": True, "members": [2], "titles": ["movie-4", "movie-5"]}]
 MOODS = [("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", "Thrilling"), ("🤯", "Mind-blowing"), ("🤔", "Thoughtful"), ("😌", "Calm"), ("🍿", "Fun"), ("😴", "Boring"), ("😡", "Annoying")]
 ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
     "lang": "en", "scale": "stars", "detail": "poster", "theme": {"name": None, "mode": "auto", "color": None}, "services": [1],
@@ -126,12 +128,26 @@ def unseen(key, before=(99, 0)):
     return [(s, e) for s, n in EPISODES[key].items() if s for e in range(1, n + 1) if AIRED(key, s, e) and (key, s, e) not in SEEN and (s, e) < before]
 
 
+def put(titles, b):
+    titles[:] = [b["title"]] * b["on"] + [k for k in titles if k != b["title"]]
+
+
+def rows(titles):
+    return [{"title": card(k), "added": ago(i)} for i, k in enumerate(titles)]
+
+
+def brief(x):
+    people = sorted((u for u in USERS if u["id"] in x["members"]), key=lambda u: u["id"] != x["creator"])
+    return {"id": x["id"], "name": x["name"], "public": x["public"], "mine": x["creator"] == 1, "member": 1 in x["members"], "count": len(x["titles"]),
+            "people": [{"id": u["id"], "name": u["name"]} for u in people], "posters": [T[k]["poster"] for k in x["titles"] if T[k]["poster"]][:3]}
+
+
 def card(key):
     t = T[key]
     seen = any(e["title"] == key and e["owner"] == 1 for e in ENTRIES) if t["kind"] == "movie" else not unseen(key)
     first = t["offers"][0] if t["offers"] else None
     return {k: t[k] for k in ("id", "kind", "title", "year", "poster", "runtime", "genres")} | {
-        "watch": first, "listed": key in LISTED, "shared": key in SHARED, "seen": seen}
+        "watch": first, "listed": key in LISTED, "lists": [x["id"] for x in LISTS if 1 in x["members"] and key in x["titles"]], "seen": seen}
 
 
 def entry_json(e):
@@ -339,7 +355,7 @@ class Handler(BaseHTTPRequestHandler):
                 if method == "POST":
                     time.sleep(2)
                 shows = [(k, unseen(k)) for k in EPISODES if any(t == k for t, *_ in SEEN)]
-                picks = [("movie-1", {"type": "shared"}), ("movie-5", {"type": "liked", "title": MOVIES[3][0]}), ("movie-3", {"type": "listed"})]
+                picks = [("movie-1", {"type": "list", "name": "Together"}), ("movie-5", {"type": "liked", "title": MOVIES[3][0]}), ("movie-3", {"type": "listed"})]
                 if method == "POST":
                     picks = [("movie-3", {"type": "text", "text": "Something calm for once"})]
                 return {"next": [{"title": card(k), "season": u[0][0], "episode": u[0][1], "episode_title": WORDS[(u[0][1] - 1) % len(WORDS)], "left": len(u)} for k, u in shows if u],
@@ -347,13 +363,27 @@ class Handler(BaseHTTPRequestHandler):
             case ("GET", "chat", "status"):
                 return {"model": "popcorn:9b", "models": ["popcorn:9b", "caramel:4b"], "embed_model": "salt", "known": 640, "total": 2000, "building": True}
             case ("GET", "watchlist"):
-                return [{"title": card(k), "mine": k in LISTED, "shared": k in SHARED, "added": ago(i)} for i, k in enumerate(dict.fromkeys([*LISTED, *sorted(SHARED)]))]
+                return rows(LISTED)
             case ("POST", "watchlist"):
-                if b.get("shared"):
-                    (SHARED.add if b["on"] else SHARED.discard)(b["title"])
-                else:
-                    LISTED[:] = [b["title"]] * b["on"] + [k for k in LISTED if k != b["title"]]
+                put(LISTED, b)
                 return {}
+            case ("GET", "lists"):
+                return [brief(x) for x in LISTS]
+            case ("POST", "lists"):
+                LISTS.append({"id": LISTS[-1]["id"] + 1 if LISTS else 1, "creator": 1, "public": False, "members": [1], "titles": []} | b)
+                LISTS[-1]["members"] = sorted({1, *LISTS[-1]["members"]})
+                return brief(LISTS[-1])
+            case (method, "lists", n, *more):
+                if not (found := next((x for x in LISTS if x["id"] == int(n)), None)):
+                    return {"error": "This list is gone"}, 404
+                if more:
+                    put(found["titles"], b)
+                elif method == "DELETE":
+                    LISTS.remove(found)
+                elif method == "POST":
+                    found |= b
+                    found["members"] = sorted({1, *found["members"]})
+                return brief(found) | {"titles": rows(found["titles"])}
             case ("GET", "meta"):
                 return {"fields": [{"key": "who", "label": "Watched with", "suggest": ["Ben", "Everyone"]}, {"key": "where", "label": "Watched at", "suggest": ["Sofa"]}],
                         "sources": [{"source": "jellyfin", "label": "Jellyfin", "description": "What is already in your own library.", "ready": True},

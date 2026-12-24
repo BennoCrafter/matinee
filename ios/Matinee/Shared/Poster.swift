@@ -48,9 +48,10 @@ struct Logo: View {
     }
 }
 
-/// A title page and the poster it grows out of. The same title can be on one page twice.
+/// A title page and the poster it grows out of, or the page of a list. The same title can be on one page twice.
 struct Route: Hashable {
-    var card: Card
+    var card: Card?
+    var list: NamedList?
     /// Nil when there is no poster to grow out of.
     var source: String?
 
@@ -60,6 +61,7 @@ struct Route: Hashable {
     }
 
     init(_ card: Card) { self.card = card }
+    init(_ list: NamedList) { self.list = list }
 }
 
 extension EnvironmentValues {
@@ -78,10 +80,14 @@ struct TitleStack<Content: View>: View {
     var body: some View {
         NavigationStack(path: $path) {
             content.navigationDestination(for: Route.self) { route in
-                if let source = route.source {
-                    TitlePage(card: route.card).navigationTransition(.zoom(sourceID: source, in: zoom))
-                } else {
-                    TitlePage(card: route.card)
+                if let list = route.list {
+                    ListPage(list: list)
+                } else if let card = route.card {
+                    if let source = route.source {
+                        TitlePage(card: card).navigationTransition(.zoom(sourceID: source, in: zoom))
+                    } else {
+                        TitlePage(card: card)
+                    }
                 }
             }
         }
@@ -92,7 +98,7 @@ struct TitleStack<Content: View>: View {
             // Only the stack in front answers, and not when it shows this title already.
             guard let card, isShown, inChat == session.chat.coversTabs else { return }
             session.opening = nil
-            if path.last?.card.id != card.id { path.append(Route(card)) }
+            if path.last?.card?.id != card.id { path.append(Route(card)) }
         }
     }
 }

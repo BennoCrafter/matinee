@@ -146,7 +146,7 @@ private struct HowChosen: View {
     var body: some View {
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("They come from your watchlists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.")
+                Text("They come from your lists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.")
                 if byModel {
                     Text("A language model then picked from these, going by your ratings and moods. It never sees your notes or anyone's name.")
                 } else {

@@ -130,6 +130,7 @@ private struct TitleActions: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var log = LogFlow()
     @State private var list = LogFlow()
+    @State private var making = false
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -169,13 +170,23 @@ private struct TitleActions: View {
     private func logWhole() { log.logWhole(card, of: title?.seasons ?? [], in: session) }
 
     @ViewBuilder private var others: some View {
-        Button { list.setListed(card, !card.listed, shared: false, in: session) } label: {
+        Button { list.setListed(card, !card.listed, in: session) } label: {
             Label(card.listed ? "Saved" : "Save", systemImage: card.listed ? "bookmark.fill" : "bookmark")
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
         .buttonStyle(.glass)
         .accessibilityLabel(card.listed ? "Remove from my watchlist" : "Add to my watchlist")
         .logDialogs(list)
+        Menu {
+            ListToggles(card: card, flow: list)
+            Divider()
+            Button("New list", systemImage: "plus") { making = true }
+        } label: {
+            Label("Lists", systemImage: card.lists.isEmpty ? "list.bullet" : "checkmark")
+        }
+        .menuActionDismissBehavior(.disabled)
+        .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle).buttonSizing(.fitted)
+        .sheet(isPresented: $making) { ListEditor(card: card) }
         if let found = title?.trailer, found.embed != nil {
             Button("Trailer", systemImage: "play.fill") { play(found) }.buttonStyle(.glass)
         }

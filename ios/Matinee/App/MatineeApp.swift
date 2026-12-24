@@ -33,7 +33,7 @@ struct MatineeApp: App {
     }
 }
 
-enum AppTab { case start, watchlist, diary, search }
+enum AppTab { case start, lists, diary, search }
 
 /// For a hardware keyboard. The system lists them while Command is held down.
 private struct Shortcuts: Commands {
@@ -43,7 +43,7 @@ private struct Shortcuts: Commands {
         CommandMenu("Go to") {
             Group {
                 Button("Start") { session.tab = .start }.keyboardShortcut("1")
-                Button("Watchlist") { session.tab = .watchlist }.keyboardShortcut("2")
+                Button("Lists") { session.tab = .lists }.keyboardShortcut("2")
                 Button("Diary") { session.tab = .diary }.keyboardShortcut("3")
                 Button("Search", action: search).keyboardShortcut("f")
                 Button("Find a title", action: search).keyboardShortcut("k")
@@ -109,7 +109,7 @@ private struct Tabs: View {
         let chat = session.chat
         TabView(selection: $session.tab) {
             Tab("Start", systemImage: "house", value: .start) { StartPage() }
-            Tab("Watchlist", systemImage: "bookmark", value: .watchlist) { WatchlistPage() }
+            Tab("Lists", systemImage: "bookmark", value: .lists) { ListsPage() }
             Tab("Diary", systemImage: "book", value: .diary) { DiaryTab() }
             Tab("Search", systemImage: "magnifyingglass", value: .search, role: .search) { SearchPage() }
         }
@@ -124,6 +124,7 @@ private struct Tabs: View {
         .sheet(isPresented: Binding { chat.coversTabs } set: { if !chat.isPanel { chat.isOpen = $0 } }) {
             ChatPage().entrySheet(active: chat.coversTabs)
         }
+        .task(id: session.revision) { await session.loadLists() }
         .onChange(of: width, initial: true) { chat.isPanel = width == .regular }
     }
 }

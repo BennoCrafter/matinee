@@ -16,7 +16,8 @@ nonisolated struct Card: Codable, Hashable, Identifiable, Sendable {
     var genres: [String]
     var watch: Offer?
     var listed: Bool
-    var shared: Bool
+    /// The lists it is on, of those I'm a member of.
+    var lists: [Int]
     var seen: Bool
 }
 
@@ -237,6 +238,7 @@ nonisolated struct Home: Decodable, Sendable {
     struct Reason: Decodable, Sendable {
         var type: String
         var title: String?
+        var name: String?
         var text: String?
     }
 
@@ -343,10 +345,38 @@ nonisolated struct Recap: Decodable, Sendable {
 
 nonisolated struct Saved: Decodable, Identifiable, Sendable {
     var title: Card
-    var mine: Bool
-    var shared: Bool
     var added: String
     var id: String { title.id }
+}
+
+nonisolated struct NamedList: Decodable, Hashable, Identifiable, Sendable {
+    struct Member: Decodable, Hashable, Sendable {
+        var id: Int
+        var name: String
+    }
+
+    var id: Int
+    var name: String
+    /// Everyone in the household may look at it.
+    var `public`: Bool
+    /// I made it.
+    var mine: Bool
+    var member: Bool
+    var people: [Member]
+    var count: Int
+    var posters: [String]
+}
+
+nonisolated struct FilledList: Decodable, Sendable {
+    var list: NamedList
+    var titles: [Saved]
+
+    private enum CodingKeys: CodingKey { case titles }
+
+    init(from decoder: any Decoder) throws {
+        list = try NamedList(from: decoder)
+        titles = try decoder.container(keyedBy: CodingKeys.self).decode([Saved].self, forKey: .titles)
+    }
 }
 
 nonisolated struct DiaryPage: Decodable, Sendable {

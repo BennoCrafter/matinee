@@ -4,7 +4,7 @@ import Testing
 import UIKit
 
 private let cardJSON = """
-{"id":"tv-1","kind":"tv","title":"Undertow","year":null,"poster":null,"runtime":null,"genres":[],"watch":{"source":"x","label":"X","url":null,"logo":null,"mine":false,"type":"stream"},"listed":false,"shared":false,"seen":false}
+{"id":"tv-1","kind":"tv","title":"Undertow","year":null,"poster":null,"runtime":null,"genres":[],"watch":{"source":"x","label":"X","url":null,"logo":null,"mine":false,"type":"stream"},"listed":false,"lists":[],"seen":false}
 """
 
 private func entry(_ id: Int, _ title: String, _ date: String?, episode: Int? = nil, rating: Int? = nil) throws -> Entry {
@@ -20,6 +20,18 @@ private let settingsJSON = """
 {"lang":"de","scale":"stars","detail":"poster","theme":{"name":null,"mode":"auto","color":"#a3243b"},"services":[8],"watch":[{"source":"jellyfin","on":true}],
  "moods":[{"emoji":"😂","label":"Funny"}],"public":false,"jellyfin":"a1","ai":true,"ai_at":"17:00","chat":true,"chat_diary":true,"chat_available":false,"chat_seen":false,"chat_count":5,"chat_note":"","notify":{"episode":true,"season":true,"rating":false}}
 """
+
+struct Lists {
+    @Test func aListComesWithItsTitles() throws {
+        let json = """
+        {"id":3,"name":"Film club","public":true,"mine":false,"member":true,"people":[{"id":2,"name":"Jo"},{"id":1,"name":"Ben"}],"count":1,"posters":["/a.jpg"],
+         "titles":[{"title":\(cardJSON),"added":"2026-12-24"}]}
+        """
+        let filled = try JSONDecoder().decode(FilledList.self, from: Data(json.utf8))
+        #expect(filled.list.people.map(\.name) == ["Jo", "Ben"])
+        #expect(filled.titles.map(\.id) == ["tv-1"])
+    }
+}
 
 struct Decoding {
     @Test func titleIsACardWithMore() throws {

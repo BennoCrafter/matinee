@@ -87,15 +87,26 @@ final class LogFlow {
         } retry: { [self] in setSeen(target, seen, force: force, in: session) }
     }
 
-    func setListed(_ card: Card, _ on: Bool, shared: Bool, in session: Session) {
+    func setListed(_ card: Card, _ on: Bool, in session: Session) {
+        var changed = card
+        changed.listed = on
+        list(changed, "watchlist", on, in: session)
+    }
+
+    func put(_ card: Card, on list: NamedList, _ on: Bool, in session: Session) {
+        var changed = card
+        changed.lists.removeAll { $0 == list.id }
+        if on { changed.lists.append(list.id) }
+        self.list(changed, "lists/\(list.id)/titles", on, in: session)
+    }
+
+    private func list(_ changed: Card, _ path: String, _ on: Bool, in session: Session) {
         run { [self] in
-            try await session.post("watchlist", shared ? ["title": card.id, "on": on, "shared": true] : ["title": card.id, "on": on])
+            try await session.post(path, ["title": changed.id, "on": on])
             successes += 1
-            var changed = card
-            if shared { changed.shared = on } else { changed.listed = on }
             session.chat.replace(changed)
             session.revision += 1
-        } retry: { [self] in setListed(card, on, shared: shared, in: session) }
+        } retry: { [self] in list(changed, path, on, in: session) }
     }
 
     private func run(_ work: @escaping () async throws -> Void, retry: @escaping () -> Void) {

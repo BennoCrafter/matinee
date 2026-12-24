@@ -36,7 +36,7 @@ extension Home.Reason {
     var line: Text? {
         switch type {
         case "liked": Text("Because you liked \(title ?? "")")
-        case "shared": Text("On your shared list")
+        case "list": Text("On the list “\(name ?? "")”")
         case "listed": Text("On your watchlist")
         default: text.map { Text(verbatim: $0) }
         }

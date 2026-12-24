@@ -14,6 +14,8 @@ final class Session {
     private(set) var server = UserDefaults.standard.string(forKey: "server").flatMap(serverURL(from:))
     var me: Me?
     private(set) var meta: Meta?
+    /// Mine and those others show me, for every menu that offers them.
+    private(set) var lists: [NamedList] = []
     var look: Look {
         guard let theme = me?.settings.theme else { return Look.stored ?? Look() }
         var look = Look(palette: Palette(hex: theme.color), mode: theme.mode)
@@ -81,6 +83,11 @@ final class Session {
         if let fresh: Meta = try? await get("meta", cacheAs: "meta") { meta = fresh }
     }
 
+    func loadLists() async {
+        if lists.isEmpty { lists = cached("lists") ?? [] }
+        if let fresh: [NamedList] = try? await get("lists", cacheAs: "lists") { lists = fresh }
+    }
+
     func connect(to url: URL) async throws {
         let old = (server, token)
         server = url
@@ -116,6 +123,7 @@ final class Session {
         token = nil
         Keychain.token = nil
         me = nil
+        lists = []
         editing = nil
         opening = nil
         unsaved = nil
