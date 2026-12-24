@@ -21,6 +21,13 @@ export const deServer: Record<string, string> = {
   "Someone else uses this Jellyfin account": "Dieses Jellyfin-Konto benutzt schon jemand anderes",
   "This needs an access token from matinee's settings": "Dafür brauchst du einen Token aus den matinee-Einstellungen",
 
+  // lists
+  "This list is gone": "Diese Liste gibt es nicht mehr",
+  "Only the person who made this list can change it": "Nur wer die Liste angelegt hat, kann sie ändern",
+  "Only its members can change what is on this list": "Nur wer dabei ist, kann diese Liste ändern",
+  "The name needs 1 to 60 characters": "Der Name braucht 1 bis 60 Zeichen",
+  "Unknown person": "Diese Person gibt es nicht",
+
   // titles and entries
   "Unknown title": "Diesen Titel gibt es nicht",
   "Unknown season": "Diese Staffel gibt es nicht",

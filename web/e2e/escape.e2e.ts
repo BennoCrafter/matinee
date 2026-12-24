@@ -44,7 +44,7 @@ test("Escape closes the search, on Start and on other pages", async ({ page, ope
   await expect(page.locator(".panel .hit")).toHaveCount(1);
   await page.keyboard.press("Escape");
   await expect(page.locator(".panel")).toHaveCount(0);
-  await page.goto("/watchlist");
+  await page.goto("/lists");
   await page.locator(phone ? ".dock-search" : ".sidebar button").click();
   await page.locator("#search-overlay").fill("harbour");
   await page.keyboard.press("Escape");

@@ -7,7 +7,7 @@ test("Cmd+K focuses the field on Start and opens the overlay elsewhere", async (
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.locator("#search-start")).toBeFocused();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
-  await page.goto("/watchlist");
+  await page.goto("/lists");
   await expect(page.getByRole("heading", { name: "Watchlist" })).toBeVisible();
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.locator("#search-overlay")).toBeFocused();
@@ -21,7 +21,7 @@ test("Cmd+K focuses the field on Start and opens the overlay elsewhere", async (
 
 test("the search button on a phone opens a full page, a show is logged with its next episode", async ({ page, open, phone }) => {
   test.skip(!phone, "phone only");
-  await open("/watchlist");
+  await open("/lists");
   await page.locator(".dock-search").click();
   await expect(page.locator("#search-overlay")).toBeFocused();
   expect((await page.locator(".overlay").boundingBox())?.height).toBeGreaterThan(840);
@@ -34,17 +34,40 @@ test("a title saved from the search is on the watchlist, filters narrow the list
   await open("/");
   await page.locator("#search-start").fill("marzipan");
   await page.getByRole("button", { name: "Marzipan Heist on the watchlist" }).click();
-  await page.getByRole("link", { name: "Watchlist", exact: true }).filter({ visible: true }).click();
+  await page.getByRole("link", { name: "Lists", exact: true }).filter({ visible: true }).click();
   const tiles = page.locator(".grid li");
-  await expect(tiles).toHaveCount(5);
-  await page.getByRole("button", { name: "Films" }).click();
   await expect(tiles).toHaveCount(4);
+  await page.getByRole("button", { name: "Films" }).click();
+  await expect(tiles).toHaveCount(3);
   await page.getByRole("button", { name: "Watchable now" }).click();
-  await expect(tiles).toHaveCount(2);
+  await expect(tiles).toHaveCount(1);
   await page.getByRole("button", { name: "Shows" }).click();
   await expect(page.getByText("Nothing on the list fits these filters.")).toBeVisible();
   await page.getByRole("button", { name: "Show all" }).click();
-  await expect(tiles).toHaveCount(5);
+  await expect(tiles).toHaveCount(4);
+});
+
+test("a list is made for two, gets a title and is deleted again", async ({ page, open }) => {
+  await open("/lists");
+  await expect(page.getByRole("link", { name: /Worth crying over/ })).toContainText("by Joba");
+  await page.getByRole("button", { name: "New list" }).click();
+  const form = page.getByRole("dialog", { name: "New list" });
+  await form.getByLabel("Name").fill("Rainy Sundays");
+  await form.getByRole("switch", { name: "Joba" }).check();
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Rainy Sundays" })).toBeVisible();
+  await expect(page.getByText("Robin, Joba")).toBeVisible();
+  await page.goto("/title/movie-13");
+  await page.getByRole("button", { name: "Lists", exact: true }).click();
+  await page.getByRole("switch", { name: "Rainy Sundays" }).check();
+  await page.getByRole("button", { name: "Done" }).click();
+  await page.goto("/lists/3");
+  await expect(page.locator(".grid li")).toHaveCount(1);
+  await page.getByRole("button", { name: "Edit list" }).click();
+  await page.getByRole("button", { name: "Delete list" }).click();
+  await page.getByRole("dialog", { name: "Delete Rainy Sundays?" }).getByRole("button", { name: "Delete list" }).click();
+  await expect(page).toHaveURL(/\/lists$/);
+  await expect(page.getByRole("link", { name: /Rainy Sundays/ })).toHaveCount(0);
 });
 
 test("the diary groups episodes, loads older entries, shows a month and someone else's diary", async ({ page, open }) => {
@@ -83,7 +106,7 @@ test("a theme colours the whole app, also before anything has loaded, and can st
 });
 
 test("the size of the posters on the watchlist changes in place and is remembered", async ({ page, open }) => {
-  await open("/watchlist");
+  await open("/lists");
   const poster = page.locator(".grid .poster").first();
   await expect(poster).toBeVisible();
   const width = async () => (await poster.boundingBox())?.width ?? 0;
@@ -179,7 +202,7 @@ test("no page scrolls sideways on a narrow phone, and targets are big enough", a
   test.skip(!phone, "phone only");
   await page.setViewportSize({ width: 360, height: 740 });
   await open("/", { settings: { lang: "de", scale: "ten" } });
-  for (const path of ["/", "/watchlist", "/diary", "/title/tv-1", "/title/movie-13", ...["", "/appearance", "/streaming", "/chat", "/diary", "/notifications", "/import", "/claude", "/account", "/people", "/model", "/plugins", "/about"].map((s) => `/settings${s}`)]) {
+  for (const path of ["/", "/lists", "/lists/1", "/diary", "/title/tv-1", "/title/movie-13", ...["", "/appearance", "/streaming", "/chat", "/diary", "/notifications", "/import", "/claude", "/account", "/people", "/model", "/plugins", "/about"].map((s) => `/settings${s}`)]) {
     await page.goto(path);
     await expect(page.locator("main h1").filter({ visible: true }).first()).toBeVisible();
     await expect(page.locator(".skeleton")).toHaveCount(0);
@@ -244,13 +267,13 @@ test("a click counts while a page is still gliding in", async ({ page, open, pho
 
 test("the suggestions are chosen again on request and at the time of the settings", async ({ page, open }) => {
   await open("/");
-  await expect(page.getByText("On your shared list")).toBeVisible();
+  await expect(page.getByText("On the list “Together”")).toBeVisible();
   await expect(page.getByText("The mix changes")).toBeHidden();
   await page.getByText("How these are chosen").click();
   await expect(page.getByText("The mix changes")).toBeVisible();
   await page.getByRole("button", { name: "Suggest others" }).click();
   await expect(page.getByText("Something calm for once")).toBeVisible();
-  await expect(page.getByText("On your shared list")).toHaveCount(0);
+  await expect(page.getByText("On the list “Together”")).toHaveCount(0);
   await expect(page.getByText("A language model then picked")).toBeVisible();
   await page.goto("/settings/streaming");
   const clock = page.getByLabel("Pick new ones every day at");

@@ -1,6 +1,7 @@
 import { Show } from "solid-js";
 import { hasUnseen } from "../lib/diary";
 import { cardLine, episodeCode, formatDate, partName } from "../lib/format";
+import { ListsButton } from "../lists/ListsButton";
 import { t } from "../lib/i18n";
 import type { Card, Title } from "../lib/types";
 import { logFilm, logNext, logWhole } from "../state/actions";
@@ -115,8 +116,8 @@ function Actions(props: Props) {
             </Show>
           </button>
         </Show>
-        <ListButton card={props.card} shared={false} icon="save" label={t("Watchlist")} />
-        <ListButton card={props.card} shared={true} icon="people" label={t("Shared")} />
+        <ListButton card={props.card} />
+        <ListsButton card={props.card} />
         <Show when={props.title?.trailer}>{(trailer) => <Trailer trailer={trailer()} />}</Show>
       </div>
       <Show when={!film() && props.title}>

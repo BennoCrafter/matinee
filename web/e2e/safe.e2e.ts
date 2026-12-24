@@ -40,7 +40,7 @@ test("every service, source and plugin can be pressed", async ({ page, open }) =
 });
 
 test("the badge on a poster opens the title, its offers lead out of the app safely", async ({ page, open }) => {
-  await open("/watchlist");
+  await open("/lists");
   await page.locator(".grid .badge").first().click();
   await expect(page.getByRole("heading", { name: "Where to watch" })).toBeVisible();
   await page.goto("/title/tv-1");

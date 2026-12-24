@@ -20,7 +20,7 @@ export type Card = {
   genres: string[];
   watch: Offer | null;
   listed: boolean;
-  shared: boolean;
+  lists: number[];
   seen: boolean;
 };
 
@@ -105,7 +105,7 @@ export type User = { id: number; name: string; admin: boolean };
 export type Me = User & { settings: Settings };
 export type Status = { version: string; setup: boolean; me: Me | null };
 
-export type Reason = { type: "liked"; title: string } | { type: "shared" } | { type: "listed" } | { type: "text"; text: string };
+export type Reason = { type: "liked"; title: string } | { type: "list"; name: string } | { type: "listed" } | { type: "text"; text: string };
 export type Suggestion = { title: Card; reason: Reason };
 export type ChatMessage = { role: "user" | "assistant"; text: string; titles?: string[] };
 /** One thing the chat does; the same id comes again when it is finished. */
@@ -128,7 +128,8 @@ export type AiModel = { name: string; size: string | null; chat: boolean; embed:
 export type Ai = { enabled: boolean; presets: AiPreset[]; chat: AiPart; embed: AiPart; search: { known: number; total: number; building: boolean } };
 export type UpNext = { title: Card; season: number; episode: number; episode_title: string; left: number };
 export type Home = { next: UpNext[]; tonight: Suggestion[]; can_choose: boolean; recent: Entry[] };
-export type Listed = { title: Card; mine: boolean; shared: boolean; added: string };
+export type Listed = { title: Card; added: string };
+export type List = { id: number; name: string; public: boolean; mine: boolean; member: boolean; people: { id: number; name: string }[]; count: number; posters: string[] };
 export type DiaryPage = { entries: Entry[]; next: string | null };
 
 export type Year = { year: number; days: Record<string, number>; years: number[] };

@@ -1,6 +1,6 @@
 // docs/api.md in memory, with invented titles. The dev server (FAKE=1) and the Playwright tests answer from here.
 import themes from "./themes.json" with { type: "json" };
-import type { Ai, AiModel, Card, Entry, Episode, Import, Listed, Me, Offer, Plugin, Recap, Season, Settings, Title } from "../src/lib/types";
+import type { Ai, AiModel, Card, Entry, Episode, Import, List, Listed, Me, Offer, Plugin, Recap, Season, Settings, Title } from "../src/lib/types";
 
 /** lines: JSON lines that arrive one after the other */
 export type Answer = { status: number; body?: unknown; lines?: unknown[] };
@@ -79,7 +79,18 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const users = [{ id: 1, name: "Robin", admin: true, public: false }, { id: 2, name: "Joba", admin: false, public: true }];
   const seen = new Set(options.empty ? [] : ["tv-1/1/1", "tv-1/1/2", "tv-1/1/3", "tv-1/1/4", "tv-1/1/5", "tv-1/2/1", "tv-2/1/1"]);
   const listed = new Map<string, string>(options.empty ? [] : [["movie-10", day(1)], ["movie-13", day(5)], ["tv-3", day(9)]]);
-  const shared = new Map<string, string>(options.empty ? [] : [["movie-14", day(2)], ["movie-10", day(3)]]);
+  type FakeList = { id: number; name: string; creator: number; public: boolean; members: number[]; titles: Map<string, string> };
+  let lists: FakeList[] = options.empty ? [] : [
+    { id: 1, name: "Together", creator: 1, public: false, members: [1, 2], titles: new Map([["movie-14", day(2)], ["movie-10", day(3)]]) },
+    { id: 2, name: "Worth crying over", creator: 2, public: true, members: [2], titles: new Map([["movie-12", day(8)]]) },
+  ];
+  let nextList = 3;
+  const brief = (l: FakeList): List => ({
+    id: l.id, name: l.name, public: l.public, mine: l.creator === 1, member: l.members.includes(1), count: l.titles.size,
+    people: users.filter((u) => l.members.includes(u.id)).sort((a, b) => Number(b.id === l.creator) - Number(a.id === l.creator)).map(({ id, name }) => ({ id, name })),
+    posters: [...l.titles.keys()].filter((x) => seedOf(x)?.poster !== null).slice(0, 3).map((x) => `/${x}.svg`),
+  });
+  const rows = (titles: Map<string, string>): Listed[] => [...titles].map(([x, added]) => ({ title: card(seedOf(x) as Seed), added })).sort((a, b) => b.added.localeCompare(a.added));
   type Row = Omit<Entry, "title"> & { title_id: string; user: number };
   const entry = (title_id: string, date: string | null, more: Partial<Row> = {}): Row => ({
     id: nextId++, title_id, user: 1, season: null, episode: null, episode_title: null, date, rating: null, moods: [], note: "", tags: [], fields: {}, source: "manual", ...more,
@@ -126,7 +137,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const card = (s: Seed): Card => ({
     id: s.id, kind: s.id.startsWith("tv") ? "tv" : "movie", title: s.title, year: s.year, runtime: s.runtime, genres: s.genres,
     poster: s.poster === null ? null : `/${s.id}.svg`, watch: s.offers.find((o) => o.mine || o.type === "search") ?? null,
-    listed: listed.has(s.id), shared: shared.has(s.id), seen: s.seasons ? !unseen(s).length : entries.some((e) => e.user === 1 && e.title_id === s.id),
+    listed: listed.has(s.id), lists: lists.filter((l) => l.members.includes(1) && l.titles.has(s.id)).map((l) => l.id), seen: s.seasons ? !unseen(s).length : entries.some((e) => e.user === 1 && e.title_id === s.id),
   });
   const full = ({ title_id, user: _, ...e }: Row): Entry => ({
     ...e, title: card(seedOf(title_id) as Seed),
@@ -182,7 +193,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       return ok({
         can_choose: true,
         next: TITLES.filter((s) => unseen(s).length && [...seen].some((k) => k.startsWith(`${s.id}/`))).map((s) => { const [e] = unseen(s); return { title: card(s), season: e.season, episode: e.episode, episode_title: e.title, left: unseen(s).length }; }),
-        tonight: options.empty ? [] : chosen ? [{ title: card(seedOf("movie-13") as Seed), reason: { type: "text", text: "Something calm for once" } }] : [{ title: card(seedOf("movie-10") as Seed), reason: { type: "liked", title: "The Last Projectionist" } }, { title: card(seedOf("movie-14") as Seed), reason: { type: "shared" } }, { title: card(seedOf("movie-13") as Seed), reason: { type: "listed" } }],
+        tonight: options.empty ? [] : chosen ? [{ title: card(seedOf("movie-13") as Seed), reason: { type: "text", text: "Something calm for once" } }] : [{ title: card(seedOf("movie-10") as Seed), reason: { type: "liked", title: "The Last Projectionist" } }, { title: card(seedOf("movie-14") as Seed), reason: { type: "list", name: "Together" } }, { title: card(seedOf("movie-13") as Seed), reason: { type: "listed" } }],
         recent: sorted(1).slice(0, 6).map(full),
       });
     if (path === "chat/status") {
@@ -221,15 +232,27 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         ],
       };
     }
-    if (path === "watchlist") {
-      if (method === "POST") {
-        const list = body.shared ? shared : listed;
-        if (body.on) list.set(body.title, day(0));
-        else list.delete(body.title);
+    if (path === "watchlist" || (head === "lists" && sub === "titles")) {
+      const titles = head === "lists" ? lists.find((l) => l.id === Number(id))?.titles : listed;
+      if (!titles) return fail(404, "This list is gone");
+      if (method !== "POST") return ok(rows(titles));
+      if (body.on) titles.set(body.title, day(0));
+      else titles.delete(body.title);
+      return ok();
+    }
+    if (head === "lists") {
+      let list = lists.find((l) => l.id === Number(id));
+      if (id && !list) return fail(404, "This list is gone");
+      if (method === "DELETE") {
+        lists = lists.filter((l) => l !== list);
         return ok();
       }
-      const ids = [...new Set([...listed.keys(), ...shared.keys()])];
-      return ok(ids.map((x): Listed => ({ title: card(seedOf(x) as Seed), mine: listed.has(x), shared: shared.has(x), added: listed.get(x) ?? shared.get(x) ?? "" })).sort((a, b) => b.added.localeCompare(a.added)));
+      if (method === "POST") {
+        if (!list) lists.push((list = { id: nextList++, name: "", creator: 1, public: false, members: [1], titles: new Map() }));
+        Object.assign(list, { name: body.name, public: body.public, members: [...new Set([1, ...body.members])] });
+        return ok(brief(list));
+      }
+      return ok(list ? { ...brief(list), titles: rows(list.titles) } : lists.map(brief));
     }
     if (head === "titles") {
       const s = seedOf(id);

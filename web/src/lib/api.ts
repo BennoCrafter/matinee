@@ -1,5 +1,5 @@
 // The server's JSON API, see docs/api.md.
-import type { Account, Ai, AiChange, AiModel, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Recap, Settings, Status, Title, Token, User, Year } from "./types";
+import type { Account, Ai, AiChange, AiModel, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, List, Listed, Me, Meta, Plugin, Recap, Settings, Status, Title, Token, User, Year } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -101,7 +101,12 @@ export const api = {
   aiModels: (part: "chat" | "embed", url: string, key?: string) => post<AiModel[]>("ai/models", { part, url, key }),
   testAi: () => post<{ text: string }>("ai/test"),
   watchlist: () => get<Listed[]>("watchlist"),
-  list: (title: string, on: boolean, shared: boolean) => post("watchlist", { title, on, ...(shared ? { shared } : {}) }),
+  bookmark: (title: string, on: boolean) => post("watchlist", { title, on }),
+  lists: () => get<List[]>("lists"),
+  list: (id: number) => get<List & { titles: Listed[] }>(`lists/${id}`),
+  saveList: (id: number | undefined, change: { name: string; members: number[]; public: boolean }) => post<List>(id === undefined ? "lists" : `lists/${id}`, change),
+  deleteList: (id: number) => call("DELETE", `lists/${id}`),
+  putOnList: (id: number, title: string, on: boolean) => post(`lists/${id}/titles`, { title, on }),
 
   meta: () => get<Meta>("meta"),
   plugins: () => get<Plugin[]>("plugins"),

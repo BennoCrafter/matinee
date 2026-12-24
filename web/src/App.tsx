@@ -4,6 +4,8 @@ import { DiaryPage } from "./diary/DiaryPage";
 import { lang, t } from "./lib/i18n";
 import { path, titleId } from "./lib/router";
 import { applyTheme } from "./lib/theme";
+import { ListPage } from "./lists/ListPage";
+import { ListsPage } from "./lists/ListsPage";
 import { RecapPage } from "./recap/RecapPage";
 import { SettingsPage } from "./settings/SettingsPage";
 import { Shell } from "./shell/Shell";
@@ -13,7 +15,6 @@ import { loadSession, meta, session } from "./state/session";
 import { Capsule } from "./ui/Capsule";
 import { Failed } from "./ui/Failed";
 import { Safe } from "./ui/Safe";
-import { WatchlistPage } from "./watchlist/WatchlistPage";
 
 export function App() {
   createEffect(lang, (l) => void (document.documentElement.lang = l));
@@ -48,6 +49,7 @@ export function App() {
 
 function Pages() {
   const year = () => path().match(/^\/recap\/(\d{4})$/)?.[1];
+  const list = () => path().match(/^\/lists\/(\d+)$/)?.[1];
   const section = () => path().match(/^\/settings(?:\/([a-z]*))?$/);
   return (
     <Switch fallback={<NotFound />}>
@@ -56,10 +58,17 @@ function Pages() {
           <StartPage />
         </Safe>
       </Match>
-      <Match when={path() === "/watchlist"}>
+      <Match when={path() === "/lists"}>
         <Safe>
-          <WatchlistPage />
+          <ListsPage />
         </Safe>
+      </Match>
+      <Match keyed when={list()}>
+        {(id) => (
+          <Safe>
+            <ListPage id={Number(id)} />
+          </Safe>
+        )}
       </Match>
       <Match when={path() === "/diary"}>
         <Safe>

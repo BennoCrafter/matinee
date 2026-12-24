@@ -14,7 +14,7 @@ import { Safe } from "../ui/Safe";
 
 const PAGES: { href: string; icon: IconName; label: () => string }[] = [
   { href: "/", icon: "home", label: () => t("Start") },
-  { href: "/watchlist", icon: "save", label: () => t("Watchlist") },
+  { href: "/lists", icon: "save", label: () => t("Lists") },
   { href: "/diary", icon: "book", label: () => t("Diary") },
 ];
 

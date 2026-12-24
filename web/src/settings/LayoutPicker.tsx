@@ -73,7 +73,7 @@ function Mock(props: { layout: Layout; title: Title | null }) {
           <Icon name="save" />
         </i>
         <i>
-          <Icon name="people" />
+          <Icon name="list" />
         </i>
       </span>
       <span class="mock-watch">

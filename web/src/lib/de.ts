@@ -47,15 +47,15 @@ export const de: Record<string, string> = {
   "Up next": "Als Nächstes",
   "For you": "Für dich",
   "How these are chosen": "So wird ausgewählt",
-  "They come from your watchlists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.":
-    "Sie kommen aus deinen Watchlists und von Titeln, die denen ähneln, die du gut bewertet hast. Was du schon gesehen oder angefangen hast, fehlt hier. Was du sofort schauen kannst, steht meistens oben.",
+  "They come from your lists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.":
+    "Sie kommen aus deinen Listen und von Titeln, die denen ähneln, die du gut bewertet hast. Was du schon gesehen oder angefangen hast, fehlt hier. Was du sofort schauen kannst, steht meistens oben.",
   "A language model then picked from these, going by your ratings and moods. It never sees your notes or anyone's name.":
     "Daraus hat ein Sprachmodell etwas ausgesucht, nach deinen Bewertungen und Stimmungen. Notizen und Namen sieht es nie.",
   "The mix changes a little every day.": "Die Mischung ändert sich jeden Tag ein bisschen.",
   "Because you liked {title}": "Weil dir {title} gefallen hat",
   "What do you feel like?": "Worauf hast du Lust?",
   "Something funny under 100 minutes": "Etwas Lustiges unter 100 Minuten",
-  "On your shared list": "Auf eurer gemeinsamen Liste",
+  "On the list “{name}”": "Auf der Liste „{name}“",
   "On your watchlist": "Auf deiner Watchlist",
   "Search for the last film or episode you watched and tap the plus. That's your first diary entry.":
     "Such den letzten Film oder die letzte Folge, die du gesehen hast, und tippe auf das Plus. Das ist dein erster Eintrag.",
@@ -74,10 +74,25 @@ export const de: Record<string, string> = {
   "Log the next episode of {title}": "Nächste Folge von {title} eintragen",
   "You're all caught up": "Du bist auf dem neuesten Stand",
 
-  // watchlist
+  // lists
   Filter: "Filter",
   "Watchable now": "Jetzt verfügbar",
-  Shared: "Gemeinsam",
+  Lists: "Listen",
+  "New list": "Neue Liste",
+  "Edit list": "Liste bearbeiten",
+  "Delete list": "Liste löschen",
+  Save: "Speichern",
+  "by {name}": "von {name}",
+  "just you": "nur du",
+  "everyone can look at it": "alle können sie ansehen",
+  "Nothing on this list yet. Open a title and tap “Lists” to add it.": "Auf dieser Liste steht noch nichts. Öffne einen Titel und tippe auf „Listen“, um ihn hinzuzufügen.",
+  "Nothing on this list yet.": "Auf dieser Liste steht noch nichts.",
+  "You have no lists yet. A list can be just for you, or for several of you.": "Du hast noch keine Listen. Eine Liste kann nur für dich sein oder für mehrere von euch.",
+  "Who can add and remove titles, besides you": "Wer außer dir Titel hinzufügen und entfernen darf",
+  "Show it to everyone": "Allen zeigen",
+  "The others here can look at it, but not change it.": "Die anderen hier können sie ansehen, aber nicht ändern.",
+  "It will be gone for everyone on it. The titles stay in your diaries.": "Sie ist dann für alle weg, die dabei sind. In euren Tagebüchern bleiben die Titel.",
+  "The titles stay in your diary.": "In deinem Tagebuch bleiben die Titel.",
   "Your watchlist is empty. Search for a title and tap the bookmark.": "Deine Watchlist ist leer. Such einen Titel und tippe auf das Lesezeichen.",
   "Nothing on the list fits these filters.": "Nichts auf der Liste passt zu diesen Filtern.",
 

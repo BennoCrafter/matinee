@@ -73,7 +73,7 @@ test("ask, get titles, open one, go on talking", async ({ page, open, phone }) =
 
 test("steps, stop, a broken answer and trying again", async ({ page, open }) => {
   const chat = await byHand(page);
-  await open("/watchlist");
+  await open("/lists");
   await button(page).click();
   await field(page).fill("first line");
   await field(page).press("Shift+Enter");

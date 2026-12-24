@@ -35,7 +35,7 @@ export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
             <Icon name="down" />
           </summary>
           <p class="muted small">
-            {t("They come from your watchlists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.")}{" "}
+            {t("They come from your lists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.")}{" "}
             {props.picks.some((p) => p.reason.type === "text")
               ? t("A language model then picked from these, going by your ratings and moods. It never sees your notes or anyone's name.")
               : t("The mix changes a little every day.")}
@@ -49,7 +49,7 @@ export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
 function reasonText(reason: Reason) {
   if (reason.type === "text") return reason.text;
   if (reason.type === "liked") return t("Because you liked {title}", { title: reason.title });
-  return reason.type === "shared" ? t("On your shared list") : t("On your watchlist");
+  return reason.type === "list" ? t("On the list “{name}”", { name: reason.name }) : t("On your watchlist");
 }
 
 function PickRow(props: { pick: Suggestion }) {

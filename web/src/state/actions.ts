@@ -13,6 +13,7 @@ import { meta } from "./session";
 
 export const home = createLoad(api.home);
 export const watchlist = createLoad(api.watchlist);
+export const lists = createLoad(api.lists);
 
 const complain = (e: unknown) => notify((e as Error).message);
 
@@ -190,9 +191,9 @@ export async function setSeen(title: string, seen: boolean, season: number, epis
 }
 
 /** Answers whether it worked, so a button can take its new state back. */
-export async function setListed(id: string, on: boolean, shared: boolean) {
+async function saved(request: Promise<unknown>) {
   try {
-    await api.list(id, on, shared);
+    await request;
     reloadShown();
     return true;
   } catch (e) {
@@ -200,6 +201,9 @@ export async function setListed(id: string, on: boolean, shared: boolean) {
     return false;
   }
 }
+
+export const setListed = (id: string, on: boolean) => saved(api.bookmark(id, on));
+export const putOnList = (list: number, id: string, on: boolean) => saved(api.putOnList(list, id, on));
 
 const wanted = new Map<string, number | null>();
 let rating: Promise<unknown> = Promise.resolve();

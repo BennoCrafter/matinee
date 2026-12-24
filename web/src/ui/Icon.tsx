@@ -4,6 +4,7 @@ import type { JSX } from "@solidjs/web";
 const PATHS = {
   check: () => <path d="M5 12.5l4.5 4.5L19 7.5" />,
   save: () => <path d="M7 4h10v16l-5-4-5 4z" />,
+  list: () => <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
   search: () => <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
   home: () => <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />,
   book: () => <path d="M6 4h12v16H6zM10 4v16" />,
