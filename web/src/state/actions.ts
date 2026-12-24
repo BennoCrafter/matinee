@@ -1,0 +1,163 @@
+// What people do with titles: log, unsee, list, rate. Every action ends with fresh data on screen.
+import { createSignal } from "solid-js";
+import { ApiError, api, type LogInput } from "../lib/api";
+import { createAutosave } from "../lib/autosave";
+import { hasDetails, hasEarlierUnseen } from "../lib/diary";
+import { today } from "../lib/format";
+import { t } from "../lib/i18n";
+import { createLoad, reloadShown } from "../lib/load";
+import type { Card, Entry, EntryEdit, Episode, Season } from "../lib/types";
+import { ask } from "../ui/Ask";
+import { notify } from "../ui/Capsule";
+import { meta } from "./session";
+
+export const home = createLoad(api.home);
+export const watchlist = createLoad(api.watchlist);
+
+const complain = (e: unknown) => notify((e as Error).message);
+
+/* The entry sheet */
+
+type Open = { entry: Entry; fresh: boolean };
+export const [openEntry, setOpenEntry] = createSignal<Open | null>(null);
+export const [sheetOpen, setSheetOpen] = createSignal(false);
+
+let edited = false;
+export const entrySave = createAutosave<EntryEdit>(async (patch) => {
+  edited = true;
+  await api.editEntry((openEntry() as Open).entry.id, patch);
+});
+
+export function editEntry(entry: Entry, fresh = false) {
+  entrySave.reset();
+  edited = false;
+  meta.reload(); // earlier values of the custom fields
+  setOpenEntry({ entry: structuredClone(entry), fresh });
+  setSheetOpen(true);
+}
+
+export function changeEntry(patch: EntryEdit, wait = 0) {
+  setOpenEntry((o) => o && { ...o, entry: { ...o.entry, ...patch } });
+  entrySave.change(patch, wait);
+}
+
+export async function closeEntry() {
+  setSheetOpen(false);
+  await entrySave.flush();
+  if (entrySave.status() === "error") notify(t("Your last change isn't saved"), { label: t("Try again"), run: () => entrySave.flush().then(reloadShown) });
+  if (edited) reloadShown();
+}
+
+export async function deleteEntry(entry: Entry) {
+  const losing = hasDetails(entry);
+  if (losing && !(await ask({ title: t("Delete this entry?"), text: t("Its rating, moods and notes are lost."), actions: [{ label: t("Delete entry"), value: "delete", danger: true }] }))) return;
+  entrySave.reset();
+  setSheetOpen(false);
+  try {
+    await api.deleteEntry(entry.id);
+    if (!losing) notify(t("Entry deleted"), { label: t("Undo"), run: () => restore(entry) });
+  } catch (e) {
+    complain(e);
+  }
+  reloadShown();
+}
+
+async function restore(entry: Entry) {
+  try {
+    const { entry: again } = await api.log({ ...place(entry.season, entry.episode), title: entry.title.id, date: entry.date ?? undefined });
+    if (!entry.date) await api.editEntry(again.id, { date: null });
+  } catch (e) {
+    complain(e);
+  }
+  reloadShown();
+}
+
+/* Logging */
+
+const place = (season: number | null, episode: number | null) => (season === null || episode === null ? {} : { season, episode });
+
+async function log(input: LogInput) {
+  try {
+    const { entry } = await api.log({ date: today(), ...input });
+    navigator.vibrate?.(12);
+    editEntry(entry, true);
+    reloadShown();
+  } catch (e) {
+    complain(e);
+  }
+}
+
+export const logFilm = (id: string) => log({ title: id });
+export const logNext = (id: string, season: number, episode: number) => log({ title: id, season, episode });
+
+/** Logs a card from a list: a film as it is, a show with its next unseen episode. */
+export async function logCard(card: Card) {
+  if (card.kind === "movie") return logFilm(card.id);
+  try {
+    const { next } = await api.title(card.id);
+    if (next) await logNext(card.id, next.season, next.episode);
+    else notify(t("You have seen every episode that aired"));
+  } catch (e) {
+    complain(e);
+  }
+}
+
+export async function logEpisode(id: string, seasons: Season[], current: Episode[], season: number, episode: number) {
+  let previous = false;
+  if (hasEarlierUnseen(seasons, current, season, episode)) {
+    const answer = await ask({
+      title: t("Mark the earlier episodes as seen too?"),
+      actions: [
+        { label: t("All up to here"), value: "all" },
+        { label: t("Only this one"), value: "one" },
+      ],
+    });
+    if (!answer) return;
+    previous = answer === "all";
+  }
+  await log({ title: id, season, episode, ...(previous ? { previous } : {}) });
+}
+
+/** Without an episode this is about the whole season. */
+export async function setSeen(title: string, seen: boolean, season: number, episode?: number) {
+  const input = { title, season, seen, ...(episode === undefined ? {} : { episode }) };
+  try {
+    await api.seen(input);
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 409)) return complain(e);
+    const loses = e.data.loses ?? 1;
+    const sure = await ask({
+      title: episode === undefined ? t("Mark the season as unseen?") : t("Mark the episode as unseen?"),
+      text: loses === 1 ? t("One diary entry with your rating, moods or notes is deleted.") : t("{n} diary entries with your ratings, moods or notes are deleted.", { n: loses }),
+      actions: [{ label: t("Mark as unseen"), value: "yes", danger: true }],
+    });
+    if (!sure) return;
+    try {
+      await api.seen({ ...input, force: true });
+    } catch (again) {
+      complain(again);
+    }
+  }
+  await reloadShown();
+}
+
+/** Answers whether it worked, so a button can take its new state back. */
+export async function setListed(id: string, on: boolean, shared: boolean) {
+  try {
+    await api.list(id, on, shared);
+    reloadShown();
+    return true;
+  } catch (e) {
+    complain(e);
+    return false;
+  }
+}
+
+export async function rate(id: string, rating: number | null, season?: number) {
+  try {
+    await api.rate(id, rating, season);
+  } catch (e) {
+    complain(e);
+  }
+  reloadShown();
+}

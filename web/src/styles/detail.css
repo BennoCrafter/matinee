@@ -1,0 +1,332 @@
+/* Text on artwork: the scrim is strong enough for black and for white pictures, see e2e/contrast.e2e.ts. */
+.detail {
+  --muted: light-dark(#3f3f46, #c9c9d0);
+  --control: light-dark(#6a6a72, #9a9aa4);
+  --card: color-mix(in oklab, light-dark(#fff, #26262a) 55%, transparent);
+  --line: color-mix(in oklab, var(--fg) 14%, transparent);
+}
+.tinted .detail {
+  --muted: light-dark(oklch(from var(--tint) 0.36 min(c, 0.04) h), oklch(from var(--tint) 0.84 min(c, 0.03) h));
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  contain: strict;
+}
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+}
+.blob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 120px;
+  height: 120px;
+  margin: -60px;
+  scale: calc(max(100vw, 100dvh) / 60px);
+  animation: drift 90s linear infinite;
+  will-change: rotate;
+}
+.blob img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  filter: blur(9px) saturate(1.7);
+}
+.blob.second {
+  left: 85%;
+  top: 80%;
+  scale: calc(max(100vw, 100dvh) / 110px);
+  animation: drift 70s linear infinite reverse;
+}
+.blob.second img {
+  object-position: 50% 80%;
+}
+@media (prefers-color-scheme: dark) {
+  .blob img {
+    filter: blur(9px) saturate(1.7) brightness(0.7);
+  }
+}
+@keyframes drift {
+  to {
+    rotate: 360deg;
+  }
+}
+
+.detail-back {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 10px -10px;
+  color: var(--fg);
+}
+.tagline {
+  margin-top: 8px;
+  font-style: italic;
+}
+.hero-actions {
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.hero-rating .stars-input,
+.season .stars-input {
+  --size: 34px;
+}
+
+.hero-poster {
+  text-align: center;
+}
+.hero-poster .poster {
+  width: min(62vw, 290px);
+  margin: 0 auto 24px;
+  border-radius: 16px;
+}
+.hero-poster .actions,
+.hero-poster .rate {
+  justify-content: center;
+}
+/* the room of the clear button, so the stars sit in the middle */
+.hero-poster .rate {
+  padding-left: 48px;
+}
+
+.hero-compact {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 18px;
+  align-items: end;
+}
+.hero-compact .hero-actions {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.stage {
+  position: relative;
+  height: min(66dvh, 620px);
+  margin: calc(-74px - env(safe-area-inset-top)) calc(var(--gutter) * -1) -84px;
+  mask: linear-gradient(#000 45%, transparent);
+}
+.stage img {
+  width: 100%;
+  height: 100%;
+  object-position: 50% 20%;
+}
+.stage-wide {
+  display: none;
+}
+.hero-stage {
+  position: relative;
+}
+.hero-stage > :not(.stage) {
+  position: relative;
+}
+.detail:has(.hero-stage) .detail-back {
+  margin-left: 0;
+  background: var(--card);
+  backdrop-filter: blur(14px);
+}
+
+.offers {
+  display: grid;
+  gap: 10px;
+}
+.offer {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 8px 16px 8px 10px;
+  border-radius: 18px;
+  background: var(--card);
+}
+.offer > span:not(.logo) {
+  display: grid;
+}
+.offer > .icon {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+}
+.offer.best {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.offer.best :is(.muted, .icon) {
+  color: inherit;
+}
+.logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+span.logo {
+  display: none;
+}
+.offer:has(span.logo) {
+  grid-template-columns: 1fr auto;
+  padding-left: 16px;
+}
+.more {
+  margin-top: 6px;
+}
+.more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 6px;
+  font-weight: 700;
+  border-radius: 10px;
+}
+
+.own {
+  display: grid;
+  gap: 10px;
+}
+.more .own,
+.more .offers {
+  margin-top: 6px;
+}
+
+.season header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding-bottom: 12px;
+}
+.season header > div:first-child {
+  flex: 1;
+}
+.season .button {
+  min-height: 44px;
+  background: none;
+}
+.season > .skeleton {
+  margin: 0;
+}
+.episode {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.episode summary {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: center;
+  min-height: 44px;
+  border-radius: 8px;
+}
+.episode summary span {
+  overflow-wrap: anywhere;
+}
+.episode summary small {
+  display: block;
+}
+.episode p {
+  padding: 0 0 8px 28px;
+}
+
+.cast {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+}
+.cast li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.cast small {
+  display: block;
+}
+.face {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  font-weight: 800;
+  background: var(--card);
+  color: var(--muted);
+}
+.face img {
+  width: 100%;
+  height: 100%;
+  object-position: 50% 20%;
+}
+
+@media (min-width: 860px) {
+  .detail > section,
+  .detail > .skeleton {
+    max-width: 760px;
+  }
+  .detail > section:has(.cast) {
+    max-width: none;
+  }
+  .hero-poster {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    align-items: end;
+    gap: 44px;
+    text-align: left;
+  }
+  .hero-poster .poster {
+    width: 100%;
+    margin: 0;
+  }
+  .hero-poster .actions,
+  .hero-poster .rate {
+    justify-content: flex-start;
+    padding-left: 0;
+  }
+  .hero-compact {
+    grid-template-columns: 200px 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0 34px;
+  }
+  .hero-compact .poster {
+    grid-row: 1 / 3;
+  }
+  .hero-compact .hero-actions {
+    grid-column: 2;
+    margin-top: 16px;
+  }
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 54px;
+  }
+  .offers {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+  .offer.best {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-width: 340px;
+  }
+  .stage {
+    height: min(70dvh, 660px);
+    margin-top: -88px;
+    /* as wide as the window next to the sidebar, not only as the text */
+    margin-inline: calc((100vw - 216px - 100%) / -2);
+  }
+  .stage-wide {
+    display: block;
+  }
+  .stage-tall {
+    display: none;
+  }
+}

@@ -1,0 +1,29 @@
+import type { JSX } from "@solidjs/web";
+
+// Functions, because a JSX element is one DOM node and can only sit in one place.
+const PATHS = {
+  check: () => <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  save: () => <path d="M7 4h10v16l-5-4-5 4z" />,
+  search: () => <><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></>,
+  home: () => <path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z" />,
+  book: () => <path d="M6 4h12v16H6zM10 4v16" />,
+  back: () => <path d="M15 5l-7 7 7 7" />,
+  next: () => <path d="M9 5l7 7-7 7" />,
+  up: () => <path d="M5 15l7-7 7 7" />,
+  down: () => <path d="M5 9l7 7 7-7" />,
+  close: () => <path d="M6 6l12 12M18 6L6 18" />,
+  plus: () => <path d="M12 5v14M5 12h14" />,
+  people: () => <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-4 2.9-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5" /></>,
+  open: () => <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
+  gear: () => <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" /><circle cx="12" cy="12" r="6.8" /></>,
+} satisfies Record<string, () => JSX.Element>;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon(props: { name: IconName }) {
+  return (
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+      {PATHS[props.name]()}
+    </svg>
+  );
+}

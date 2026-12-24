@@ -1,0 +1,334 @@
+.settings-list nav {
+  display: grid;
+  gap: 2px;
+}
+.settings-list h1 {
+  margin-bottom: 16px;
+}
+.settings-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  padding: 0 10px 0 16px;
+  border-radius: 14px;
+  font-weight: 700;
+}
+.settings-list .icon {
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.settings-section {
+  min-width: 0;
+}
+.settings-section > .round {
+  margin: 0 0 8px -10px;
+  color: var(--fg);
+}
+.settings-section .page-top + section,
+.settings-section .page-top + .failed {
+  margin-top: 0;
+}
+.settings-section section > * + * {
+  margin-top: 14px;
+}
+@media (max-width: 859px) {
+  .settings-list {
+    display: grid;
+  }
+  .settings-list a {
+    background: var(--card);
+  }
+  .settings.chosen .settings-list,
+  .settings:not(.chosen) .settings-section {
+    display: none;
+  }
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 52px;
+  font-weight: 700;
+}
+.switch small {
+  display: block;
+  font-weight: 500;
+}
+.stack {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.stack .labelled {
+  width: min(360px, 100%);
+}
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+}
+.inline-form .labelled {
+  flex: 1 1 240px;
+}
+.rows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+}
+.rows li + li,
+.sources li + li {
+  border-top: 1px solid var(--line);
+}
+.rows small,
+.sources small {
+  display: block;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.swatch {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--swatch, linear-gradient(135deg, light-dark(#fff, #3a3a40) 50%, light-dark(#c9c9d0, #18181b) 0));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 25%, transparent);
+}
+.swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.swatch.own:not(.chosen) {
+  background: conic-gradient(#d33, #da2, #3a5, #29b, #63c, #d33);
+}
+.swatch:has(:checked),
+.swatch.chosen {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+.swatch:has(:focus-visible) {
+  outline: 3px dashed var(--fg);
+  outline-offset: 3px;
+}
+
+.layouts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 460px;
+}
+.layout {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.layout input {
+  position: absolute;
+  opacity: 0;
+}
+.sketch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.layout :checked + .sketch {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.layout :focus-visible + .sketch {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
+}
+.sketch i {
+  position: absolute;
+  height: 5%;
+  border-radius: 3px;
+  background: var(--control);
+  inset-inline: 14%;
+}
+.sketch i:nth-child(1) {
+  background: var(--accent);
+  border-radius: 6px;
+}
+.sketch-poster i:nth-child(1) {
+  inset: 10% 30% auto;
+  height: 45%;
+}
+.sketch-poster i:nth-child(2) {
+  top: 63%;
+  inset-inline: 26%;
+}
+.sketch-stage i:nth-child(1) {
+  inset: 0 0 auto;
+  height: 52%;
+  border-radius: 14px 14px 0 0;
+}
+.sketch-stage i:nth-child(2) {
+  top: 60%;
+  right: 40%;
+}
+.sketch-compact i:nth-child(1) {
+  inset: 12% 62% auto 12%;
+  height: 30%;
+}
+.sketch-compact i:nth-child(2) {
+  top: 34%;
+  left: 46%;
+}
+.sketch-compact i:nth-child(3) {
+  top: 56%;
+  right: 54%;
+  height: 30%;
+}
+.sketch-compact i:nth-child(4) {
+  top: 56%;
+  left: 54%;
+  height: 30%;
+}
+.sketch:not(.sketch-compact) i:nth-child(3) {
+  top: 74%;
+}
+.sketch:not(.sketch-compact) i:nth-child(4) {
+  top: 84%;
+}
+
+.services {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  gap: 8px;
+}
+.service {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 16px;
+  font-weight: 700;
+  background: var(--card);
+}
+.service .logo {
+  display: block;
+  background: var(--line);
+}
+.service > span {
+  overflow-wrap: anywhere;
+}
+.sources li {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 0;
+  padding: 10px 0;
+}
+.sources li > span {
+  padding: 0 12px;
+}
+.mood-list li {
+  display: grid;
+  grid-template-columns: 62px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+.mood-list li + li {
+  margin-top: 8px;
+}
+.input.emoji {
+  padding: 0;
+  text-align: center;
+  font-size: 1.4rem;
+}
+.file {
+  position: relative;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.file:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+progress {
+  width: 100%;
+  height: 10px;
+  accent-color: var(--accent);
+}
+.import li {
+  padding: 3px 6px;
+}
+.fresh-token {
+  display: grid;
+  gap: 12px;
+  color: var(--fg);
+}
+.copy {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+}
+.mono {
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}
+.plugins {
+  display: grid;
+  gap: 12px;
+}
+.plugins .card {
+  display: grid;
+  gap: 14px;
+}
+.plugin-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (min-width: 860px) {
+  .settings {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 700px);
+    gap: 50px;
+  }
+  .settings-list h1 {
+    font-size: 1.5rem;
+    padding-left: 16px;
+  }
+  .settings-list a {
+    min-height: 44px;
+  }
+  .settings-list a:hover {
+    background: color-mix(in oklab, var(--fg) 6%, transparent);
+  }
+  .settings-list a[aria-current] {
+    background: color-mix(in oklab, var(--fg) 11%, transparent);
+  }
+  .settings-list .icon {
+    display: none;
+  }
+}

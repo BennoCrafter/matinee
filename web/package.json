@@ -1,0 +1,28 @@
+{
+  "name": "matinee-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "fake": "FAKE=1 vite --port 8471 --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.17",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "@playwright/test": "1.65.2",
+    "@solidjs/babel-plugin": "^2.0.4",
+    "@solidjs/vite-plugin": "3.0.1",
+    "@types/node": "^24",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

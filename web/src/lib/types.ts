@@ -1,0 +1,127 @@
+// The shapes of docs/api.md.
+export type Kind = "movie" | "tv";
+
+export type Offer = {
+  source: string;
+  label: string;
+  url: string | null;
+  logo: string | null;
+  mine: boolean;
+  type: "library" | "stream" | "free" | "rent" | "buy" | "search";
+};
+
+export type Card = {
+  id: string;
+  kind: Kind;
+  title: string;
+  year: number | null;
+  poster: string | null;
+  runtime: number | null;
+  genres: string[];
+  watch: Offer | null;
+  listed: boolean;
+  shared: boolean;
+  seen: boolean;
+};
+
+export type Season = { n: number; name: string; episodes: number; aired: number; seen: number; rating: number | null };
+
+export type Episode = {
+  n: number;
+  title: string;
+  overview: string;
+  air: string | null;
+  runtime: number | null;
+  still: string | null;
+  aired: boolean;
+  seen: boolean;
+};
+
+export type Title = Card & {
+  original: string;
+  tagline: string;
+  overview: string;
+  backdrop: string | null;
+  cast: { name: string; role: string; photo: string | null }[];
+  rating: number | null;
+  seasons: Season[];
+  next: { season: number; episode: number; title: string } | null;
+  offers: Offer[];
+  entries: Entry[];
+};
+
+export type Entry = {
+  id: number;
+  title: Card;
+  season: number | null;
+  episode: number | null;
+  episode_title: string | null;
+  date: string | null;
+  rating: number | null;
+  moods: string[];
+  note: string;
+  tags: string[];
+  fields: Record<string, string>;
+  source: string;
+};
+
+export type EntryEdit = Partial<Pick<Entry, "date" | "rating" | "moods" | "note" | "tags" | "fields">>;
+
+export type Mood = { emoji: string; label: string };
+
+export type Settings = {
+  lang: "en" | "de";
+  scale: "stars" | "ten";
+  detail: "poster" | "stage" | "compact";
+  theme: { color: string | null };
+  services: number[];
+  watch: { source: string; on: boolean }[];
+  moods: Mood[];
+  public: boolean;
+  jellyfin: string | null;
+  notify: Notify;
+};
+
+export type Notify = { episode: boolean; season: boolean; rating: boolean };
+export type Account = { id: string; name: string };
+export type Token = { id: number; name: string; created: string };
+
+export type User = { id: number; name: string; admin: boolean };
+export type Me = User & { settings: Settings };
+export type Status = { version: string; setup: boolean; me: Me | null };
+
+export type Reason = { type: "liked"; title: string } | { type: "shared" } | { type: "listed" };
+export type UpNext = { title: Card; season: number; episode: number; episode_title: string; left: number };
+export type Home = { next: UpNext[]; tonight: { title: Card; reason: Reason }[]; recent: Entry[] };
+export type Listed = { title: Card; mine: boolean; shared: boolean; added: string };
+export type DiaryPage = { entries: Entry[]; next: string | null };
+
+export type Source = { source: string; label: string; description: string; ready: boolean };
+export type Provider = { id: number; name: string; logo: string | null };
+export type Meta = {
+  fields: { key: string; label: string; suggest: string[] }[];
+  sources: Source[];
+  providers: Provider[];
+  region: string;
+  notifier: boolean;
+};
+
+export type Plugin = {
+  ref: string;
+  label: string;
+  description: string;
+  switchable: boolean;
+  enabled: boolean;
+  options: { key: string; label: string; hint: string; secret: boolean; value: string; set: boolean }[];
+};
+
+export type Import = {
+  running: boolean;
+  done: number;
+  total: number;
+  added: number;
+  skipped: number;
+  listed: number;
+  missing: string[];
+  error: string | null;
+};

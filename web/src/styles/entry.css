@@ -1,0 +1,148 @@
+.sheet {
+  width: 100%;
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto 0 0;
+  border-radius: 26px 26px 0 0;
+}
+.sheet .dialog-body {
+  display: grid;
+  gap: 18px;
+  padding-bottom: 0;
+}
+.sheet-head {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 16px;
+}
+.sheet-head p {
+  margin-top: 3px;
+}
+.sheet-poster {
+  position: relative;
+  border-radius: 8px;
+}
+.sheet-foot {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -20px;
+  padding: 10px 20px calc(14px + env(safe-area-inset-bottom));
+  background: var(--card);
+}
+.save-state {
+  text-align: right;
+}
+
+.moods {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+  gap: 4px;
+}
+.moods button {
+  padding: 7px 2px 6px;
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.moods span {
+  display: block;
+  font-size: 1.6rem;
+}
+.moods [aria-pressed="true"] {
+  background: color-mix(in oklab, var(--accent) 15%, transparent);
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--fg);
+}
+.moods [aria-pressed="true"] span {
+  scale: 1.14;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+}
+.tags:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+.tags input {
+  flex: 1;
+  min-width: 90px;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  outline: none;
+  background: none;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 8px 0 12px;
+  border-radius: 17px;
+  font-weight: 700;
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+}
+.tag .icon {
+  width: 16px;
+  height: 16px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.stamp {
+  position: absolute;
+  right: -12px;
+  bottom: -10px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 3px var(--card);
+}
+.stamp .icon {
+  width: 22px;
+  height: 22px;
+  stroke-width: 3;
+}
+.stamp i {
+  position: absolute;
+  width: 5px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: var(--accent);
+  opacity: 0;
+}
+
+@media (min-width: 860px) {
+  .sheet {
+    width: 520px;
+    margin: auto;
+    border-radius: 28px;
+  }
+  .sheet .dialog-body {
+    padding: 26px 26px 0;
+  }
+  .sheet-foot {
+    margin: 0 -26px;
+    padding: 12px 26px 20px;
+  }
+}
