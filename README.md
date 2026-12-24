@@ -1,0 +1,47 @@
+# matinee
+
+A self-hosted diary for films and shows, for you and the people you live with.
+
+- **Log in one tap**, then add stars, a mood and a note if you feel like it
+- **Shows by episode**, with what's up next on the start page
+- **Watchlists**, your own and one for the household
+- **Where to watch**: your Jellyfin, your streaming services with direct links, or a search in [magpie](https://github.com/BennoCrafter/magpie), in the order you choose
+- **Jellyfin** logs what you finish by itself
+- **Letterboxd import** with ratings, reviews, tags and watchlist
+- **Claude** can read and fill your diary over MCP, but never delete
+- Web app and a native iPhone app (`ios/`), English and German
+
+## Run it
+
+You need a free [TMDB API key](https://www.themoviedb.org/settings/api).
+
+```sh
+cp .env.example .env   # put the key in
+docker compose up -d --build
+```
+
+Open http://localhost:8017 and create the first account. It is the admin and can add others.
+Everything lives in `data/`; back up `data/matinee.db` with `sqlite3 data/matinee.db ".backup copy.db"`.
+
+matinee speaks plain HTTP and is meant for a home network or a VPN. Put a reverse proxy with HTTPS in front of it
+before it faces the internet.
+
+## Develop
+
+```sh
+uv venv venv --python 3.13 && uv pip install --python venv pytest ruff
+TMDB_KEY=... venv/bin/python -m matinee      # http://localhost:8017
+venv/bin/python -m pytest -q
+cd web && pnpm install && pnpm dev           # the web app with live reload, against that server
+open ios/Matinee.xcodeproj
+```
+
+The server has no dependencies beyond Python. The API is described in [docs/api.md](docs/api.md), plugins in
+[docs/plugins.md](docs/plugins.md).
+
+## Credits
+
+Data and images come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming
+availability comes from JustWatch. The direct links use an unofficial JustWatch endpoint and can be switched off.
+
+MIT license.
