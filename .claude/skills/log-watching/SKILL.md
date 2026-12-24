@@ -10,7 +10,7 @@ description: Log films and episodes in matinee, or rate and note them, from what
    - moods only from `entry_options`, and only when they clearly said so
    - people and places go into `fields`
    - the note is in their own words, not yours
-3. Shows need season and episode. "The next one" is in `whats_next`. Several episodes are several calls.
+3. Shows: one episode needs season and episode, "finished season 2" only the season, "finished the show" neither. "The next one" is in `whats_next`. Several episodes are several calls.
 4. If `missed` is above 0, ask whether the earlier episodes were seen too, then `mark_seen`.
 5. Answer in one sentence: what was logged, with date and rating.
 

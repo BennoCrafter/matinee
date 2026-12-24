@@ -41,7 +41,7 @@ type Title = Card & {
   original: string; tagline: string; overview: string; backdrop: string | null;
   trailer: { youtube: string; name: string; lang: string } | null;   // a video id for youtube-nocookie.com
   cast: { name: string; role: string; photo: string | null }[];
-  rating: number | null;      // my rating of the whole show; always null for films, their rating is in the entries
+  rating: number | null;      // of my newest rated entry for the whole show; null for films. Season.rating likewise
   seasons: Season[];          // [] for films
   next: { season: number; episode: number; title: string } | null; // next unseen aired episode
   offers: Offer[];            // every way to watch, best first
@@ -102,21 +102,21 @@ type Me = User & { settings: Settings };
 | `GET /api/search?q=` | `Card[]`, TMDB search over films and shows |
 | `GET /api/titles/<id>` | `Title` |
 | `GET /api/titles/<id>/season/<n>` | `Episode[]` |
-| `POST /api/titles/<id>/rating` `{rating, season?}` | rates a show or one season |
+| `POST /api/titles/<id>/rating` `{rating, season?}` | rates a show or one season as a whole: in its newest entry, or in a new one from today. Returns `{entry: Entry}`, to add a mood or note right away |
 
 ## Diary and progress
 
 | Route | Does |
 |---|---|
 | `GET /api/diary?before=<cursor>&limit=50&user=<id>&month=YYYY-MM` | `{entries: Entry[], next: string \| null}`, newest first, undated last. `next` is the cursor for the following page. `month` returns the whole month, no paging. `user`: someone whose diary is public |
-| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. `previous: true` marks every earlier aired episode seen too, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts earlier aired unseen episodes (0 after `previous`). Takes the title off my own watchlist, not off the shared one |
+| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. A show without `episode` is an entry for that season, without `season` too for the whole show; both can be rated like any entry. `previous: true` marks every earlier aired episode seen too, or every aired one of that season or show, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts those episodes that are still unseen (0 after `previous`). Takes the title off my own watchlist, not off the shared one |
 | `POST /api/entries/<id>` `Partial<{date, rating, moods, note, tags, fields}>` | edits, returns `Entry` |
 | `DELETE /api/entries/<id>` | deletes the entry; an episode without another entry becomes unseen |
 | `POST /api/seen` `{title, season, episode?, seen}` | marks an episode, or a whole season without `episode`, seen (no diary entry) or unseen. Unseen deletes the entries of those episodes. If that would lose a rating, mood, note, tag or field it answers 409 `{"error", "loses": number}` unless `force: true` |
 
 Ask before logging: when the user logs an episode and earlier aired ones are unseen, the client asks
 "Mark the earlier episodes as seen too?" with "All up to here", "Only this one" and "Cancel". It knows from the
-loaded season and `Title.seasons` whether to ask. Never show a separate "up to here" button.
+loaded season and `Title.seasons` whether to ask. For a whole season or show it asks "Mark all episodes as seen too?". Never show a separate "up to here" button.
 
 ## Home and lists
 

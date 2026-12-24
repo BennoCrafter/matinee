@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS sessions (
     token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, expires INTEGER NOT NULL
 );
-CREATE TABLE IF NOT EXISTS entries (
+CREATE TABLE IF NOT EXISTS entries ( -- without an episode: a film, a whole show, or with a season that season
     id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
     title TEXT NOT NULL, season INTEGER, episode INTEGER, date TEXT, rating INTEGER,
     moods TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '', tags TEXT NOT NULL DEFAULT '[]',
@@ -25,10 +25,6 @@ CREATE INDEX IF NOT EXISTS entries_title ON entries (user_id, title);
 CREATE TABLE IF NOT EXISTS seen (
     user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, title TEXT NOT NULL,
     season INTEGER NOT NULL, episode INTEGER NOT NULL, PRIMARY KEY (user_id, title, season, episode)
-) WITHOUT ROWID;
-CREATE TABLE IF NOT EXISTS ratings ( -- of whole shows (season -1) and seasons; films and episodes are rated in their entries
-    user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE, title TEXT NOT NULL,
-    season INTEGER NOT NULL, rating INTEGER NOT NULL, PRIMARY KEY (user_id, title, season)
 ) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS watchlist ( -- owner 0 is the household's shared list
     owner INTEGER NOT NULL, title TEXT NOT NULL, added TEXT NOT NULL, PRIMARY KEY (owner, title)

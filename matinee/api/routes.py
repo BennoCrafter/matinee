@@ -126,8 +126,7 @@ def season(r: Request):
 
 @route("POST", f"/api/titles/{TITLE}/rating")
 def rate(r: Request):
-    library.rate(r.me, r.path[0], diary.rating(r.body.get("rating")), maybe(r.body.get("season"), "season"))
-    return {}
+    return {"entry": diary.rate(r.me, r.path[0], r.body.get("rating"), maybe(r.body.get("season"), "season"))}
 
 
 # ---------- diary and lists ----------

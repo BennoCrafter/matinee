@@ -84,7 +84,7 @@ def test_claude_can_log_but_a_token_opens_nothing_else(me):
     assert not [t["name"] for t in tools if "delete" in t["name"] or "remove" in t["name"]]
     assert FILM in call("search_titles", query="arrival")[1]
     assert call("log_watched", title=FILM, rating=9, note="super")[0] is False
-    assert call("log_watched", title=SHOW) == (True, "A show needs a season and an episode")
+    assert call("log_watched", title=SHOW, season=9) == (True, "Unknown season")
     assert call("log_watched", title=FILM, rating="9") == (True, "rating has the wrong type")
     assert call("log_watched", me={}, title=FILM)[0] is True
     assert call("log_watched", title=FILM, rating=11)[0] is True

@@ -42,13 +42,12 @@ def _schema(names: list[str]) -> dict:
 
 
 def taste(view: View) -> str:
-    rows = app.db.all("SELECT title, rating, moods FROM entries WHERE user_id = ? AND episode IS NULL AND rating IS NOT NULL ORDER BY COALESCE(date, '') DESC, id DESC LIMIT 25", view.me["id"])  # fmt: skip
-    rows += app.db.all("SELECT title, rating, '[]' AS moods FROM ratings WHERE user_id = ? AND season = -1 LIMIT 15", view.me["id"])  # fmt: skip
+    rows = app.db.all("SELECT title, season, rating, moods FROM entries WHERE user_id = ? AND episode IS NULL AND rating IS NOT NULL ORDER BY COALESCE(date, '') DESC, id DESC LIMIT 25", view.me["id"])  # fmt: skip
     labels = {m["emoji"]: m["label"] for m in view.settings["moods"]}
     lines = []
     for r in rows:
         felt = ", ".join(labels.get(m, m) for m in json.loads(r["moods"]))
-        lines.append(f"- {tmdb.known(r['title'], view.lang)['title']}: {r['rating']}" + (f" ({felt})" if felt else ""))  # fmt: skip
+        lines.append(f"- {tmdb.known(r['title'], view.lang)['title']}{'' if r['season'] is None else f" (season {r['season']})"}: {r['rating']}" + (f" ({felt})" if felt else ""))  # fmt: skip
     return "\n".join(lines) or "- nothing rated yet"
 
 

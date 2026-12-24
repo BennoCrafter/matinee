@@ -53,9 +53,9 @@ class View:
         )
 
     def seen(self, data: dict) -> bool:
-        if data["id"] in self.logged:
-            return True
-        return bool(self.episodes.get(data["id"])) and "seasons" in data and self.left(data) == 0
+        if self.episodes.get(data["id"]):  # episodes know better than an entry for the whole show
+            return "seasons" in data and self.left(data) == 0
+        return data["id"] in self.logged
 
     def offers(self, data: dict, deep: bool = False) -> list[dict]:
         found = []
@@ -127,13 +127,17 @@ def detail(me: dict, title_id: str) -> dict:
     view = View(me)
     data = tmdb.title(title_id, view.lang)
     offers = view.offers(data, deep=True)
-    rated = {r["season"]: r["rating"] for r in app.db.all("SELECT season, rating FROM ratings WHERE user_id = ? AND title = ?", me["id"], title_id)}  # fmt: skip
+    entries = diary.of_title(me, title_id, view)
+    rated: dict[int | None, int] = {}  # by season, None is the whole show; the newest rating counts
+    for e in entries:
+        if data["kind"] == "tv" and e["episode"] is None and e["rating"]:
+            rated.setdefault(e["season"], e["rating"])
     return (
         view.card(data, offers)
         | {k: data[k] for k in ("original", "tagline", "overview", "backdrop", "cast")}
         | {"trailer": data.get("trailer")}
         | {
-            "rating": rated.get(-1),
+            "rating": rated.get(None),
             "seasons": [
                 s
                 | {"aired": aired(data, s), "seen": view.count(title_id, s["n"]), "rating": rated.get(s["n"])}
@@ -141,7 +145,7 @@ def detail(me: dict, title_id: str) -> dict:
             ],
             "next": view.next(data),
             "offers": offers,
-            "entries": diary.of_title(me, title_id, view),
+            "entries": entries,
         }
     )
 
@@ -154,18 +158,3 @@ def season(me: dict, title_id: str, number: int) -> list[dict]:
         e | {"aired": number == 0 or (number, e["n"]) <= newest, "seen": (number, e["n"]) in seen}
         for e in tmdb.season(title_id, number, view.lang)
     ]
-
-
-def rate(me: dict, title_id: str, rating: int | None, number: int | None) -> None:
-    data = tmdb.known(title_id, me["settings"]["lang"])
-    if data["kind"] != "tv":
-        raise ValueError("A film is rated in its diary entry")
-    if number is not None and all(s["n"] != number for s in data["seasons"]):
-        raise ValueError("Unknown season")
-    at = -1 if number is None else number
-    if rating is None:
-        app.db.run(
-            "DELETE FROM ratings WHERE user_id = ? AND title = ? AND season = ?", me["id"], title_id, at
-        )
-    else:
-        app.db.run("REPLACE INTO ratings VALUES (?, ?, ?, ?)", me["id"], title_id, at, rating)

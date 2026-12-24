@@ -124,12 +124,10 @@ DETAILS = {
 
 
 @tool(
-    "Log a film or an episode as watched. Shows need season and episode. `missed` in the answer counts earlier episodes not marked as seen: ask before calling mark_seen for them.",
+    "Log a film, an episode, a whole season (no episode) or a whole show (neither) as watched. If they just say they watched a show, ask which episode, season or all of it. `missed` in the answer counts episodes that belong to it or come before it and aren't marked as seen: ask before calling mark_seen for them.",
     ("title",), False, title=ID, season=NUMBER, episode=NUMBER, date=DAY, **DETAILS,
 )  # fmt: skip
 def log_watched(me: dict, title: str, season=None, episode=None, date=None, **details) -> Any:
-    if title.startswith("tv-") and episode is None:
-        raise ValueError("A show needs a season and an episode")
     done = diary.add(me, title, season, episode, date, source="claude")
     try:
         entry = diary.edit(me, done["entry"]["id"], details) if details else done["entry"]
@@ -150,10 +148,16 @@ def mark_seen(me: dict, title: str, season: int, episode: int | None = None) -> 
     return {"next": library.detail(me, title)["next"]}
 
 
-@tool("Rate a whole show, or one season.", ("title", "rating"), False, title=ID, rating=RATING, season=NUMBER)
+@tool(
+    "Rate a whole show, or one season: changes the rating of its newest diary entry, or adds an entry from today.",
+    ("title", "rating"),
+    False,
+    title=ID,
+    rating=RATING,
+    season=NUMBER,
+)
 def rate_show(me: dict, title: str, rating: int, season: int | None = None) -> Any:
-    library.rate(me, title, diary.rating(rating), season)
-    return {"ok": True}
+    return _entry(diary.rate(me, title, rating, season))
 
 
 @tool("Put a title on the watchlist; shared means the whole household's.", ("title",), False, title=ID, shared=FLAG)  # fmt: skip

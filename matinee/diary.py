@@ -84,22 +84,36 @@ def add(me: dict, title_id: str, season: int | None = None, episode: int | None 
     lang = me["settings"]["lang"]
     data = tmdb.title(title_id, lang, 30 * tmdb.DAY)
     day = _date(day) if day else date.today().isoformat()
-    if (season is None) != (episode is None) or (episode is not None and data["kind"] != "tv"):
+    show = data["kind"] == "tv"
+    if (episode is not None and season is None) or (season is not None and not show):
         raise ValueError("An episode needs a show, a season and a number")
     earlier = []
-    if episode is not None:
+    if episode is None and show:
+        if season is not None and all(s["n"] != season for s in data["seasons"]):
+            raise ValueError("Unknown season")
+        earlier = [e for e in View(me).unseen(data) if season in (None, e[0])]
+    elif episode is not None:
         if all(e["n"] != episode for e in tmdb.season(title_id, season, lang)):
             raise ValueError("Unknown episode")
         if season:
             earlier = View(me).unseen(data, before=(season, episode))
     with app.db.tx():
         new = app.db.run("INSERT INTO entries (user_id, title, season, episode, date, source) VALUES (?, ?, ?, ?, ?, ?)", me["id"], title_id, season, episode, day, source).lastrowid  # fmt: skip
-        if episode is not None:
-            marks = [(season, episode)] + ([e[:2] for e in earlier] if previous else [])
-            for s, n in marks:
-                app.db.run("INSERT OR IGNORE INTO seen VALUES (?, ?, ?, ?)", me["id"], title_id, s, n)
+        marks = [] if episode is None else [(season, episode)]
+        for s, n in marks + ([e[:2] for e in earlier] if previous else []):
+            app.db.run("INSERT OR IGNORE INTO seen VALUES (?, ?, ?, ?)", me["id"], title_id, s, n)
         app.db.run("DELETE FROM watchlist WHERE owner = ? AND title = ?", me["id"], title_id)
     return {"entry": get(me, new), "missed": 0 if previous else len(earlier)}
+
+
+def rate(me: dict, title_id: str, value: Any, season: int | None) -> dict:
+    """Rates a show or a season as a whole: in its newest entry, or in a new one from today."""
+    if tmdb.known(title_id, me["settings"]["lang"])["kind"] != "tv":
+        raise ValueError("A film is rated in its diary entry")
+    value = rating(value)
+    row = app.db.one("SELECT id FROM entries WHERE user_id = ? AND title = ? AND season IS ? AND episode IS NULL ORDER BY COALESCE(date, '') DESC, id DESC", me["id"], title_id, season)  # fmt: skip
+    entry = row["id"] if row else add(me, title_id, season)["entry"]["id"]
+    return edit(me, entry, {"rating": value})
 
 
 def _own(me: dict, entry_id: int) -> Any:
@@ -184,7 +198,9 @@ def mark(me: dict, title_id: str, season: int, episode: int | None, seen: bool, 
             for n in numbers:
                 app.db.run("INSERT OR IGNORE INTO seen VALUES (?, ?, ?, ?)", me["id"], title_id, season, n)
         return
-    where = "user_id = ? AND title = ? AND season = ?" + ("" if episode is None else " AND episode = ?")
+    where = "user_id = ? AND title = ? AND season = ?" + (
+        " AND episode IS NOT NULL" if episode is None else " AND episode = ?"
+    )
     at = (me["id"], title_id, season) + (() if episode is None else (episode,))
     with app.db.tx():
         lost = sum(_touched(r) for r in app.db.all(f"SELECT * FROM entries WHERE {where}", *at))

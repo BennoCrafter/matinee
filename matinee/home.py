@@ -25,9 +25,8 @@ def ranked(view: View, today: date) -> list[dict]:
     be watched right away come first; a daily shuffle keeps it from showing the same six every evening."""
     found: dict[str, tuple[dict, dict, float]] = {}
     liked = app.db.all(
-        "SELECT title, MAX(id) AS n FROM (SELECT title, id FROM entries WHERE user_id = ? AND rating >= 8 AND episode IS NULL"
-        " UNION ALL SELECT title, 0 FROM ratings WHERE user_id = ? AND season = -1 AND rating >= 8) GROUP BY title ORDER BY n DESC LIMIT 12",
-        view.me["id"], view.me["id"],
+        "SELECT title, MAX(id) AS n FROM entries WHERE user_id = ? AND rating >= 8 AND episode IS NULL GROUP BY title ORDER BY n DESC LIMIT 12",
+        view.me["id"],
     )  # fmt: skip
     for r in liked:
         source = tmdb.known(r["title"], view.lang)

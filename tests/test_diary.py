@@ -101,3 +101,27 @@ def test_ratings_of_shows_and_seasons(me):
     me.post(f"/api/titles/{SHOW}/rating", {"rating": None})
     assert me.get(f"/api/titles/{SHOW}")["rating"] is None
     me.post(f"/api/titles/{FILM}/rating", {"rating": 5}, 400)
+    assert len(me.get("/api/diary")["entries"]) == 2  # changed in place, not added again
+
+
+def test_a_season_and_a_show_have_entries_of_their_own(me):
+    me.post("/api/log", {"title": SHOW, "season": 1, "episode": 1})
+    done = me.post("/api/log", {"title": SHOW, "season": 1, "date": "2026-01-05"})
+    assert done["missed"] == 2 and not me.get(f"/api/titles/{SHOW}")["seen"]
+    changes = {"rating": 9, "moods": ["🤯"], "note": "what an ending"}
+    entry = me.post(f"/api/entries/{done['entry']['id']}", changes)
+    assert (entry["season"], entry["episode"], entry["note"]) == (1, None, "what an ending")
+    assert me.get(f"/api/titles/{SHOW}")["seasons"][1]["rating"] == 9
+    again = me.post(f"/api/titles/{SHOW}/rating", {"rating": 7, "season": 1})["entry"]
+    assert (again["id"], again["rating"], again["note"]) == (entry["id"], 7, "what an ending")
+    whole = me.post("/api/log", {"title": SHOW, "previous": True})
+    assert whole["entry"]["season"] is None and me.get(f"/api/titles/{SHOW}")["seen"]
+    # taking the marks back leaves what was said about the season as a whole
+    me.post("/api/seen", {"title": SHOW, "season": 1, "seen": False})
+    assert (
+        me.get(f"/api/titles/{SHOW}")["seasons"][1] | {"seen": 0}
+        == me.get(f"/api/titles/{SHOW}")["seasons"][1]
+    )
+    assert len(me.get("/api/diary")["entries"]) == 2
+    me.post("/api/log", {"title": SHOW, "season": 9}, 400)
+    me.post("/api/log", {"title": FILM, "season": 1}, 400)
