@@ -66,6 +66,11 @@ type Settings = {             // per person
   jellyfin: string | null;    // the person's Jellyfin account; what they finish there is logged from then on
   ai: boolean;                // let the household's LLM pick for Tonight; off: rules only
   chat: boolean;              // show the chat button
+  chat_diary: boolean;        // the chat may read this person's diary and knows their taste, default true
+  chat_available: boolean;    // suggest only what they can watch right now, default false
+  chat_seen: boolean;         // may suggest what they have already seen, default false
+  chat_count: 3 | 5 | 8;      // how many titles an answer shows at most, default 5
+  chat_note: string;          // what it should always keep in mind, up to 500 characters: "no horror, we watch with kids"
   notify: { episode: boolean; season: boolean; rating: boolean }; // new episode today, new season announced,
                               // something Jellyfin logged still has no rating
 };
@@ -127,14 +132,21 @@ from the next load on, once a day.
 which searches by itself. The client keeps the conversation and sends it whole (the server reads the last 12 messages);
 `titles` are the ids an earlier answer showed. The answer is a stream of JSON lines (`application/x-ndjson`):
 
-- `{"type": "status", "tool": string, "text": string}`: what it is doing right now, in the user's language, like
-  "Sucht nach Weihnachtsfilm". Several per answer, show the newest
-- `{"type": "answer", "text": string, "titles": {"title": Card, "reason": string}[]}`: always the last line on success.
-  `text` is plain text, `titles` may be empty
+- `{"type": "step", "id": number, "tool": string, "text": string, "state": "running" | "done" | "failed", "detail": string,
+  "found": number | null, "titles": {id, title, year, poster}[], "seconds": number}`: one thing it does, in the person's
+  language. The same `id` comes again when it is finished: replace the step. `text` is like "Sucht nach „traurige Dramen“",
+  `detail` how it searched ("Stimmung: tearjerker · Ideen: Hachiko"), often empty; `titles` up to 8 of what it found
+- `{"type": "answer", "text": string, "titles": {"title": Card, "reason": string}[], "model": string, "seconds": number}`:
+  always the last line on success. `text` is plain text, `titles` may be empty
 - `{"type": "error", "error": string}`: the last line when something failed
 
 It takes 5 to 90 seconds. Closing the connection cancels it. Titles are cards with the usual actions (open, log, save);
 the chat itself never changes anything. Show the button only when `meta.llm` and `settings.chat` are true.
+Show the steps while it works, and keep them folded away under the answer ("How I searched").
+
+`GET /api/chat/status` → `{model: string, models: string[], embed_model: string, known: number, total: number, building: boolean}`:
+which model answers, which ones the server offers (admins only, else empty), and how many titles the search by meaning
+knows. An admin changes the model with `POST /api/plugins` `{ref: "service.llm", options: {model}}`.
 
 ## Settings
 
