@@ -30,7 +30,7 @@ export async function loadSession() {
   }
 }
 
-whenSignedOut(() => signIn(null));
+whenSignedOut(() => location.reload()); // a fresh page: the next person finds nothing of this one
 
 export async function signOut() {
   await api.logout();

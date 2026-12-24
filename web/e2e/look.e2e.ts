@@ -41,7 +41,7 @@ for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       await open("/title/movie-10", { image: plain(poster) });
       await expect(page.getByRole("heading", { name: "Where to watch" })).toBeVisible();
-      await page.addStyleTag({ content: "main, .dock, .sidebar { visibility: hidden } .backdrop { visibility: visible }" });
+      await page.addStyleTag({ content: "main, .dock, .sidebar, .chat-button { visibility: hidden } .backdrop { visibility: visible }" });
       const clip = { x: 0, y: 0, width: 390, height: 800 };
       expect(await lowest(page, "--muted", ".detail", clip)).toBeGreaterThan(4.5);
       expect(await lowest(page, "--fg", ".detail", clip)).toBeGreaterThan(7);

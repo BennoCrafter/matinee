@@ -90,8 +90,6 @@ export const deServer: Record<string, string> = {
   "magpie needs an address": "magpie braucht eine Adresse",
   "magpie {version} answered": "magpie {version} antwortet",
   "Language model": "Sprachmodell",
-  'Picks better suggestions and answers wishes like "something funny under 100 minutes". It gets titles, ratings and moods, never notes or names. Without it matinee suggests by simple rules.':
-    "Macht bessere Vorschläge und erfüllt Wünsche wie „etwas Lustiges unter 100 Minuten“. Es bekommt Titel, Bewertungen und Moods, nie Notizen oder Namen. Ohne Sprachmodell schlägt matinee nach einfachen Regeln vor.",
   "Ollama: like http://host.docker.internal:11434. Others: the address of their OpenAI-compatible API, ending in /v1 or similar.":
     "Ollama: zum Beispiel http://host.docker.internal:11434. Andere: die Adresse ihrer OpenAI-kompatiblen API, die auf /v1 oder ähnlich endet.",
   Model: "Modell",
@@ -133,4 +131,5 @@ export const deServer: Record<string, string> = {
   "Lets the chat find titles by what they are about, like embeddinggemma. Empty: it only searches by facts and names.":
     "Damit findet der Chat Titel nach ihrem Inhalt, zum Beispiel embeddinggemma. Leer: Er sucht nur nach Fakten und Namen.",
   "{model} and {search} answered": "{model} und {search} haben geantwortet",
+  "The answer broke off": "Die Antwort ist abgebrochen",
 };

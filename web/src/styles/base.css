@@ -36,7 +36,7 @@ html {
   background: var(--bg);
   scrollbar-gutter: stable;
 }
-html:has(dialog[open]) {
+html:has(dialog:modal) {
   overflow: hidden;
 }
 body {

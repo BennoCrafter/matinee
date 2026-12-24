@@ -40,7 +40,8 @@ export const test = base.extend<{ open: Open; phone: boolean; problems: string[]
         const request = route.request();
         const json = request.headers()["content-type"]?.includes("json");
         const answer = fake(request.method(), request.url(), json ? request.postDataJSON() : {});
-        await route.fulfill({ status: answer.status, json: answer.body ?? null });
+        if (answer.lines) await route.fulfill({ body: answer.lines.map((line) => JSON.stringify(line)).join("\n") });
+        else await route.fulfill({ status: answer.status, json: answer.body ?? null });
       });
       await page.route("**/img/**", (route) => route.fulfill({ contentType: "image/svg+xml", body: image ?? fakeImage(route.request().url()) }));
       await page.goto(path);

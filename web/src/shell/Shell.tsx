@@ -1,6 +1,7 @@
 // Navigation around the pages: a sidebar on wide screens, floating tabs on a phone.
 import type { JSX } from "@solidjs/web";
 import { For, onSettled } from "solid-js";
+import { ChatButton } from "../chat/ChatButton";
 import { EntrySheet } from "../entry/EntrySheet";
 import { t } from "../lib/i18n";
 import { path } from "../lib/router";
@@ -33,7 +34,7 @@ export function Shell(props: { children: JSX.Element }) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key.toLowerCase() !== "k" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      if (!document.querySelector("dialog[open]")) startSearch();
+      if (!document.querySelector("dialog:modal")) startSearch();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -69,6 +70,9 @@ export function Shell(props: { children: JSX.Element }) {
           </button>
         </div>
       </div>
+      <Safe>
+        <ChatButton />
+      </Safe>
       <Safe>
         <SearchOverlay />
       </Safe>

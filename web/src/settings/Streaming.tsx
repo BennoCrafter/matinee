@@ -23,13 +23,20 @@ export function Streaming() {
             <SourceOrder sources={data().sources} />
           </section>
           <section>
-            <h2>{t("Suggestions for tonight")}</h2>
+            <h2>{t("Suggestions and chat")}</h2>
             <Switch
-              label={t("Let a language model choose")}
+              label={t("Let a language model choose for tonight")}
               hint={data().llm ? t("It sees your titles, ratings and moods, never notes or names.") : t("There is no language model yet. An admin sets one up under Plugins.")}
               disabled={!data().llm}
               on={settings().ai !== false}
               onChange={(ai) => changeSettings({ ai })}
+            />
+            <Switch
+              label={t("Show the chat button")}
+              hint={data().llm ? t("Ask for films in your own words. It can read your diary, with notes.") : undefined}
+              disabled={!data().llm}
+              on={!!settings().chat}
+              onChange={(chat) => changeSettings({ chat })}
             />
           </section>
         </>

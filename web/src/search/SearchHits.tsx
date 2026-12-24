@@ -1,10 +1,11 @@
 // The list below a search field: what's up next while the field is empty, then what was found.
-import { For, Match, Show, Switch } from "solid-js";
+import { For, Match, Switch } from "solid-js";
 import { episodeCode } from "../lib/format";
 import { t } from "../lib/i18n";
 import type { Card, UpNext } from "../lib/types";
-import { home, logCard, logNext } from "../state/actions";
-import { SaveTick, Tick } from "../ui/buttons";
+import { home, logNext } from "../state/actions";
+import { Tick } from "../ui/buttons";
+import { CardActions } from "../ui/CardActions";
 import { Failed } from "../ui/Failed";
 import { Poster, TitleLink } from "../ui/Poster";
 import type { Search } from "./search";
@@ -81,16 +82,7 @@ function FoundRow(props: { card: Card; onLeave: () => void }) {
   return (
     <li class="hit">
       <HitLink card={props.card} line={line()} onLeave={props.onLeave} />
-      <SaveTick card={props.card} />
-      <Show when={props.card.kind === "movie" || !props.card.seen} fallback={<span class="tick-space" />}>
-        <Tick
-          label={props.card.kind === "tv" ? t("Log the next episode of {title}", { title: props.card.title }) : t("Log {title}", { title: props.card.title })}
-          onTap={async () => {
-            props.onLeave();
-            await logCard(props.card);
-          }}
-        />
-      </Show>
+      <CardActions card={props.card} onLog={props.onLeave} />
     </li>
   );
 }

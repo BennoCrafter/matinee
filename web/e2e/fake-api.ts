@@ -1,7 +1,8 @@
 // docs/api.md in memory, with invented titles. The dev server (FAKE=1) and the Playwright tests answer from here.
 import type { Card, Entry, Episode, Import, Listed, Me, Offer, Plugin, Season, Settings, Title } from "../src/lib/types";
 
-export type Answer = { status: number; body: unknown };
+/** lines: JSON lines that arrive one after the other */
+export type Answer = { status: number; body?: unknown; lines?: unknown[] };
 type Seed = { id: string; title: string; year: number; runtime: number | null; genres: string[]; overview: string; offers: Offer[]; seasons?: { name: string; n: number; titles: string[]; aired: number }[]; poster?: null };
 
 const day = (ago: number) => {
@@ -50,7 +51,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const me: Me = {
     id: 1, name: "Robin", admin: true,
     settings: {
-      lang: "en", scale: "stars", detail: "poster", theme: { color: null }, services: [8], public: false, ai: true, jellyfin: null,
+      lang: "en", scale: "stars", detail: "poster", theme: { color: null }, services: [8], public: false, ai: true, chat: true, jellyfin: null,
       watch: ["jellyfin", "streaming", "magpie"].map((source) => ({ source, on: true })),
       moods: [["😂", "Funny"], ["😭", "Sad"], ["🥰", "Heartwarming"], ["😱", "Thrilling"], ["🤯", "Mind-blowing"], ["🤔", "Thoughtful"], ["😌", "Calm"], ["🍿", "Fun"], ["😴", "Boring"], ["😡", "Annoying"]].map(([emoji, label]) => ({ emoji, label })),
       notify: { episode: true, season: true, rating: true },
@@ -134,8 +135,17 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         tonight: options.empty ? [] : [{ title: card(seedOf("movie-10") as Seed), reason: { type: "liked", title: "The Last Projectionist" } }, { title: card(seedOf("movie-14") as Seed), reason: { type: "shared" } }, { title: card(seedOf("movie-13") as Seed), reason: { type: "listed" } }],
         recent: sorted(1).slice(0, 6).map(full),
       });
-    if (path === "tonight")
-      return ok(q.get("wish")?.includes("silent") ? [] : [{ title: card(seedOf("movie-11") as Seed), reason: { type: "text", text: "Five bakers and a vault: light, quick and never mean." } }]);
+    if (path === "chat") {
+      const titles = [["movie-11", "Five bakers and a vault: light, quick and never mean."], ["movie-13", "A night train, if you want more tension."]];
+      return {
+        status: 200,
+        lines: [
+          { type: "status", tool: "think", text: "Thinking" },
+          { type: "status", tool: "discover", text: "Looking through TMDB: heist, comedy" },
+          { type: "answer", text: `Two that fit, answer ${body.messages.length}.`, titles: titles.map(([id, reason]) => ({ title: card(seedOf(id) as Seed), reason })) },
+        ],
+      };
+    }
     if (path === "watchlist") {
       if (method === "POST") {
         const list = body.shared ? shared : listed;

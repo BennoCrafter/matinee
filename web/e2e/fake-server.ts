@@ -17,6 +17,7 @@ export function fakeServer(): Plugin {
           const json = req.headers["content-type"]?.includes("json");
           const answer = fake(req.method ?? "GET", url, json ? JSON.parse(Buffer.concat(chunks).toString()) : {});
           res.statusCode = answer.status;
+          if (answer.lines) return void answer.lines.forEach((line, i, all) => setTimeout(() => res[i === all.length - 1 ? "end" : "write"](`${JSON.stringify(line)}\n`), 1500 * (i + 1)));
           res.setHeader("Content-Type", "application/json").end(JSON.stringify(answer.body));
         });
       });

@@ -42,6 +42,7 @@ export function changeEntry(patch: EntryEdit, wait = 0) {
 }
 
 export async function closeEntry() {
+  (document.activeElement as HTMLElement | null)?.blur(); // a tag that is still being typed counts
   setSheetOpen(false);
   await entrySave.flush();
   if (entrySave.status() === "error") notify(t("Your last change isn't saved"), { label: t("Try again"), run: () => entrySave.flush().then(reloadShown) });

@@ -14,6 +14,9 @@ const PATHS = {
   close: () => <path d="M6 6l12 12M18 6L6 18" />,
   plus: () => <path d="M12 5v14M5 12h14" />,
   people: () => <><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c0-4 2.9-6 6.5-6s6.5 2 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.5c2.2.8 3.5 2.7 3.5 5.5" /></>,
+  chat: () => <path d="M4 5h16v11.5h-9L6.5 20v-3.5H4z" />,
+  send: () => <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />,
+  stop: () => <path d="M8 8h8v8H8z" />,
   open: () => <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
   gear: () => <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" /><circle cx="12" cy="12" r="6.8" /></>,
 } satisfies Record<string, () => JSX.Element>;

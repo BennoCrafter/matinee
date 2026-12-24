@@ -3,13 +3,15 @@
 .chip,
 .dock a,
 .dock-search,
+.chat-button,
+.send,
 .round {
   transition:
     scale 0.25s var(--ease),
     background-color 0.2s,
     color 0.2s;
 }
-:is(.button, .tick, .chip, .dock-search, .round):active:not(:disabled) {
+:is(.button, .tick, .chip, .dock-search, .chat-button, .send, .round):active:not(:disabled) {
   scale: 0.93;
 }
 .busy {
@@ -76,16 +78,16 @@ details[open] > :not(summary),
   }
 }
 @media (max-width: 859px) {
-  .dialog.sheet {
+  .dialog:is(.sheet, .chat) {
     opacity: 1;
     scale: 1;
     translate: 0 100%;
   }
-  .dialog.sheet[open] {
+  .dialog:is(.sheet, .chat)[open] {
     translate: 0 0;
   }
   @starting-style {
-    .dialog.sheet[open] {
+    .dialog:is(.sheet, .chat)[open] {
       opacity: 1;
       scale: 1;
       translate: 0 100%;

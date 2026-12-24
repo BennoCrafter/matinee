@@ -1,0 +1,183 @@
+.chat-button {
+  position: fixed;
+  z-index: 10;
+  right: 14px;
+  bottom: calc(86px + env(safe-area-inset-bottom)); /* above the tabs */
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 8px 24px -4px #0006;
+}
+.chat-button.away {
+  visibility: hidden;
+}
+.chat-button .icon {
+  width: 26px;
+  height: 26px;
+}
+.chat[open] {
+  display: flex;
+  flex-direction: column;
+}
+.chat {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow: hidden;
+}
+.chat header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 10px 6px 20px;
+}
+.chat header h2 {
+  flex: 1;
+}
+.talk {
+  position: relative; /* the turns measure their place from here */
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px 20px 20px;
+}
+.talk:focus-visible {
+  outline-offset: -3px;
+}
+.examples {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.examples p {
+  margin-bottom: 6px;
+}
+.examples .button {
+  text-align: left;
+}
+.turn + .turn {
+  margin-top: 28px;
+}
+.asked {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0 0 14px auto;
+  padding: 9px 15px;
+  border-radius: 20px 20px 6px;
+  background: color-mix(in oklab, var(--fg) 11%, transparent);
+  white-space: pre-wrap;
+}
+.answer {
+  white-space: pre-wrap;
+}
+.working {
+  width: fit-content;
+  color: transparent;
+  background: linear-gradient(100deg, var(--muted) 40%, var(--fg) 50%, var(--muted) 60%) 0 0 / 300% 100%;
+  background-clip: text;
+  animation: shimmer 2.8s ease-in-out infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.pick {
+  margin-top: 16px;
+}
+.pick > a {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  align-items: center;
+  gap: 16px;
+  border-radius: 12px;
+}
+.pick > a small:last-child {
+  display: block;
+  margin-top: 3px;
+}
+.pick .badge img {
+  width: 24px;
+  height: 24px;
+}
+.pick-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.pick-actions > :first-child {
+  flex: 1;
+  justify-content: start;
+}
+.pick-actions .button .icon {
+  width: 16px;
+  height: 16px;
+}
+.composer {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid var(--line);
+}
+.composer .input {
+  min-height: 48px;
+  max-height: 30dvh;
+  border-radius: 24px;
+  padding: 11px 18px;
+  resize: none;
+}
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* room to scroll the last line clear of the button */
+.shell:has(~ .chat-button) main {
+  padding-bottom: calc(172px + env(safe-area-inset-bottom));
+}
+@media (max-width: 859px) {
+  .capsule {
+    bottom: calc(152px + env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 860px) {
+  .chat-button {
+    right: 24px;
+    bottom: 24px;
+  }
+  .chat {
+    position: fixed;
+    z-index: 20;
+    inset: auto 24px 24px auto;
+    margin: 0;
+    width: 400px;
+    height: min(640px, calc(100dvh - 48px));
+    border-radius: 28px;
+    box-shadow:
+      0 0 0 1px var(--line),
+      0 24px 60px -10px #0007;
+    transform-origin: bottom right;
+  }
+  .shell:has(~ .chat-button) main {
+    padding-bottom: 104px;
+  }
+}

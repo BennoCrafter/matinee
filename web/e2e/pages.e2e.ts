@@ -66,36 +66,6 @@ test("the diary groups episodes, loads older entries, shows a month and someone 
   await expect(page.locator("button.entry-text")).toHaveCount(0);
 });
 
-test("tonight: a wish can be cancelled, answered and left again", async ({ page, open }) => {
-  await open("/");
-  let answer = () => {};
-  await page.route("**/api/tonight*", async (route) => {
-    await new Promise<void>((done) => (answer = done));
-    await route.fallback().catch(() => {});
-  });
-  const field = page.getByLabel("What do you feel like?");
-  const status = page.getByText("Choosing… this can take a minute.");
-  await field.fill("something light");
-  await field.press("Enter");
-  await expect(status).toBeVisible();
-  await page.getByRole("button", { name: "Cancel" }).filter({ visible: true }).click();
-  await expect(page.getByText("Because you liked The Last Projectionist")).toBeVisible();
-  answer();
-
-  await page.getByRole("button", { name: "Suggest" }).click();
-  await expect(status).toBeVisible();
-  answer();
-  await expect(page.getByText("light, quick and never mean")).toBeVisible();
-  await page.getByRole("button", { name: "Back to the usual suggestions" }).click();
-  await expect(page.getByText("Because you liked The Last Projectionist")).toBeVisible();
-});
-
-test("without the model's permission nobody is asked for a wish", async ({ page, open }) => {
-  await open("/", { settings: { ai: false } });
-  await expect(page.getByRole("heading", { name: "Tonight" })).toBeVisible();
-  await expect(page.getByLabel("What do you feel like?")).toHaveCount(0);
-});
-
 test("settings save themselves and change the app at once", async ({ page, open }) => {
   await open("/settings/appearance");
   await page.getByRole("radio", { name: "1 to 10" }).check({ force: true });

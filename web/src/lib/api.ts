@@ -1,5 +1,5 @@
 // The server's JSON API, see docs/api.md.
-import type { Account, Card, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Suggestion, Plugin, Settings, Status, Title, Token, User } from "./types";
+import type { Account, Card, ChatAnswer, ChatMessage, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Settings, Status, Title, Token, User } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -15,21 +15,51 @@ let onSignedOut = () => {};
 /** Called when a request finds that the session has ended. */
 export const whenSignedOut = (fn: () => void) => (onSignedOut = fn);
 
-async function call<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+async function send(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<Response> {
   const raw = body instanceof Blob;
   const response = await fetch(`/api/${path}`, {
     method,
     signal,
     body: raw ? body : body === undefined ? undefined : JSON.stringify(body),
     headers: body === undefined ? {} : { "Content-Type": raw ? "application/zip" : "application/json" },
-    keepalive: method !== "GET" && !raw, // a note typed right before closing the tab still arrives
+    keepalive: method !== "GET" && !raw && !signal, // a note typed right before closing the tab still arrives
   }).catch(() => {
     throw new ApiError("matinee can't be reached", 0);
   });
+  if (response.ok) return response;
   const data = await response.json().catch(() => null);
-  if (response.ok) return data as T;
   if (response.status === 401 && path !== "login") onSignedOut();
   throw new ApiError(data?.error || response.statusText || "Something went wrong", response.status, data ?? {});
+}
+
+const call = async <T>(...request: Parameters<typeof send>) => (await send(...request)).json().catch(() => null) as Promise<T>;
+
+/** The JSON lines of an answer, as they arrive. */
+export async function* lines(response: Response) {
+  const reader = (response.body as ReadableStream<Uint8Array>).getReader(); // Safari can't loop over the stream itself
+  const decoder = new TextDecoder();
+  let rest = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    const parts = (rest + decoder.decode(value, { stream: !done })).split("\n");
+    rest = done ? "" : (parts.pop() as string);
+    for (const part of parts) if (part.trim()) yield JSON.parse(part);
+    if (done) return;
+  }
+}
+
+async function chat(messages: ChatMessage[], signal: AbortSignal, onStatus: (text: string) => void): Promise<ChatAnswer> {
+  const response = await send("POST", "chat", { messages }, signal);
+  try {
+    for await (const line of lines(response)) {
+      if (line.type === "status") onStatus(line.text);
+      if (line.type === "answer") return line;
+      if (line.type === "error") throw new ApiError(line.error, response.status);
+    }
+  } catch (e) {
+    if (e instanceof ApiError) throw e;
+  }
+  throw new ApiError("The answer broke off", response.status);
 }
 
 const get = <T>(path: string, query: Record<string, string | number | undefined> = {}) => {
@@ -60,7 +90,7 @@ export const api = {
   seen: (input: { title: string; season: number; episode?: number; seen: boolean; force?: boolean }) => post("seen", input),
 
   home: () => get<Home>("home"),
-  tonight: (wish: string, signal: AbortSignal) => call<Suggestion[]>("GET", `tonight?${new URLSearchParams({ wish })}`, undefined, signal),
+  chat,
   watchlist: () => get<Listed[]>("watchlist"),
   list: (title: string, on: boolean, shared: boolean) => post("watchlist", { title, on, ...(shared ? { shared } : {}) }),
 
