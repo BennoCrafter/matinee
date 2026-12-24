@@ -79,6 +79,7 @@ export type Settings = {
   moods: Mood[];
   public: boolean;
   jellyfin: string | null;
+  ai: boolean;
   notify: Notify;
 };
 
@@ -90,9 +91,10 @@ export type User = { id: number; name: string; admin: boolean };
 export type Me = User & { settings: Settings };
 export type Status = { version: string; setup: boolean; me: Me | null };
 
-export type Reason = { type: "liked"; title: string } | { type: "shared" } | { type: "listed" };
+export type Reason = { type: "liked"; title: string } | { type: "shared" } | { type: "listed" } | { type: "text"; text: string };
+export type Suggestion = { title: Card; reason: Reason };
 export type UpNext = { title: Card; season: number; episode: number; episode_title: string; left: number };
-export type Home = { next: UpNext[]; tonight: { title: Card; reason: Reason }[]; recent: Entry[] };
+export type Home = { next: UpNext[]; tonight: Suggestion[]; recent: Entry[] };
 export type Listed = { title: Card; mine: boolean; shared: boolean; added: string };
 export type DiaryPage = { entries: Entry[]; next: string | null };
 
@@ -104,6 +106,7 @@ export type Meta = {
   providers: Provider[];
   region: string;
   notifier: boolean;
+  llm: boolean;
 };
 
 export type Plugin = {

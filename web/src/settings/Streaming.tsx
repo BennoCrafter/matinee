@@ -1,10 +1,11 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Show, untrack } from "solid-js";
 import { known, t } from "../lib/i18n";
 import { useLoad } from "../lib/load";
 import type { Meta } from "../lib/types";
 import { changeSettings, meta, settings } from "../state/session";
 import { Loaded } from "../ui/Loaded";
 import { imageUrl } from "../ui/Poster";
+import { Switch } from "../ui/Switch";
 import { SourceOrder } from "./SourceOrder";
 
 const MANY = 24; // a country has over 200 services; the search finds the rest
@@ -21,6 +22,16 @@ export function Streaming() {
             <p class="muted">{t("The first place that has a title is shown on its poster.")}</p>
             <SourceOrder sources={data().sources} />
           </section>
+          <section>
+            <h2>{t("Suggestions for tonight")}</h2>
+            <Switch
+              label={t("Let a language model choose")}
+              hint={data().llm ? t("It sees your titles, ratings and moods, never notes or names.") : t("There is no language model yet. An admin sets one up under Plugins.")}
+              disabled={!data().llm}
+              on={settings().ai !== false}
+              onChange={(ai) => changeSettings({ ai })}
+            />
+          </section>
         </>
       )}
     </Loaded>
@@ -30,7 +41,7 @@ export function Streaming() {
 function Services(props: { meta: Meta }) {
   const [query, setQuery] = createSignal("");
   const chosen = () => settings().services;
-  const before = chosen(); // yours come first, but don't jump while you tick
+  const before = untrack(chosen); // yours come first, but don't jump while you tick
   const shown = createMemo(() => {
     const q = query().trim().toLowerCase();
     const all = props.meta.providers;

@@ -42,7 +42,7 @@ export function Shell(props: { children: JSX.Element }) {
     <>
       <div class="shell">
         <nav class="sidebar" aria-label={t("Pages")}>
-          <a class="logo" href="/">
+          <a class="brand" href="/">
             <img src="/icon.svg" alt="" />
             matinee
           </a>

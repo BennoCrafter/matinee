@@ -78,7 +78,7 @@ function Actions(props: Props) {
           <button type="button" class={["button", { busy: busy() }]} onClick={() => run(log)}>
             <Icon name="check" />
             <Show when={next()} fallback={props.card.seen ? t("Watched again") : t("Watched")}>
-              {(n) => t("{episode} watched", { episode: episodeCode(n().season, n().episode) })}
+              {(n) => <>{t("{episode} watched", { episode: episodeCode(n().season, n().episode) })}</>}
             </Show>
           </button>
         </Show>

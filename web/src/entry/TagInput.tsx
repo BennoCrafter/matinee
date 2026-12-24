@@ -9,6 +9,7 @@ export function TagInput(props: { tags: string[]; onChange: (tags: string[]) => 
   const add = (text = draft()) => {
     const fresh = text.split(",").map((s) => s.trim()).filter((s) => s && !props.tags.includes(s));
     setDraft("");
+    input.value = ""; // the signal may have been empty all along and then changes nothing
     if (fresh.length) props.onChange([...props.tags, ...new Set(fresh)]);
   };
 

@@ -1,0 +1,117 @@
+import { expect, rate, sheet, test } from "./app";
+
+test("log a film from the search on Start, rate it, find it in the diary", async ({ page, open }) => {
+  await open("/");
+  const field = page.getByRole("searchbox", { name: "Search films and shows" });
+  await field.click();
+  await expect(field).toBeFocused();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await expect(page.locator(".panel").getByText("Too Much Salt")).toBeVisible(); // up next, before typing
+  await field.fill("harbour");
+  await page.getByRole("button", { name: "Log A Quiet Harbour" }).click();
+
+  await expect(sheet(page).getByText("Watched today")).toBeVisible();
+  await rate(page, 7);
+  await expect(sheet(page).getByRole("slider", { name: "Rating" })).toHaveAttribute("aria-valuetext", "3.5 out of 5 stars");
+  await sheet(page).getByRole("button", { name: "Calm" }).click();
+  await sheet(page).getByLabel("Note").fill("Worth the wait.");
+  await sheet(page).getByLabel("Tags").fill("ferry, rain,");
+  await sheet(page).getByLabel("Watched with").fill("Joba");
+  await sheet(page).getByRole("button", { name: "Done" }).click(); // right after typing: nothing may get lost
+  await expect(sheet(page)).toBeHidden();
+
+  await page.getByRole("link", { name: "Diary" }).filter({ visible: true }).first().click();
+  const entry = page.getByRole("button", { name: /A Quiet Harbour/ }).first();
+  await expect(entry).toContainText("Worth the wait.");
+  await expect(entry).toContainText("😌");
+  await expect(entry).toContainText("#ferry · #rain · Watched with: Joba");
+  await expect(entry.getByRole("img", { name: "3.5 out of 5 stars" })).toBeVisible();
+});
+
+test("the rating works with the keyboard and can be cleared", async ({ page, open }) => {
+  await open("/title/movie-10");
+  await page.getByRole("button", { name: "Watched", exact: true }).click();
+  const slider = sheet(page).getByRole("slider", { name: "Rating" });
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveValue("2");
+  await expect(slider).toBeFocused();
+  await sheet(page).getByRole("button", { name: "Clear rating" }).click();
+  await expect(slider).toHaveValue("0");
+});
+
+test("logging the next episode on Start moves on to the one after it", async ({ page, open }) => {
+  await open("/");
+  await page.getByRole("button", { name: "Log The Lighthouse Shift S2 E2" }).click();
+  await expect(sheet(page).getByText("S2 E2 · A Visitor · Watched today")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Log The Lighthouse Shift S2 E3" })).toBeVisible();
+});
+
+for (const [answer, second] of [["All up to here", "true"], ["Only this one", "false"], ["Cancel", "false"]] as const)
+  test(`earlier unseen episodes: ${answer}`, async ({ page, open }) => {
+    await open("/title/tv-1");
+    const episode = (name: string) => page.getByRole("button", { name: `${name}: seen` });
+    await episode("Episode 4, Dark Glass").click();
+    const question = page.getByRole("dialog", { name: "Mark the earlier episodes as seen too?" });
+    await question.getByRole("button", { name: answer }).click();
+    if (answer !== "Cancel") {
+      await expect(sheet(page).getByText("Dark Glass")).toBeVisible();
+      await page.keyboard.press("Escape");
+    }
+    await expect(episode("Episode 4, Dark Glass")).toHaveAttribute("aria-pressed", answer === "Cancel" ? "false" : "true");
+    await expect(episode("Episode 2, A Visitor")).toHaveAttribute("aria-pressed", second);
+  });
+
+test("no question when nothing earlier is missing", async ({ page, open }) => {
+  await open("/title/tv-1");
+  await page.getByRole("button", { name: "Episode 2, A Visitor: seen" }).click();
+  await expect(sheet(page).getByText("A Visitor")).toBeVisible();
+});
+
+test("a rated episode asks before it becomes unseen, and the button keeps the focus", async ({ page, open }) => {
+  await open("/title/tv-1");
+  const tick = page.getByRole("button", { name: "Episode 1, Low Tide: seen" });
+  await tick.click();
+  const question = page.getByRole("dialog", { name: "Mark the episode as unseen?" });
+  await question.getByRole("button", { name: "Cancel" }).click();
+  await expect(tick).toHaveAttribute("aria-pressed", "true");
+  await tick.click();
+  await question.getByRole("button", { name: "Mark as unseen" }).click();
+  await expect(tick).toHaveAttribute("aria-pressed", "false");
+  await expect(tick).toBeFocused();
+});
+
+test("a whole season can be marked seen and unseen", async ({ page, open }) => {
+  await open("/title/tv-1");
+  await page.getByRole("button", { name: "Mark all as seen" }).click();
+  await expect(page.getByText("4 of 6 seen")).toBeVisible();
+  await page.getByRole("button", { name: "Mark all as unseen" }).click();
+  await page.getByRole("button", { name: "Mark as unseen", exact: true }).click();
+  await expect(page.getByText("0 of 6 seen")).toBeVisible();
+});
+
+test("deleting: a plain entry can be undone, a rated one asks first", async ({ page, open }) => {
+  await open("/diary");
+  const plain = page.getByRole("button", { name: /Kitchen Nights/ });
+  await plain.click();
+  await sheet(page).getByRole("button", { name: "Delete entry" }).click();
+  await expect(plain).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(plain).toBeVisible();
+
+  await page.getByRole("button", { name: /Marzipan Heist/ }).first().click();
+  await sheet(page).getByRole("button", { name: "Delete entry" }).click();
+  await page.getByRole("dialog", { name: "Delete this entry?" }).getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet(page)).toBeVisible();
+});
+
+test("a failed save says so and can be repeated", async ({ page, open }) => {
+  await open("/title/movie-10");
+  await page.getByRole("button", { name: "Watched", exact: true }).click();
+  await page.route("**/api/entries/*", (route) => route.fulfill({ status: 400, json: { error: "Something went wrong" } }), { times: 1 });
+  await rate(page, 10);
+  await sheet(page).getByRole("button", { name: "Not saved, try again" }).click();
+  await expect(sheet(page).getByText("Saved")).toBeVisible();
+});

@@ -1,6 +1,6 @@
 // Settings in sections. A phone shows the list first, a wide screen shows it next to the chosen section.
-import type { JSX } from "@solidjs/web";
-import { For, Match, Show, Switch } from "solid-js";
+import { Dynamic } from "@solidjs/web";
+import { type Component, For, Match, Switch } from "solid-js";
 import { known, t } from "../lib/i18n";
 import { me, settingsSave } from "../state/session";
 import { Icon } from "../ui/Icon";
@@ -15,19 +15,19 @@ import { Plugins } from "./Plugins";
 import { Streaming } from "./Streaming";
 import { Tokens } from "./Tokens";
 
-type Section = { slug: string; label: () => string; admin?: boolean; view: () => JSX.Element };
+type Section = { slug: string; label: () => string; admin?: boolean; view: Component };
 
 const SECTIONS: Section[] = [
-  { slug: "appearance", label: () => t("Appearance"), view: () => <Appearance /> },
-  { slug: "streaming", label: () => t("Streaming"), view: () => <Streaming /> },
-  { slug: "diary", label: () => t("Diary and moods"), view: () => <DiarySettings /> },
-  { slug: "notifications", label: () => t("Notifications"), view: () => <Notifications /> },
-  { slug: "import", label: () => t("Letterboxd import"), view: () => <LetterboxdImport /> },
-  { slug: "claude", label: () => t("Claude access"), view: () => <Tokens /> },
-  { slug: "account", label: () => t("Account"), view: () => <Account /> },
-  { slug: "people", label: () => t("People"), admin: true, view: () => <People /> },
-  { slug: "plugins", label: () => t("Plugins"), admin: true, view: () => <Plugins /> },
-  { slug: "about", label: () => t("About"), view: () => <About /> },
+  { slug: "appearance", label: () => t("Appearance"), view: Appearance },
+  { slug: "streaming", label: () => t("Streaming and suggestions"), view: Streaming },
+  { slug: "diary", label: () => t("Diary and moods"), view: DiarySettings },
+  { slug: "notifications", label: () => t("Notifications"), view: Notifications },
+  { slug: "import", label: () => t("Letterboxd import"), view: LetterboxdImport },
+  { slug: "claude", label: () => t("Claude access"), view: Tokens },
+  { slug: "account", label: () => t("Account"), view: Account },
+  { slug: "people", label: () => t("People"), admin: true, view: People },
+  { slug: "plugins", label: () => t("Plugins"), admin: true, view: Plugins },
+  { slug: "about", label: () => t("About"), view: About },
 ];
 
 export function SettingsPage(props: { section: string }) {
@@ -56,9 +56,7 @@ export function SettingsPage(props: { section: string }) {
           <h1>{current().label()}</h1>
           <SaveState />
         </header>
-        <Show keyed when={current().slug}>
-          {(_) => current().view()}
-        </Show>
+        <Dynamic component={current().view} />
       </div>
     </div>
   );

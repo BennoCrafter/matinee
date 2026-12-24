@@ -37,8 +37,11 @@ export function createAutosave<T extends object>(send: (patch: Partial<T>) => Pr
   function change(patch: Partial<T>, wait = 0) {
     pending = { ...pending, ...patch };
     clearTimeout(timer);
-    timer = setTimeout(flush, wait);
+    if (wait) timer = setTimeout(flush, wait);
+    else flush();
   }
+
+  globalThis.addEventListener?.("pagehide", flush); // the tab closes while the last word still waits
 
   function reset() {
     clearTimeout(timer);

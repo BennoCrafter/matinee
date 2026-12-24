@@ -1,4 +1,4 @@
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { createLoad, type Load, useLoad } from "../lib/load";
@@ -55,12 +55,15 @@ function Pages(props: { view: string; user?: number }) {
   );
 }
 
-/** The newest entries, and older ones as you scroll. */
-function Endless(props: { user?: number }) {
+// one per person, kept so that coming back from a title lands at the same place
+const diaries = new Map<number | undefined, Load<Page>>();
+
+function diaryOf(user: number | undefined) {
+  const kept = diaries.get(user);
+  if (kept) return kept;
   // a reload brings back as many entries as were on screen, so the list doesn't shrink under the reader
   const load: Load<Page> = createLoad(async () => {
     const wanted = load.data?.entries.length ?? 0;
-    const user = props.user;
     let page = await api.diary({ user });
     while (page.next && page.entries.length < wanted) {
       const more = await api.diary({ user, before: page.next });
@@ -68,7 +71,13 @@ function Endless(props: { user?: number }) {
     }
     return page;
   });
-  useLoad(load);
+  diaries.set(user, load);
+  return load;
+}
+
+/** The newest entries, and older ones as you scroll. */
+function Endless(props: { user?: number }) {
+  const load = useLoad(diaryOf(untrack(() => props.user))); // the parent makes a new one for another person
   const [busy, setBusy] = createSignal(false);
 
   async function more() {

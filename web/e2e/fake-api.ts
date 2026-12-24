@@ -50,7 +50,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const me: Me = {
     id: 1, name: "Robin", admin: true,
     settings: {
-      lang: "en", scale: "stars", detail: "poster", theme: { color: null }, services: [8], public: false, jellyfin: null,
+      lang: "en", scale: "stars", detail: "poster", theme: { color: null }, services: [8], public: false, ai: true, jellyfin: null,
       watch: ["jellyfin", "streaming", "magpie"].map((source) => ({ source, on: true })),
       moods: [["😂", "Funny"], ["😭", "Sad"], ["🥰", "Heartwarming"], ["😱", "Thrilling"], ["🤯", "Mind-blowing"], ["🤔", "Thoughtful"], ["😌", "Calm"], ["🍿", "Fun"], ["😴", "Boring"], ["😡", "Annoying"]].map(([emoji, label]) => ({ emoji, label })),
       notify: { episode: true, season: true, rating: true },
@@ -134,6 +134,8 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         tonight: options.empty ? [] : [{ title: card(seedOf("movie-10") as Seed), reason: { type: "liked", title: "The Last Projectionist" } }, { title: card(seedOf("movie-14") as Seed), reason: { type: "shared" } }, { title: card(seedOf("movie-13") as Seed), reason: { type: "listed" } }],
         recent: sorted(1).slice(0, 6).map(full),
       });
+    if (path === "tonight")
+      return ok(q.get("wish")?.includes("silent") ? [] : [{ title: card(seedOf("movie-11") as Seed), reason: { type: "text", text: "Five bakers and a vault: light, quick and never mean." } }]);
     if (path === "watchlist") {
       if (method === "POST") {
         const list = body.shared ? shared : listed;
@@ -199,7 +201,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         fields: [{ key: "who", label: "Watched with", suggest: ["Joba"] }, { key: "where", label: "Watched at", suggest: ["Cinema"] }],
         sources: [{ source: "jellyfin", label: "Jellyfin", description: "What is already in your own library.", ready: true }, { source: "streaming", label: "Streaming services", description: "The services you ticked, then free ones, then renting and buying.", ready: true }, { source: "magpie", label: "magpie", description: "Search for the title in magpie when it runs nowhere else.", ready: false }],
         providers: ["Flimmer", "Kinotheke", "Nordlicht+", "Videopalast", ...Array.from({ length: 60 }, (_, i) => `Channel ${i + 1}`)].map((name, i) => ({ id: i + 8, name, logo: `/logo-${name.toLowerCase().replace(/\W/g, "")}.svg` })),
-        region: "DE", notifier: true,
+        region: "DE", notifier: true, llm: true,
       });
     if (path === "plugins/test") return ok({ text: "TMDB answered: the key works" });
     if (path === "plugins") {
@@ -235,7 +237,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
 /** A drawing in place of a poster, a wide picture or a logo; its colours come from the name. */
 export function fakeImage(path: string) {
   const name = path.split("/").pop()?.replace(".svg", "") ?? "";
-  const hue = [...name.replace("-wide", "")].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 360, 7);
+  const hue = ([...name.replace("-wide", "")].reduce((sum, c) => sum * 31 + c.charCodeAt(0), 7) * 137) % 360;
   const [w, h] = name.startsWith("logo") ? [60, 60] : name.endsWith("-wide") ? [1280, 720] : [300, 450];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
     <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="hsl(${hue} 65% 58%)"/><stop offset="1" stop-color="hsl(${(hue + 70) % 360} 60% 24%)"/></linearGradient></defs>

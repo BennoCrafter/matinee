@@ -63,7 +63,7 @@ function Sheet(props: { entry: Entry; fresh: boolean }) {
           {(m) => (
             <button type="button" aria-pressed={props.entry.moods.includes(m().emoji) ? "true" : "false"} onClick={() => toggleMood(m().emoji)}>
               <span>{m().emoji}</span>
-              {m().label}
+              {known(m().label)}
             </button>
           )}
         </For>

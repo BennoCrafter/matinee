@@ -1,0 +1,189 @@
+import { expect, sheet, test } from "./app";
+
+test("Cmd+K focuses the field on Start and opens the overlay elsewhere", async ({ page, open, phone }) => {
+  test.skip(phone, "no keyboard");
+  await open("/");
+  await expect(page.getByRole("heading", { name: "Tonight" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.locator("#search-start")).toBeFocused();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+  await page.goto("/watchlist");
+  await expect(page.getByRole("heading", { name: "Watchlist" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.locator("#search-overlay")).toBeFocused();
+  await page.keyboard.type("mars");
+  await page.getByRole("dialog").getByText("Snow on Mars").waitFor();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Snow on Mars" })).toBeVisible();
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
+test("the search button on a phone opens a full page, a show is logged with its next episode", async ({ page, open, phone }) => {
+  test.skip(!phone, "phone only");
+  await open("/watchlist");
+  await page.locator(".dock-search").click();
+  await expect(page.locator("#search-overlay")).toBeFocused();
+  expect((await page.locator(".overlay").boundingBox())?.height).toBeGreaterThan(840);
+  await page.locator("#search-overlay").fill("orbit");
+  await page.getByRole("button", { name: "Log the next episode of Postcards from Orbit" }).click();
+  await expect(sheet(page).getByText("S1 E1 · Stamp")).toBeVisible();
+});
+
+test("a title saved from the search is on the watchlist, filters narrow the list", async ({ page, open }) => {
+  await open("/");
+  await page.locator("#search-start").fill("marzipan");
+  await page.getByRole("button", { name: "Marzipan Heist on the watchlist" }).click();
+  await page.getByRole("link", { name: "Watchlist", exact: true }).filter({ visible: true }).click();
+  const tiles = page.locator(".grid li");
+  await expect(tiles).toHaveCount(5);
+  await page.getByRole("button", { name: "Films" }).click();
+  await expect(tiles).toHaveCount(4);
+  await page.getByRole("button", { name: "Watchable now" }).click();
+  await expect(tiles).toHaveCount(2);
+  await page.getByRole("button", { name: "Shows" }).click();
+  await expect(page.getByText("Nothing on the list fits these filters.")).toBeVisible();
+  await page.getByRole("button", { name: "Show all" }).click();
+  await expect(tiles).toHaveCount(5);
+});
+
+test("the diary groups episodes, loads older entries, shows a month and someone else's diary", async ({ page, open }) => {
+  await open("/diary");
+  const group = page.locator("details", { hasText: "S1 E4–5" });
+  await expect(group).toContainText("2 episodes");
+  await group.locator("summary").click();
+  await expect(group.getByRole("button", { name: /S1 E5 · Relief/ })).toBeVisible();
+  await expect(page.locator(".day")).not.toHaveCount(0);
+  await page.locator(".credit").scrollIntoViewIfNeeded();
+  await expect(page.getByText("No date")).toBeAttached();
+
+  await page.getByRole("radio", { name: "Calendar" }).check({ force: true });
+  await expect(page.locator(".calendar > div").nth(27)).toBeVisible();
+
+  await page.getByRole("radio", { name: "Timeline" }).check({ force: true });
+  await page.getByRole("button", { name: "Joba", exact: true }).click();
+  await expect(page.getByText("Joba's note")).toBeVisible();
+  await expect(page.locator("button.entry-text")).toHaveCount(0);
+});
+
+test("tonight: a wish can be cancelled, answered and left again", async ({ page, open }) => {
+  await open("/");
+  let answer = () => {};
+  await page.route("**/api/tonight*", async (route) => {
+    await new Promise<void>((done) => (answer = done));
+    await route.fallback().catch(() => {});
+  });
+  const field = page.getByLabel("What do you feel like?");
+  const status = page.getByText("Choosing… this can take a minute.");
+  await field.fill("something light");
+  await field.press("Enter");
+  await expect(status).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).filter({ visible: true }).click();
+  await expect(page.getByText("Because you liked The Last Projectionist")).toBeVisible();
+  answer();
+
+  await page.getByRole("button", { name: "Suggest" }).click();
+  await expect(status).toBeVisible();
+  answer();
+  await expect(page.getByText("light, quick and never mean")).toBeVisible();
+  await page.getByRole("button", { name: "Back to the usual suggestions" }).click();
+  await expect(page.getByText("Because you liked The Last Projectionist")).toBeVisible();
+});
+
+test("without the model's permission nobody is asked for a wish", async ({ page, open }) => {
+  await open("/", { settings: { ai: false } });
+  await expect(page.getByRole("heading", { name: "Tonight" })).toBeVisible();
+  await expect(page.getByLabel("What do you feel like?")).toHaveCount(0);
+});
+
+test("settings save themselves and change the app at once", async ({ page, open }) => {
+  await open("/settings/appearance");
+  await page.getByRole("radio", { name: "1 to 10" }).check({ force: true });
+  await page.getByRole("radio", { name: "Wide picture" }).check({ force: true });
+  await page.getByRole("radio", { name: "Colour 6" }).check({ force: true });
+  await expect(page.getByText("Saved")).toBeVisible();
+  const saved = page.waitForResponse("**/api/me/settings");
+  await page.getByRole("radio", { name: "Deutsch" }).check({ force: true });
+  await saved;
+  await expect(page.getByRole("heading", { name: "Aussehen" })).toBeVisible();
+  await page.goto("/title/tv-1");
+  await expect(page.locator(".hero-stage")).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: "Deine Bewertung der Serie" })).toBeVisible();
+  await expect(page.locator("html")).toHaveClass(/tinted/);
+});
+
+test("the order of sources moves with the buttons and keeps the focus", async ({ page, open }) => {
+  await open("/settings/streaming");
+  const down = page.getByRole("button", { name: "Move Jellyfin down" });
+  await down.click();
+  await expect(page.locator(".sources strong")).toHaveText(["Streaming services", "Jellyfin", "magpie"]);
+  await expect(down).toBeFocused();
+  await expect(page.getByText("Not set up yet")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search services" }).fill("channel 47");
+  await page.getByRole("checkbox", { name: "Channel 47" }).check();
+  await expect(page.getByText("Saved")).toBeVisible();
+});
+
+test("moods, plugins, import and tokens", async ({ page, open }) => {
+  await open("/settings/diary");
+  await page.getByRole("button", { name: "Add a mood" }).click();
+  await page.getByLabel("Emoji").last().fill("🦊");
+  await page.getByLabel("Name of the mood").last().fill("Sly");
+  await expect(page.getByText("Saved")).toBeVisible();
+  await expect(page.getByLabel("Name of the mood").last()).toBeFocused();
+
+  await page.goto("/settings/plugins");
+  await page.getByLabel("API key").fill("secret");
+  await page.getByRole("button", { name: "Test" }).first().click();
+  await expect(page.getByText("TMDB answered: the key works")).toBeVisible();
+
+  await page.goto("/settings/import");
+  await page.locator("input[type=file]").setInputFiles({ name: "letterboxd.zip", mimeType: "application/zip", buffer: Buffer.from("PK") });
+  await expect(page.getByText("Unknown Reel (1931)")).toBeVisible({ timeout: 8000 });
+
+  await page.goto("/settings/claude");
+  await page.getByLabel("Name of the token").fill("Test");
+  await page.getByRole("button", { name: "Create token" }).click();
+  await expect(page.getByLabel("Command for Claude Code")).toHaveValue('claude mcp add --transport http matinee http://matinee.local/mcp --header "Authorization: Bearer mt_example"');
+  await page.getByRole("button", { name: "Revoke" }).first().click();
+  await page.getByRole("dialog").getByRole("button", { name: "Revoke" }).click();
+  await expect(page.getByText("Laptop", { exact: true })).toHaveCount(0);
+});
+
+test("first run and login", async ({ page, open }) => {
+  await open("/", { setup: true, empty: true });
+  await page.getByLabel("Name").fill("Robin");
+  await page.getByLabel("Password").fill("testtest1");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Hello, Robin" })).toBeVisible();
+});
+
+test("a wrong password says so", async ({ page, open }) => {
+  await open("/diary", { signedIn: false });
+  await page.getByLabel("Name").fill("Robin");
+  await page.getByLabel("Password").fill("wrong");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Wrong name or password")).toBeVisible();
+  await page.getByLabel("Password").fill("testtest1");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Diary" })).toBeVisible();
+});
+
+test("no page scrolls sideways on a narrow phone, and targets are big enough", async ({ page, open, phone }) => {
+  test.skip(!phone, "phone only");
+  await page.setViewportSize({ width: 360, height: 740 });
+  await open("/", { settings: { lang: "de", scale: "ten" } });
+  for (const path of ["/", "/watchlist", "/diary", "/title/tv-1", "/title/movie-13", ...["", "/appearance", "/streaming", "/diary", "/notifications", "/import", "/claude", "/account", "/people", "/plugins", "/about"].map((s) => `/settings${s}`)]) {
+    await page.goto(path);
+    await expect(page.locator("main h1").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.locator(".skeleton")).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(360);
+    const small = await page.evaluate(() =>
+      [...document.querySelectorAll("main button, main a:not(.prose a), main summary, .dock a, .dock button")]
+        .map((el) => ({ text: el.textContent || el.getAttribute("aria-label"), box: el.getBoundingClientRect() }))
+        .filter(({ box }) => box.width && (box.height < 44 || box.width < 44))
+        .map(({ text, box }) => `${text} ${box.width}x${box.height}`),
+    );
+    expect(small, path).toEqual([]);
+  }
+});

@@ -50,10 +50,10 @@ test("German has the sentences of the server", () => {
     ...all(python, /(?:\["error"\] = |"error": )"([^"]+)"/g),
     ...all(plugins, /^    (?:label|description) = "([^"]+)"/gm),
     // a description over several lines
-    ...all(plugins, /^    description = \(\n((?:\s+"[^"]*"\n)+)/gm).map((lines) => [...lines.matchAll(/"([^"]*)"/g)].map((m) => m[1]).join("")),
+    ...all(plugins, /^    description = \(\n((?:\s+"(?:[^"\\]|\\.)*"\n)+)/gm).map((lines) => [...lines.matchAll(/"(?:[^"\\]|\\.)*"/g)].map((m) => JSON.parse(m[0])).join("")),
     ...all(plugins, /Option\("\w+", "([^"]+)"/g),
     ...all(plugins, /Option\("\w+", "[^"]+", "([^"]+)"/g),
-    ...all(plugins, /def test[^#]*?return f?"([^"]+)"/g),
+    ...all(plugins, /def test\([\s\S]*?\n        return f?"([^"]+)"/g),
   ];
   // lowercase ones are the second half of a sentence about a setting the app never sends wrongly
   const shown = sentences.filter((s) => /^([A-Z{]|\w+ (needs|is already|\{))/.test(s) && shape(s) !== "{} {}" && !/^needs/.test(s));

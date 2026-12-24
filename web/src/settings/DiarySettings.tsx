@@ -1,4 +1,4 @@
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, Show, untrack } from "solid-js";
 import { api } from "../lib/api";
 import { known, t } from "../lib/i18n";
 import { createLoad, useLoad } from "../lib/load";
@@ -30,7 +30,7 @@ export function DiarySettings() {
 }
 
 function Moods() {
-  const [moods, setMoods] = createSignal<Mood[]>(settings().moods);
+  const [moods, setMoods] = createSignal<Mood[]>(untrack(() => settings().moods)); // a draft: it also holds unfinished rows
   const change = (next: Mood[], wait = 0) => {
     setMoods(next);
     const usable = usableMoods(next);

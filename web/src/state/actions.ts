@@ -1,5 +1,5 @@
 // What people do with titles: log, unsee, list, rate. Every action ends with fresh data on screen.
-import { createSignal } from "solid-js";
+import { createSignal, snapshot } from "solid-js";
 import { ApiError, api, type LogInput } from "../lib/api";
 import { createAutosave } from "../lib/autosave";
 import { hasDetails, hasEarlierUnseen } from "../lib/diary";
@@ -32,7 +32,7 @@ export function editEntry(entry: Entry, fresh = false) {
   entrySave.reset();
   edited = false;
   meta.reload(); // earlier values of the custom fields
-  setOpenEntry({ entry: structuredClone(entry), fresh });
+  setOpenEntry({ entry: snapshot(entry), fresh });
   setSheetOpen(true);
 }
 

@@ -30,8 +30,11 @@
 .settings-section .page-top + .failed {
   margin-top: 0;
 }
+.settings-section section > h2 {
+  margin-bottom: 0;
+}
 .settings-section section > * + * {
-  margin-top: 14px;
+  margin-top: 12px;
 }
 @media (max-width: 859px) {
   .settings-list {

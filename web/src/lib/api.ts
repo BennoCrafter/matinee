@@ -1,5 +1,5 @@
 // The server's JSON API, see docs/api.md.
-import type { Account, Card, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Settings, Status, Title, Token, User } from "./types";
+import type { Account, Card, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Suggestion, Plugin, Settings, Status, Title, Token, User } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -15,10 +15,11 @@ let onSignedOut = () => {};
 /** Called when a request finds that the session has ended. */
 export const whenSignedOut = (fn: () => void) => (onSignedOut = fn);
 
-async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function call<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   const raw = body instanceof Blob;
   const response = await fetch(`/api/${path}`, {
     method,
+    signal,
     body: raw ? body : body === undefined ? undefined : JSON.stringify(body),
     headers: body === undefined ? {} : { "Content-Type": raw ? "application/zip" : "application/json" },
     keepalive: method !== "GET" && !raw, // a note typed right before closing the tab still arrives
@@ -59,6 +60,7 @@ export const api = {
   seen: (input: { title: string; season: number; episode?: number; seen: boolean; force?: boolean }) => post("seen", input),
 
   home: () => get<Home>("home"),
+  tonight: (wish: string, signal: AbortSignal) => call<Suggestion[]>("GET", `tonight?${new URLSearchParams({ wish })}`, undefined, signal),
   watchlist: () => get<Listed[]>("watchlist"),
   list: (title: string, on: boolean, shared: boolean) => post("watchlist", { title, on, ...(shared ? { shared } : {}) }),
 

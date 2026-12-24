@@ -39,7 +39,7 @@ main {
 }
 .dock nav,
 .dock-search {
-  background: color-mix(in oklab, var(--card) 72%, transparent);
+  background: color-mix(in oklab, var(--card) 84%, transparent);
   backdrop-filter: blur(22px) saturate(1.7);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklab, var(--fg) 9%, transparent),
@@ -250,15 +250,15 @@ kbd {
   .sidebar a[aria-current] .icon {
     color: var(--accent);
   }
-  .sidebar .logo {
+  .sidebar .brand {
     margin-bottom: 14px;
     font-size: 1.35rem;
     font-weight: 900;
   }
-  .sidebar .logo:hover {
+  .sidebar .brand:hover {
     background: none;
   }
-  .logo img {
+  .brand img {
     width: 30px;
   }
   .sidebar kbd {

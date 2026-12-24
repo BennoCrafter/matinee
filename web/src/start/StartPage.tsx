@@ -1,9 +1,9 @@
 import { For, Show } from "solid-js";
 import { Timeline } from "../diary/Timeline";
-import { episodeCode, runtimeText } from "../lib/format";
-import { known, t } from "../lib/i18n";
+import { episodeCode } from "../lib/format";
+import { t } from "../lib/i18n";
 import { useLoad } from "../lib/load";
-import type { Card, Reason, UpNext } from "../lib/types";
+import type { UpNext } from "../lib/types";
 import { InlineSearch } from "../search/InlineSearch";
 import { home, logNext } from "../state/actions";
 import { me, meta, settings } from "../state/session";
@@ -12,6 +12,7 @@ import { Icon } from "../ui/Icon";
 import { Loaded } from "../ui/Loaded";
 import { OfferBadge } from "../ui/OfferBadge";
 import { Poster, TitleLink } from "../ui/Poster";
+import { Tonight } from "./Tonight";
 
 export function StartPage() {
   useLoad(home);
@@ -40,18 +41,14 @@ export function StartPage() {
                     <For each={data().next}>{(next) => <Next next={next} />}</For>
                   </ul>
                 </Show>
-                <Show when={data().tonight.length}>
-                  <section>
-                    <h2>{t("Tonight")}</h2>
-                    <ul class="tonight">
-                      <For each={data().tonight}>{(pick) => <Pick card={pick.title} reason={pick.reason} />}</For>
-                    </ul>
-                  </section>
-                </Show>
+                <Tonight picks={data().tonight} />
               </div>
               <section class="excerpt">
                 <h2>
-                  <a href="/diary">{t("Diary")}</a>
+                  <a href="/diary">
+                    {t("Diary")}
+                    <Icon name="next" />
+                  </a>
                 </h2>
                 <Show when={data().recent.length} fallback={<p class="muted">{t("Nothing logged yet. Search for something you watched.")}</p>}>
                   <Timeline entries={data().recent} />
@@ -83,32 +80,6 @@ function Next(props: { next: UpNext }) {
         label={t("Log {title} {episode}", { title: props.next.title.title, episode: code() })}
         onTap={() => logNext(props.next.title.id, props.next.season, props.next.episode)}
       />
-    </li>
-  );
-}
-
-function reasonText(reason: Reason) {
-  if (reason.type === "liked") return t("Because you liked {title}", { title: reason.title });
-  return reason.type === "shared" ? t("On your shared list") : t("On your watchlist");
-}
-
-function Pick(props: { card: Card; reason: Reason }) {
-  const facts = () => {
-    const offer = props.card.watch;
-    return [props.card.runtime && runtimeText(props.card.runtime), offer?.mine && known(offer.label)].filter(Boolean).join(" · ");
-  };
-  return (
-    <li>
-      <TitleLink card={props.card}>
-        <Poster card={props.card} size="w185">
-          <OfferBadge card={props.card} />
-        </Poster>
-        <span>
-          <strong>{props.card.title}</strong>
-          <span class="muted small">{reasonText(props.reason)}</span>
-          <span class="muted small">{facts()}</span>
-        </span>
-      </TitleLink>
     </li>
   );
 }
