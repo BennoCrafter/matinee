@@ -37,48 +37,29 @@ class Llm(Plugin):
         """Ollama's own API is the other one: only there thinking can be turned off, which takes a small server minutes."""
         return bool(re.search(r"/v\d", self.opt("url")))
 
-    def ask(
-        self, prompt: str | list[dict], schema: dict, tools: list[dict] | None = None, timeout: float = 120
-    ) -> dict:
+    def ask(self, prompt: str | list[dict], schema: dict, timeout: float = 120) -> dict:
         """An answer in the form of the schema."""
-        messages = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
-        text = self.chat(messages, tools, schema, timeout)["content"]
-        try:
-            return json.loads(re.search(r"\{.*\}", text, re.S)[0])
-        except (TypeError, ValueError):
-            raise ServiceError("The language model gave no usable answer") from None
-
-    def chat(self, messages: list[dict], tools: list[dict] | None = None, schema: dict | None = None, timeout: float = 120) -> dict:  # fmt: skip
-        """The model's message as it goes back into `messages`; calls(message) reads its tool calls."""
-        body: dict = {"model": self.opt("model"), "messages": messages}
-        if tools:
-            body["tools"] = [{"type": "function", "function": t} for t in tools]
+        body: dict = {"model": self.opt("model"), "messages": prompt}
+        if isinstance(prompt, str):
+            body["messages"] = [{"role": "user", "content": prompt}]
         try:
             if self._openai():
-                if schema:
-                    form = {"name": "answer", "strict": True, "schema": schema}
-                    body["response_format"] = {"type": "json_schema", "json_schema": form}
-                return self._post("chat/completions", body, timeout)["choices"][0]["message"]
-            body |= {"think": False, "stream": False, "keep_alive": "10m", "options": {"num_ctx": 16384}}
-            return self._post("api/chat", body | ({"format": schema} if schema else {}), timeout)["message"]
-        except (KeyError, IndexError, TypeError):
+                form = {"name": "answer", "strict": True, "schema": schema}
+                body["response_format"] = {"type": "json_schema", "json_schema": form}
+                text = self._post("chat/completions", body, timeout)["choices"][0]["message"]["content"]
+            else:
+                calm = {"num_ctx": 16384, "temperature": 0.4, "num_predict": 1500}
+                body |= {
+                    "think": False,
+                    "stream": False,
+                    "keep_alive": "10m",
+                    "format": schema,
+                    "options": calm,
+                }
+                text = self._post("api/chat", body, timeout)["message"]["content"]
+            return json.loads(re.search(r"\{.*\}", text, re.S)[0])
+        except (KeyError, IndexError, TypeError, ValueError):
             raise ServiceError("The language model gave no usable answer") from None
-
-    def calls(self, message: dict) -> list[tuple[str, str, dict]]:
-        """[(id, tool, arguments)]"""
-        out = []
-        for c in message.get("tool_calls") or []:
-            given = c["function"].get("arguments") or {}
-            try:
-                given = json.loads(given) if isinstance(given, str) else given
-            except ValueError:
-                given = {}
-            out.append((c.get("id", ""), c["function"]["name"], given if isinstance(given, dict) else {}))
-        return out
-
-    def result(self, call_id: str, tool: str, text: str) -> dict:
-        ref = {"tool_call_id": call_id} if self._openai() else {"tool_name": tool}
-        return {"role": "tool", "content": text} | ref
 
     def embed(self, texts: list[str], timeout: float = 120) -> list[list[float]]:
         body = {"model": self.opt("embed_model"), "input": texts}

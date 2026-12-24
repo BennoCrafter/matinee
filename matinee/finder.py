@@ -11,7 +11,7 @@ from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 
 LOADED = 36  # titles whose length and services are looked up
-FOUND = 14
+FOUND = 12
 
 
 def _quality(d: dict) -> float:

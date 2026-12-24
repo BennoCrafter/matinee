@@ -70,8 +70,8 @@ MINUTES = {"type": "integer", "description": "Longest running time in minutes"}
 def find_titles(me: dict, **wish) -> Any:
     out = []
     for card, data in finder.find(library.View(me), **wish):
-        more = {"score": round(data.get("score") or 0, 1), "keywords": data.get("keywords", [])[:8]}
-        out.append(_brief(card) | more | {"plot": data["overview"][:160]})
+        more = {"score": round(data.get("score") or 0, 1), "keywords": data.get("keywords", [])[:6]}
+        out.append(_brief(card) | more | {"plot": data["overview"][:140]})
     return out
 
 
@@ -88,7 +88,11 @@ def get_title(me: dict, title: str) -> Any:
 def whats_next(me: dict) -> Any:
     h = home.home(me)
     return {
-        "next": [n | {"title": _brief(n["title"])} for n in h["next"]],
+        "next": [
+            {k: v for k, v in n.items() if k != "left"}
+            | {"title": _brief(n["title"]), "unseen_episodes": n["left"]}
+            for n in h["next"]
+        ],  # fmt: skip
         "tonight": [t | {"title": _brief(t["title"])} for t in h["tonight"]],
     }
 
