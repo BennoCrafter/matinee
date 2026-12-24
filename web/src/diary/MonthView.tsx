@@ -12,7 +12,7 @@ import { imageUrl } from "../ui/Poster";
 import { Timeline } from "./Timeline";
 
 // kept while you look at a title and come back
-const [month, setMonth] = createSignal(today().slice(0, 7));
+export const [month, setMonth] = createSignal(today().slice(0, 7));
 
 export function MonthView(props: { user?: number }) {
   return (

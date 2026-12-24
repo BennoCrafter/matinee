@@ -1,6 +1,6 @@
 import { For, Show } from "solid-js";
 import { Timeline } from "../diary/Timeline";
-import { episodeCode } from "../lib/format";
+import { episodeCode, today } from "../lib/format";
 import { t } from "../lib/i18n";
 import { useLoad } from "../lib/load";
 import type { UpNext } from "../lib/types";
@@ -22,6 +22,8 @@ export function StartPage() {
     if (empty()) return t("Hello, {name}", { name: me().name });
     return home.data?.next.length === 0 ? t("Start") : t("Up next");
   };
+  const year = () => today().slice(0, 4);
+  const recap = () => today().slice(5, 7) === "12" && home.data?.recent.some((e) => e.date?.startsWith(year()));
   return (
     <>
       <header class="page-top">
@@ -31,6 +33,15 @@ export function StartPage() {
         </a>
       </header>
       <InlineSearch />
+      <Show when={recap()}>
+        <a class="recap-link" href={`/recap/${year()}`}>
+          <Icon name="play" />
+          <span>
+            <strong>{t("Your {year}", { year: year() })}</strong>
+            {t("A look back at what you've watched.")}
+          </span>
+        </a>
+      </Show>
       <Loaded from={home} waiting={<Waiting />}>
         {(data) => (
           <Show when={!empty()} fallback={<Welcome />}>

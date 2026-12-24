@@ -1,5 +1,5 @@
 // The server's JSON API, see docs/api.md.
-import type { Account, Ai, AiChange, AiModel, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Settings, Status, Title, Token, User } from "./types";
+import type { Account, Ai, AiChange, AiModel, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, Listed, Me, Meta, Plugin, Recap, Settings, Status, Title, Token, User, Year } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -84,6 +84,9 @@ export const api = {
   rate: (id: string, rating: number | null, season?: number) => post<{ entry: Entry }>(`titles/${id}/rating`, { rating, season }),
 
   diary: (query: { before?: string; user?: number; month?: string }) => get<DiaryPage>("diary", query),
+  year: (year: number, user?: number) => get<Year>(`diary/${year}`, { user }),
+  recap: (year: number) => get<Recap>(`recap/${year}`),
+  recapMusic: async () => (await send("GET", "recap/music")).blob(),
   log: (input: LogInput) => post<{ entry: Entry; missed: number }>("log", input),
   editEntry: (id: number, patch: EntryEdit) => post<Entry>(`entries/${id}`, patch),
   deleteEntry: (id: number) => call("DELETE", `entries/${id}`),

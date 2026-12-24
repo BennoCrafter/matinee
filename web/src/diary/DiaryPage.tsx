@@ -1,4 +1,4 @@
-import { createSignal, For, onSettled, Show, untrack } from "solid-js";
+import { createSignal, For, Match, onSettled, Show, Switch, untrack } from "solid-js";
 import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { createLoad, type Load, useLoad } from "../lib/load";
@@ -8,12 +8,13 @@ import { notify } from "../ui/Capsule";
 import { Chip } from "../ui/Chip";
 import { Loaded } from "../ui/Loaded";
 import { Segmented } from "../ui/Segmented";
-import { MonthView } from "./MonthView";
+import { MonthView, setMonth } from "./MonthView";
 import { Timeline } from "./Timeline";
+import { YearView } from "./YearView";
 
 const users = createLoad(api.users);
 // kept while you look at a title and come back
-const [view, setView] = createSignal<"timeline" | "month">("timeline");
+const [view, setView] = createSignal<"timeline" | "month" | "year">("timeline");
 const [reader, setReader] = createSignal<number | undefined>(undefined);
 
 export function DiaryPage() {
@@ -31,6 +32,7 @@ export function DiaryPage() {
           options={[
             { value: "timeline", label: t("Timeline") },
             { value: "month", label: t("Calendar") },
+            { value: "year", label: t("Year") },
           ]}
         />
       </header>
@@ -48,10 +50,20 @@ export function DiaryPage() {
 }
 
 function Pages(props: { view: string; user?: number }) {
+  const openMonth = (month: string) => {
+    setMonth(month);
+    setView("month");
+    window.scrollTo(0, 0);
+  };
   return (
-    <Show when={props.view === "month"} fallback={<Endless user={props.user} />}>
-      <MonthView user={props.user} />
-    </Show>
+    <Switch fallback={<Endless user={props.user} />}>
+      <Match when={props.view === "month"}>
+        <MonthView user={props.user} />
+      </Match>
+      <Match when={props.view === "year"}>
+        <YearView user={props.user} onMonth={openMonth} />
+      </Match>
+    </Switch>
   );
 }
 

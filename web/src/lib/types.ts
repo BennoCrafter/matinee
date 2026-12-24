@@ -131,6 +131,31 @@ export type Home = { next: UpNext[]; tonight: Suggestion[]; can_choose: boolean;
 export type Listed = { title: Card; mine: boolean; shared: boolean; added: string };
 export type DiaryPage = { entries: Entry[]; next: string | null };
 
+export type Year = { year: number; days: Record<string, number>; years: number[] };
+type Dated = { title: Card; date: string };
+export type Recap = {
+  year: number;
+  so_far: boolean;
+  films: number;
+  shows: number;
+  episodes: number;
+  minutes: number;
+  months: number[];
+  top: { title: Card; rating: number }[];
+  genres: { name: string; count: number }[];
+  moods: { emoji: string; count: number }[];
+  /** favourite in the first and in the second half, null when it stayed the same */
+  change: { genre: [string, string] | null; mood: [string, string] | null };
+  busiest: { date: string; count: number; titles: Card[] } | null;
+  streak: { days: number; from: string; to: string } | null;
+  show: { title: Card; episodes: number; minutes: number } | null;
+  longest: { title: Card; minutes: number } | null;
+  first: Dated;
+  last: Dated;
+  people: { name: string; photo: string | null; titles: string[] }[];
+  quote: (Dated & { text: string }) | null;
+};
+
 export type Source = { source: string; label: string; description: string; ready: boolean };
 export type Provider = { id: number; name: string; logo: string | null };
 export type Meta = {

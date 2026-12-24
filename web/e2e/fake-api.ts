@@ -1,6 +1,6 @@
 // docs/api.md in memory, with invented titles. The dev server (FAKE=1) and the Playwright tests answer from here.
 import themes from "./themes.json" with { type: "json" };
-import type { Ai, AiModel, Card, Entry, Episode, Import, Listed, Me, Offer, Plugin, Season, Settings, Title } from "../src/lib/types";
+import type { Ai, AiModel, Card, Entry, Episode, Import, Listed, Me, Offer, Plugin, Recap, Season, Settings, Title } from "../src/lib/types";
 
 /** lines: JSON lines that arrive one after the other */
 export type Answer = { status: number; body?: unknown; lines?: unknown[] };
@@ -138,6 +138,21 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
     cast: [{ name: "Mira Falk", role: "Ada", photo: null }, { name: "Jonas Reet", role: "The Keeper", photo: null }, { name: "Ilse Brandt", role: "Harbour Master", photo: null }],
     rating: s.seasons ? rated(s.id, null) : null, seasons: seasonsOf(s), next: unseen(s)[0] ?? null, offers: s.offers, entries: sorted(1).filter((e) => e.title_id === s.id).map(full),
   });
+  const pick = (x: string) => card(seedOf(x) as Seed);
+  // made up as a whole: the sums are the Python server's work
+  const recap = (year: number): Recap => ({
+    year, so_far: year === new Date().getFullYear(), films: 84, shows: 6, episodes: 52, minutes: 11_940, months: [6, 9, 12, 5, 8, 3, 2, 7, 11, 34, 21, 18],
+    top: [["movie-12", 10], ["tv-1", 9], ["movie-10", 9], ["movie-14", 8], ["movie-13", 8]].map(([x, rating]) => ({ title: pick(x as string), rating: rating as number })),
+    genres: [["Drama", 31], ["Science Fiction", 22], ["Comedy", 14], ["Thriller", 9], ["Romance", 4]].map(([name, count]) => ({ name: name as string, count: count as number })),
+    moods: [["🥰", 19], ["😂", 14], ["🤔", 8], ["😭", 5], ["🤯", 2]].map(([emoji, count]) => ({ emoji: emoji as string, count: count as number })),
+    change: { genre: ["Comedy", "Drama"], mood: ["😂", "🥰"] },
+    busiest: { date: `${year}-10-18`, count: 7, titles: ["tv-1", "movie-14", "movie-11"].map(pick) },
+    streak: { days: 16, from: `${year}-10-09`, to: `${year}-10-24` },
+    show: { title: pick("tv-1"), episodes: 31, minutes: 1488 }, longest: { title: pick("movie-13"), minutes: 191 },
+    first: { title: pick("movie-14"), date: `${year}-01-02` }, last: { title: pick("movie-11"), date: `${year}-12-20` },
+    people: ["Mira Falk", "Jonas Reet", "Ilse Brandt"].map((name, i) => ({ name, photo: null, titles: ["The Lighthouse Shift", "Snow on Mars", "A Quiet Harbour", "Marzipan Heist"].slice(i) })).filter((p) => p.titles.length > 1),
+    quote: { text: "The last reel broke my heart, in a good way.", title: pick("movie-12"), date: `${year}-11-06` },
+  });
   const touched = (e: Row) => e.rating !== null || e.moods.length || e.note || e.tags.length || Object.values(e.fields).some(Boolean);
 
   const ok = (body: unknown = {}): Answer => ({ status: 200, body });
@@ -238,6 +253,14 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       const from = Number(q.get("before") ?? 0);
       return ok({ entries: rows.slice(from, from + 50).map(full), next: rows.length > from + 50 ? String(from + 50) : null });
     }
+    if (head === "diary") {
+      const dated = sorted(Number(q.get("user") ?? 1)).flatMap((e) => e.date ?? []);
+      const days: Record<string, number> = {};
+      for (const d of dated) if (d.startsWith(id)) days[d] = (days[d] ?? 0) + 1;
+      return ok({ year: Number(id), days, years: [...new Set(dated.map((d) => Number(d.slice(0, 4))))] });
+    }
+    if (path === "recap/music") return ok();
+    if (head === "recap") return entries.some((e) => e.user === 1 && e.date?.startsWith(id)) ? ok(recap(Number(id))) : fail(404, "Your diary has nothing for this year");
     if (path === "log") {
       const s = seedOf(body.title) as Seed;
       const earlier = unseen(s).filter((e) => body.episode === undefined ? body.season === undefined || e.season === body.season : e.season < body.season || (e.season === body.season && e.episode < body.episode));

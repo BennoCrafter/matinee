@@ -4,6 +4,7 @@ import { DiaryPage } from "./diary/DiaryPage";
 import { lang, t } from "./lib/i18n";
 import { path, titleId } from "./lib/router";
 import { applyTheme } from "./lib/theme";
+import { RecapPage } from "./recap/RecapPage";
 import { SettingsPage } from "./settings/SettingsPage";
 import { Shell } from "./shell/Shell";
 import { SignIn } from "./shell/SignIn";
@@ -46,6 +47,7 @@ export function App() {
 }
 
 function Pages() {
+  const year = () => path().match(/^\/recap\/(\d{4})$/)?.[1];
   const section = () => path().match(/^\/settings(?:\/([a-z]*))?$/);
   return (
     <Switch fallback={<NotFound />}>
@@ -63,6 +65,13 @@ function Pages() {
         <Safe>
           <DiaryPage />
         </Safe>
+      </Match>
+      <Match keyed when={year()}>
+        {(y) => (
+          <Safe>
+            <RecapPage year={Number(y)} />
+          </Safe>
+        )}
       </Match>
       <Match keyed when={titleId(path())}>
         {(id) => (

@@ -260,3 +260,20 @@ test("the suggestions are chosen again on request and at the time of the setting
   await clock.blur();
   await saved;
 });
+
+test("the year leads to its months and to the recap", async ({ page, open }) => {
+  const year = new Date().getFullYear();
+  await open("/diary");
+  await page.getByRole("radio", { name: "Year" }).check({ force: true });
+  await page.getByRole("link", { name: `Your ${year}` }).click();
+  const story = page.getByRole("dialog", { name: `Your ${year}` });
+  await expect(story.getByText("Here's what you've watched so far.")).toBeAttached();
+  await story.getByRole("button", { name: "Next screen" }).click();
+  await expect(story.getByText("199 hours")).toBeAttached();
+  await page.keyboard.press("ArrowLeft");
+  await expect(story.getByRole("button", { name: "Previous screen" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(story).toHaveCount(0);
+  await page.getByRole("button", { name: /^January/ }).click();
+  await expect(page.getByRole("heading", { name: `January ${year}` })).toBeVisible();
+});

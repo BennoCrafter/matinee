@@ -14,6 +14,7 @@ export const deServer: Record<string, string> = {
   "matinee is already set up": "matinee ist schon eingerichtet",
   "Only an admin can do this": "Das kann nur ein Admin",
   "You can't delete yourself": "Du kannst dich nicht selbst löschen",
+  "Your diary has nothing for this year": "In deinem Tagebuch steht nichts aus diesem Jahr",
   "This diary is private": "Dieses Tagebuch ist privat",
   "Put something on your watchlist or rate a few titles first": "Merk dir zuerst etwas auf der Watchlist oder bewerte ein paar Titel",
   "The language model is switched off": "Das Sprachmodell ist ausgeschaltet",

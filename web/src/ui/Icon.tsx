@@ -22,6 +22,9 @@ const PATHS = {
   minus: () => <path d="M6 12h12" />,
   open: () => <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
   gear: () => <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" /><circle cx="12" cy="12" r="6.8" /></>,
+  share: () => <path d="M12 15V4M7.5 8L12 3.5 16.5 8M5 12.5V20h14v-7.5" />,
+  sound: () => <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12" />,
+  muted: () => <path d="M4 9.5v5h3.5L12 19V5L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" />,
 } satisfies Record<string, () => JSX.Element>;
 
 export type IconName = keyof typeof PATHS;
