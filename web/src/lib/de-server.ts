@@ -98,6 +98,7 @@ export const deServer: Record<string, string> = {
   "The language model doesn't know this address or model": "Diese Adresse oder dieses Modell gibt es beim Sprachmodell nicht",
   "The language model gave no usable answer": "Das Sprachmodell hat keine brauchbare Antwort gegeben",
   "The language model needs an address and a model": "Das Sprachmodell braucht eine Adresse und ein Modell",
+  "There is no rating to remove": "Es gibt keine Bewertung zum Entfernen",
   "There is no language model for this": "Dafür gibt es kein Sprachmodell",
   "Say what you feel like": "Schreib, worauf du Lust hast",
   "Watched with": "Mit wem",

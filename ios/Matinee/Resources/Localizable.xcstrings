@@ -5018,6 +5018,17 @@
           }
         }
       }
+    },
+    "There is no rating to remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gibt keine Bewertung zum Entfernen"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
