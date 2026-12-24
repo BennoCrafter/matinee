@@ -128,6 +128,7 @@ struct Themes {
         }
         #expect(p.onAccent.light.contrast(with: p.accent.light) >= 4.5)
         #expect(p.onAccent.dark.contrast(with: p.accent.dark) >= 4.5)
+        isClearlyOn(p.control)
         if let seed = OKLCH(hex: hex) {
             // The ends of the range the moving background uses.
             for (light, dark) in [(0.89, 0.16), (0.95, 0.30)] {
@@ -136,6 +137,76 @@ struct Themes {
                 #expect(p.accent.light.contrast(with: seed.with(l: light, maxC: 0.075)) >= 4.5)
             }
         }
+    }
+
+    /// A switch that is on must not look like one that is off or disabled.
+    private func isClearlyOn(_ shade: Palette.Shade) {
+        for color in [shade.light, shade.dark] {
+            #expect(color.contrast(with: OKLCH(l: 1, c: 0, h: 0)) >= 2.2)
+            let rgb = color.rgb
+            #expect(rgb.max() - rgb.min() > 0.2)
+        }
+    }
+
+    @Test func serverThemesKeepTheirExactColours() throws {
+        let colors = ##"{"bg": "#eff1f5", "card": "#ffffff", "fg": "#4c4f69", "muted": "#5c5f77", "line": "#ccd0da", "control": "#7c7f93", "accent": "#af3a03", "on_accent": "#ffffff"}"##
+        let dark = colors.replacing("#af3a03", with: "#ebbcba")
+        let theme = try JSONDecoder().decode(Meta.Theme.self, from: Data("{\"name\": \"x\", \"label\": \"X\", \"light\": \(colors), \"dark\": \(dark)}".utf8))
+        let palette = Palette(theme)
+        for (shade, hex) in [(palette.background, 0xEFF1F5), (palette.text, 0x4C4F69), (palette.accent, 0xAF3A03)] {
+            let rgb = shade.light.rgb * 255
+            #expect(abs(rgb.x - Double(hex >> 16)) < 1.5 && abs(rgb.y - Double(hex >> 8 & 255)) < 1.5 && abs(rgb.z - Double(hex & 255)) < 1.5)
+        }
+        isClearlyOn(palette.control)
+        #expect(palette.control.light == palette.accent.light)
+        #expect(try JSONDecoder().decode(Look.self, from: JSONEncoder().encode(Look(palette: palette, mode: .dark))).palette == palette)
+    }
+}
+
+struct PosterSizes {
+    @Test func pinch() {
+        #expect(PosterSize.step(from: 2, magnification: 1) == 2)
+        #expect(PosterSize.step(from: 2, magnification: 1.4) == 3)
+        #expect(PosterSize.step(from: 2, magnification: 0.7) == 1)
+        #expect(PosterSize.step(from: 2, magnification: 9) == 4)
+        #expect(PosterSize.step(from: 2, magnification: 0) == 0)
+    }
+}
+
+struct Servers {
+    @Test func subnet() {
+        let hosts = hostsToAsk(address: 0xC0A8_B217, mask: 0xFFFF_FF00)
+        #expect(hosts.count == 254 && hosts.first == "192.168.178.1" && hosts.last == "192.168.178.254")
+        #expect(hostsToAsk(address: 0x0A00_0517, mask: 0xFFFF_0000).first == "10.0.5.1")
+        #expect(hostsToAsk(address: 0x0A00_0005, mask: 0xFFFF_FFFC) == ["10.0.0.5", "10.0.0.6"])
+        #expect(hostsToAsk(address: 0x0A00_0005, mask: 0xFFFF_FFFF).isEmpty)
+    }
+
+    @Test func typedAddresses() {
+        #expect(serverURLs(from: " minibob ").map(\.absoluteString) == ["http://minibob:8017", "https://minibob", "http://minibob"])
+        #expect(serverURLs(from: "192.168.1.20:9000/").map(\.absoluteString) == ["http://192.168.1.20:9000"])
+        #expect(serverURLs(from: "https://films.example.org").map(\.absoluteString) == ["https://films.example.org"])
+        #expect(serverURLs(from: "ftp://minibob").isEmpty && serverURLs(from: " ").isEmpty)
+    }
+
+    @Test func onlyMatineeCounts() {
+        let url = URL(string: "http://10.0.0.5:8017")!
+        #expect(FoundServer(url: url, status: Data(#"{"version": "1", "setup": true, "me": null}"#.utf8))?.setup == true)
+        #expect(FoundServer(url: url, status: Data(#"{"version": "1", "setup": false}"#.utf8)) == nil)
+        #expect(FoundServer(url: url, status: Data("<html>".utf8)) == nil)
+    }
+}
+
+struct ChatLines {
+    private func line(_ json: String) throws -> Chat.Line { try JSONDecoder().decode(Chat.Line.self, from: Data(json.utf8)) }
+
+    @Test func kinds() throws {
+        guard case .step(let step) = try line(#"{"type": "step", "id": 2, "tool": "search", "text": "Looks", "state": "done", "detail": "", "found": 3, "titles": [{"id": "tv-1", "title": "A", "year": null, "poster": null}], "seconds": 1.5}"#)
+        else { Issue.record("not a step"); return }
+        #expect(step.id == 2 && step.found == 3 && step.titles?.count == 1)
+        guard case .answer(let answer) = try line(#"{"type": "answer", "text": "Hi", "titles": []}"#) else { Issue.record("not an answer"); return }
+        #expect(answer.text == "Hi" && answer.model == nil)
+        guard case .unknown = try line(#"{"type": "status", "text": "older"}"#) else { Issue.record("not unknown"); return }
     }
 }
 

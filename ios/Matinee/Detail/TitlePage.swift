@@ -9,20 +9,14 @@ struct TitlePage: View {
     @State private var artwork: Artwork?
     @State private var failure: Failure?
     @State private var flow = LogFlow()
+    @State private var wide = false
 
     var body: some View {
         let layout = session.me?.settings.detail ?? .poster
         ScrollView {
-            VStack(alignment: .leading, spacing: layout == .compact ? 24 : 32) {
-                TitleHeader(card: current, title: title, layout: layout)
-                if let title {
-                    sections(title, layout).padding(.horizontal, 20)
-                } else {
-                    LoadingOrFailed(failure: failure)
-                }
-            }
-            .padding(.bottom, 32)
+            TitleContent(card: current, title: title, layout: layout, failure: failure, wide: wide)
         }
+        .onWide(740) { wide = $0 }
         .ignoresSafeArea(edges: layout == .stage ? .top : [])
         .background { ArtworkBackground(artwork: artwork) }
         .themed(artwork?.palette ?? appPalette)
@@ -46,18 +40,6 @@ struct TitlePage: View {
 
     private var current: Card { title?.card ?? card }
 
-    @ViewBuilder private func sections(_ title: Title, _ layout: Settings.Detail) -> some View {
-        StaleNote(failure: failure)
-        // The poster page starts with what is yours, the stage with what it is about.
-        if layout == .stage { Overview(title: title) }
-        OffersSection(offers: title.offers)
-        if card.kind == .tv { EpisodesSection(title: title) }
-        if !title.entries.isEmpty { EntriesSection(entries: title.entries) }
-        if card.kind == .tv { ShowRating(id: card.id, rating: title.rating) }
-        if layout != .stage { Overview(title: title) }
-        CastSection(cast: title.cast)
-    }
-
     private func load() async {
         do {
             let fresh: Title = try await session.get("titles/\(card.id)")
@@ -66,6 +48,63 @@ struct TitlePage: View {
         } catch {
             if !error.isCancellation { failure = Failure(error) { Task { await load() } } }
         }
+    }
+}
+
+/// Everything on the page, in the order the layout wants it. The settings show it small.
+struct TitleContent: View {
+    var card: Card
+    var title: Title?
+    var layout: Settings.Detail
+    var failure: Failure?
+    /// Only the parts that differ between the layouts.
+    var brief = false
+    var wide = false
+
+    var body: some View {
+        if wide, layout == .poster {
+            HStack(alignment: .top, spacing: 40) {
+                Poster(card: card, radius: 20).frame(width: 290).shadow(color: .black.opacity(0.28), radius: 22, y: 12)
+                VStack(alignment: .leading, spacing: 32) {
+                    TitleHeader(card: card, title: title, layout: layout, wide: true).padding(.horizontal, 20)
+                    parts
+                }
+                .frame(maxWidth: 680, alignment: .leading)
+            }
+            .padding(.leading, 40).padding(.trailing, 20).padding(.vertical, 24)
+            .frame(maxWidth: .infinity)
+        } else {
+            VStack(alignment: .leading, spacing: layout == .compact ? 24 : 32) {
+                TitleHeader(card: card, title: title, layout: layout, wide: wide)
+                parts.frame(maxWidth: wide ? 760 : .infinity).frame(maxWidth: .infinity)
+            }
+            .padding(.bottom, 32)
+        }
+    }
+
+    private var parts: some View {
+        VStack(alignment: .leading, spacing: layout == .compact ? 24 : 32) {
+            if let title {
+                Group {
+                    if !brief { StaleNote(failure: failure) }
+                    // The poster page starts with what is yours, the stage with what it is about.
+                    if layout == .stage { Overview(title: title) }
+                    OffersSection(offers: brief ? Array(title.offers.prefix(2)) : title.offers)
+                    if !brief { yours(title) }
+                    if layout != .stage { Overview(title: title) }
+                    if !brief { CastSection(cast: title.cast) }
+                }
+                .padding(.horizontal, 20)
+            } else {
+                LoadingOrFailed(failure: failure)
+            }
+        }
+    }
+
+    @ViewBuilder private func yours(_ title: Title) -> some View {
+        if card.kind == .tv { EpisodesSection(title: title) }
+        if !title.entries.isEmpty { EntriesSection(entries: title.entries) }
+        if card.kind == .tv { ShowRating(id: card.id, rating: title.rating) }
     }
 }
 

@@ -16,27 +16,64 @@ final class Chat {
         var mine: Bool
         var text: String
         var picks: [Pick] = []
+        var steps: [Step] = []
+        var model: String?
+        var seconds: Double?
 
         var body: [String: Any] {
             mine ? ["role": "user", "text": text] : ["role": "assistant", "text": text, "titles": picks.map(\.id)]
         }
     }
 
-    /// One line of the answer.
-    nonisolated struct Line: Decodable, Sendable {
-        var type: String
-        var text: String?
-        var error: String?
+    /// One thing the model does to find an answer.
+    nonisolated struct Step: Decodable, Equatable, Identifiable, Sendable {
+        struct Found: Decodable, Equatable, Identifiable, Sendable {
+            var id: String
+            var title: String
+            var poster: String?
+        }
+
+        var id: Int
+        var text: String
+        var state: String
+        var detail: String?
+        var found: Int?
+        var titles: [Found]?
+    }
+
+    nonisolated struct Answer: Decodable, Sendable {
+        var text: String
         var titles: [Pick]?
+        var model: String?
+        var seconds: Double?
+    }
+
+    /// One line of the stream.
+    nonisolated enum Line: Decodable, Sendable {
+        case step(Step), answer(Answer), error(String), unknown
+
+        private enum Key: CodingKey { case type, error }
+
+        init(from decoder: any Decoder) throws {
+            let line = try decoder.container(keyedBy: Key.self)
+            switch try line.decode(String.self, forKey: .type) {
+            case "step": self = .step(try Step(from: decoder))
+            case "answer": self = .answer(try Answer(from: decoder))
+            case "error": self = .error(try line.decode(String.self, forKey: .error))
+            default: self = .unknown
+            }
+        }
     }
 
     private(set) var messages: [Message] = []
-    /// What the model is doing right now.
-    private(set) var status: String?
+    /// What the model did for the last question so far.
+    private(set) var steps: [Step] = []
     private(set) var failure: Failure?
     private(set) var isAsking = false
-    /// Its sheet is in front of the tabs.
     var isOpen = false
+    /// Beside the tabs instead of in front of them.
+    var isPanel = false
+    var coversTabs: Bool { isOpen && !isPanel }
     @ObservationIgnored private var task: Task<Void, Never>?
 
     /// The last question has no answer, because of an error or the stop button.
@@ -51,7 +88,7 @@ final class Chat {
         guard !isAsking, messages.last?.mine == true else { return }
         isAsking = true
         failure = nil
-        status = nil
+        steps = []
         task = Task {
             do {
                 // The server reads no more than this.
@@ -63,6 +100,7 @@ final class Chat {
                 // A stopped question may already have made room for the next one.
                 guard !Task.isCancelled else { return }
                 failure = Failure(error)
+                steps.removeAll { $0.state == "running" }
             }
             isAsking = false
         }
@@ -70,12 +108,15 @@ final class Chat {
 
     private func answer(to messages: [[String: Any]], in session: Session) async throws -> Message {
         for try await text in try await session.lines("chat", ["messages": messages]) where !text.isEmpty {
-            let line = try JSONDecoder().decode(Line.self, from: Data(text.utf8))
-            switch line.type {
-            case "answer": return Message(mine: false, text: line.text ?? "", picks: line.titles ?? [])
-            case "error": throw APIError(status: 502, message: line.error ?? "Something went wrong")
-            case "status": if !Task.isCancelled { status = line.text }
-            default: break
+            switch try JSONDecoder().decode(Line.self, from: Data(text.utf8)) {
+            case .step(let step):
+                guard !Task.isCancelled else { break }
+                if let i = steps.firstIndex(where: { $0.id == step.id }) { steps[i] = step } else { steps.append(step) }
+            case .answer(let answer):
+                return Message(
+                    mine: false, text: answer.text, picks: answer.titles ?? [], steps: steps, model: answer.model, seconds: answer.seconds)
+            case .error(let error): throw APIError(status: 502, message: error)
+            case .unknown: break
             }
         }
         // The connection ended before the answer.
@@ -85,11 +126,13 @@ final class Chat {
     func stop() {
         task?.cancel()
         isAsking = false
+        steps.removeAll { $0.state == "running" }
     }
 
     func reset() {
         stop()
         messages = []
+        steps = []
         failure = nil
     }
 

@@ -37,6 +37,7 @@ struct SearchPage: View {
                     }
                 }
             }
+            .readable()
             .scrollDismissesKeyboard(.immediately)
             .navigationTitle("Search")
             .toolbarTitleDisplayMode(.inlineLarge)

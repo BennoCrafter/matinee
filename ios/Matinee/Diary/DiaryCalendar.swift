@@ -31,6 +31,7 @@ struct DiaryCalendar: View {
             }
             .padding(.horizontal, 20).padding(.bottom, ChatButton.room)
         }
+        .readable(640)
         .swipeActionsContainer()
         .task(id: Load(month: month, revision: session.revision)) { await load() }
     }

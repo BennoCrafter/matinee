@@ -7,6 +7,9 @@ struct WatchlistPage: View {
     @State private var saved: [Saved]?
     @State private var failure: Failure?
     @State private var filter = WatchlistFilter()
+    @AppStorage("posterSize") private var size = PosterSize.standard
+    /// The size a pinch started from.
+    @State private var pinched: Int?
 
     var body: some View {
         TitleStack {
@@ -25,10 +28,36 @@ struct WatchlistPage: View {
             .background(palette.background.color, ignoresSafeAreaEdges: .all)
             .navigationTitle("Watchlist")
             .toolbarTitleDisplayMode(.inlineLarge)
+            .toolbar {
+                Menu("Poster size", systemImage: "square.grid.2x2") {
+                    Button("Larger posters", systemImage: "plus.magnifyingglass") { resize(size + 1) }
+                        .keyboardShortcut("+").disabled(size == PosterSize.widths.count - 1)
+                    Button("Smaller posters", systemImage: "minus.magnifyingglass") { resize(size - 1) }
+                        .keyboardShortcut("-").disabled(size == 0)
+                }
+                .menuActionDismissBehavior(.disabled)
+            }
+            .simultaneousGesture(pinch)
+            .sensoryFeedback(.selection, trigger: size)
             .refreshable { await load() }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
             .task(id: session.revision) { await load() }
         }
+    }
+
+    private func resize(_ new: Int) {
+        withAnimation(.snappy) { size = min(max(new, 0), PosterSize.widths.count - 1) }
+    }
+
+    private var pinch: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                let start = pinched ?? size
+                pinched = start
+                let new = PosterSize.step(from: start, magnification: value.magnification)
+                if new != size { resize(new) }
+            }
+            .onEnded { _ in pinched = nil }
     }
 
     private var filterBar: some View {
@@ -63,8 +92,8 @@ struct WatchlistPage: View {
                 Button("Show everything") { filter = .init() }.buttonStyle(.glass)
             }
         } else {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 240 : 150), spacing: 16, alignment: .top)], spacing: 22) {
-                ForEach(saved) { SavedCell(saved: $0) }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: PosterSize.widths[min(max(size, 0), PosterSize.widths.count - 1)] * (typeSize.isAccessibilitySize ? 1.5 : 1)), spacing: size < 2 ? 12 : 16, alignment: .top)], spacing: 22) {
+                ForEach(saved) { SavedCell(saved: $0, small: size < 2) }
             }
             .padding(.horizontal, 20)
             .animation(.default, value: filter)
@@ -80,6 +109,17 @@ struct WatchlistPage: View {
         } catch {
             if !error.isCancellation { failure = Failure(error) { Task { await load() } } }
         }
+    }
+}
+
+nonisolated enum PosterSize {
+    /// The narrowest a poster gets in each step.
+    static let widths: [CGFloat] = [76, 104, 150, 200, 300]
+    static let standard = 2
+
+    static func step(from start: Int, magnification: CGFloat) -> Int {
+        let steps = (log(max(magnification, 0.01)) / log(1.35)).rounded()
+        return min(max(start + Int(steps), 0), widths.count - 1)
     }
 }
 
@@ -109,6 +149,7 @@ private struct FilterStyle: ToggleStyle {
 
 private struct SavedCell: View {
     var saved: Saved
+    var small: Bool
     @Environment(Session.self) private var session
     @Environment(\.zoom) private var zoom
     @Environment(\.openURL) private var openURL
@@ -120,9 +161,9 @@ private struct SavedCell: View {
             VStack(alignment: .leading, spacing: 8) {
                 Poster(card: card).zoomSource(route, zoom)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(card.title).font(.headline).lineLimit(2)
-                    if let watch = card.watch, watch.mine { OfferLine(offer: watch).font(.subheadline).foregroundStyle(.muted) }
-                    if saved.shared { Label("Shared", systemImage: "person.2").font(.footnote).foregroundStyle(.muted) }
+                    Text(card.title).font(small ? .caption.weight(.semibold) : .headline).lineLimit(2)
+                    if !small, let watch = card.watch, watch.mine { OfferLine(offer: watch).font(.subheadline).foregroundStyle(.muted) }
+                    if saved.shared, !small { Label("Shared", systemImage: "person.2").font(.footnote).foregroundStyle(.muted) }
                 }
             }
             .contentShape(.rect)

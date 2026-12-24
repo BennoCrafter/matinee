@@ -110,6 +110,16 @@
         }
       }
     },
+    "%lld found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gefunden"
+          }
+        }
+      }
+    },
     "%lld more" : {
       "localizations" : {
         "de" : {
@@ -136,6 +146,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld von %2$lld Folgen gesehen"
+          }
+        }
+      }
+    },
+    "%lld of %lld titles" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Titeln"
           }
         }
       }
@@ -179,6 +199,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Film wird in seinem Tagebucheintrag bewertet"
+          }
+        }
+      }
+    },
+    "A name or number like minibob or 192.168.1.20, or a whole address with https." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Name oder eine Nummer wie minibob oder 192.168.1.20, oder eine ganze Adresse mit https."
           }
         }
       }
@@ -231,6 +261,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eine Serie braucht Staffel und Folge"
+          }
+        }
+      }
+    },
+    "A small poster beside the title, more on one screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein kleines Poster neben dem Titel, mehr auf einen Blick."
+          }
+        }
+      }
+    },
+    "A wide picture on top, then what it is about." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oben ein breites Bild, dann worum es geht."
           }
         }
       }
@@ -367,7 +417,6 @@
       }
     },
     "Address" : {
-      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -418,12 +467,42 @@
         }
       }
     },
+    "Allow Local Network for matinee in Settings. An address on the internet works without it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube matinee in den Einstellungen „Lokales Netzwerk“. Eine Adresse im Internet geht auch ohne."
+          }
+        }
+      }
+    },
     "Already there" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schon vorhanden"
+          }
+        }
+      }
+    },
+    "Also what I have seen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch was ich schon gesehen habe"
+          }
+        }
+      }
+    },
+    "Always keep in mind" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer beachten"
           }
         }
       }
@@ -457,6 +536,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ärgerlich"
+          }
+        }
+      }
+    },
+    "Another colour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Farbe"
+          }
+        }
+      }
+    },
+    "Answered by %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beantwortet von %@"
           }
         }
       }
@@ -545,6 +644,16 @@
         }
       }
     },
+    "Automatic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch"
+          }
+        }
+      }
+    },
     "Because you liked %@" : {
       "localizations" : {
         "de" : {
@@ -562,6 +671,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zäh"
+          }
+        }
+      }
+    },
+    "Brightness" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helligkeit"
           }
         }
       }
@@ -637,6 +756,16 @@
         }
       }
     },
+    "Chat settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat-Einstellungen"
+          }
+        }
+      }
+    },
     "Choose the export" : {
       "localizations" : {
         "de" : {
@@ -673,6 +802,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kompakt"
+          }
+        }
+      }
+    },
+    "Connect" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden"
+          }
+        }
+      }
+    },
+    "Connect to the Wi-Fi of your server and search again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dich mit dem WLAN deines Servers und such noch mal."
           }
         }
       }
@@ -778,12 +927,12 @@
         }
       }
     },
-    "Create the first account. It can add the others later." : {
+    "Create the first account" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstelle das erste Konto. Damit kannst du später die anderen anlegen."
+            "value" : "Leg das erste Konto an"
           }
         }
       }
@@ -794,6 +943,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Erstellt am %@"
+          }
+        }
+      }
+    },
+    "Dark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dunkel"
           }
         }
       }
@@ -938,6 +1097,16 @@
         }
       }
     },
+    "Enter address by hand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse selbst eingeben"
+          }
+        }
+      }
+    },
     "Everyone has their own diary, watchlist and settings." : {
       "localizations" : {
         "de" : {
@@ -954,6 +1123,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle in deinem Haushalt, nie jemand von außen."
+          }
+        }
+      }
+    },
+    "Everything is on your own server." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles liegt auf deinem eigenen Server."
           }
         }
       }
@@ -988,16 +1167,6 @@
         }
       }
     },
-    "Films and shows, at home." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filme und Serien, bei dir zu Hause."
-          }
-        }
-      }
-    },
     "Films and shows, by title." : {
       "localizations" : {
         "de" : {
@@ -1008,12 +1177,42 @@
         }
       }
     },
-    "For tonight it gets titles, ratings and moods. In the chat it can also read your diary with its notes." : {
+    "Find a title" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Für heute Abend bekommt es Titel, Bewertungen und Stimmungen. Im Chat kann es auch dein Tagebuch mit den Notizen lesen."
+            "value" : "Titel finden"
+          }
+        }
+      }
+    },
+    "Find your server" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde deinen Server"
+          }
+        }
+      }
+    },
+    "For tonight it gets titles, ratings and moods, never notes or names." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für heute Abend bekommt es Titel, Bewertungen und Stimmungen, nie Notizen oder Namen."
+          }
+        }
+      }
+    },
+    "Found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gefunden"
           }
         }
       }
@@ -1061,12 +1260,22 @@
         }
       }
     },
-    "Good to see you." : {
+    "Go to" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schön, dass du da bist."
+            "value" : "Gehe zu"
+          }
+        }
+      }
+    },
+    "Good to see you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schön, dass du da bist"
           }
         }
       }
@@ -1122,6 +1331,16 @@
         }
       }
     },
+    "How I searched" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So habe ich gesucht"
+          }
+        }
+      }
+    },
     "Import from Letterboxd" : {
       "localizations" : {
         "de" : {
@@ -1162,12 +1381,62 @@
         }
       }
     },
+    "Is the server running, and is this device in the same Wi-Fi?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft der Server, und ist dieses Gerät im selben WLAN?"
+          }
+        }
+      }
+    },
+    "It can add the others later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es kann die anderen später hinzufügen."
+          }
+        }
+      }
+    },
     "It can read your diary and looks things up by itself. An answer can take a minute." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es kann dein Tagebuch lesen und schlägt selbst nach. Eine Antwort kann eine Minute dauern."
+          }
+        }
+      }
+    },
+    "It looks things up by itself. An answer can take a minute." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es schlägt selbst nach. Eine Antwort kann eine Minute dauern."
+          }
+        }
+      }
+    },
+    "It stays at home" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es bleibt zu Hause"
+          }
+        }
+      }
+    },
+    "It then knows your ratings, moods and notes. Without it, it only knows what you write." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kennt dann deine Bewertungen, Stimmungen und Notizen. Sonst weiß er nur, was du schreibst."
           }
         }
       }
@@ -1256,6 +1525,26 @@
         }
       }
     },
+    "Know what's next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter, wo du warst"
+          }
+        }
+      }
+    },
+    "Knows by meaning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kennt nach Bedeutung"
+          }
+        }
+      }
+    },
     "Language" : {
       "localizations" : {
         "de" : {
@@ -1286,6 +1575,16 @@
         }
       }
     },
+    "Larger posters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größere Poster"
+          }
+        }
+      }
+    },
     "Lately" : {
       "localizations" : {
         "de" : {
@@ -1303,6 +1602,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Damit findet der Chat Titel nach ihrem Inhalt, etwa embeddinggemma. Leer: Er sucht nur nach Fakten und Namen."
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hell"
           }
         }
       }
@@ -1347,12 +1656,32 @@
         }
       }
     },
+    "Log with one tap" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Tipp, und es ist drin"
+          }
+        }
+      }
+    },
     "Look" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aussehen"
+          }
+        }
+      }
+    },
+    "Looking around your network" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieht sich in deinem Netz um"
           }
         }
       }
@@ -1449,7 +1778,6 @@
       }
     },
     "Model" : {
-      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1531,16 +1859,6 @@
         }
       }
     },
-    "Neutral" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neutral"
-          }
-        }
-      }
-    },
     "New chat" : {
       "localizations" : {
         "de" : {
@@ -1561,6 +1879,16 @@
         }
       }
     },
+    "New, without accounts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu, noch ohne Konten"
+          }
+        }
+      }
+    },
     "Next episode seen" : {
       "localizations" : {
         "de" : {
@@ -1577,6 +1905,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nächster Monat"
+          }
+        }
+      }
+    },
+    "No Wi-Fi" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein WLAN"
           }
         }
       }
@@ -1607,6 +1945,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kein Film und keine Serie heißt so"
+          }
+        }
+      }
+    },
+    "No horror, we watch with kids" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Horror, wir schauen mit Kindern"
+          }
+        }
+      }
+    },
+    "No matinee found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein matinee gefunden"
           }
         }
       }
@@ -1762,6 +2120,16 @@
         }
       }
     },
+    "Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
+          }
+        }
+      }
+    },
     "Offline. This is how it looked last time." : {
       "localizations" : {
         "de" : {
@@ -1804,6 +2172,16 @@
         }
       }
     },
+    "On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An"
+          }
+        }
+      }
+    },
     "On letterboxd.com: Settings, Data, Export your data. Pick the zip file here. Importing it twice adds nothing twice." : {
       "localizations" : {
         "de" : {
@@ -1834,16 +2212,6 @@
         }
       }
     },
-    "One colour tints background, cards and buttons. Text stays readable on all of them." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eine Farbe tönt Hintergrund, Karten und Knöpfe. Text bleibt auf allen gut lesbar."
-          }
-        }
-      }
-    },
     "Only an admin can do this" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1865,12 +2233,32 @@
         }
       }
     },
+    "Only what I can watch now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur was ich jetzt schauen kann"
+          }
+        }
+      }
+    },
     "Open %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ öffnen"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
           }
         }
       }
@@ -1896,6 +2284,16 @@
         }
       }
     },
+    "Opens the title page" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet die Titelseite"
+          }
+        }
+      }
+    },
     "Orchid" : {
       "localizations" : {
         "de" : {
@@ -1916,12 +2314,32 @@
         }
       }
     },
+    "Other server" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer Server"
+          }
+        }
+      }
+    },
     "Others may read my diary" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Andere dürfen mein Tagebuch lesen"
+          }
+        }
+      }
+    },
+    "Own colour" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Farbe"
           }
         }
       }
@@ -1972,6 +2390,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plugins"
+          }
+        }
+      }
+    },
+    "Poster size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postergröße"
           }
         }
       }
@@ -2044,6 +2472,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewertungen, Stimmungen oder Notizen gingen verloren"
+          }
+        }
+      }
+    },
+    "Read my diary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Tagebuch lesen"
           }
         }
       }
@@ -2229,6 +2667,16 @@
         }
       }
     },
+    "Search again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch mal suchen"
+          }
+        }
+      }
+    },
     "Search by meaning is still being prepared, use discover instead" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2279,6 +2727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In magpie suchen"
+          }
+        }
+      }
+    },
+    "Search my network" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mein Netz durchsuchen"
           }
         }
       }
@@ -2445,6 +2903,16 @@
         }
       }
     },
+    "Show the chat button" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat-Knopf zeigen"
+          }
+        }
+      }
+    },
     "Shows" : {
       "localizations" : {
         "de" : {
@@ -2496,6 +2964,16 @@
         }
       }
     },
+    "Sign in with your matinee account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich mit deinem matinee-Konto an."
+          }
+        }
+      }
+    },
     "Sign out" : {
       "localizations" : {
         "de" : {
@@ -2522,6 +3000,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf diesem iPhone abmelden?"
+          }
+        }
+      }
+    },
+    "Smaller posters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleinere Poster"
           }
         }
       }
@@ -2628,6 +3116,16 @@
         }
       }
     },
+    "Suggestions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschläge"
+          }
+        }
+      }
+    },
     "Switched off" : {
       "localizations" : {
         "de" : {
@@ -2720,16 +3218,6 @@
         }
       }
     },
-    "The address matinee has in your home network." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Adresse von matinee in deinem Heimnetz."
-          }
-        }
-      }
-    },
     "The address must start with http:// or https://" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2737,6 +3225,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Adresse muss mit http:// oder https:// beginnen"
+          }
+        }
+      }
+    },
+    "The app may not look around" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App darf sich nicht umsehen"
           }
         }
       }
@@ -2796,6 +3294,16 @@
         }
       }
     },
+    "The films and shows of your household." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Filme und Serien deines Haushalts."
+          }
+        }
+      }
+    },
     "The first one that has a title becomes its watch button. Drag to change the order." : {
       "localizations" : {
         "de" : {
@@ -2835,6 +3343,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Sprachmodell braucht eine Adresse und ein Modell"
+          }
+        }
+      }
+    },
+    "The model answers everyone in your household." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell antwortet allen in deinem Haushalt."
           }
         }
       }
@@ -2893,6 +3411,16 @@
         }
       }
     },
+    "The poster in the middle, where to watch right below." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Poster in der Mitte, direkt darunter, wo es läuft."
+          }
+        }
+      }
+    },
     "The server sent something this app doesn't understand. Is one of them outdated?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2925,6 +3453,16 @@
         }
       }
     },
+    "Theme" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thema"
+          }
+        }
+      }
+    },
     "There is no aired episode left to watch" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2943,6 +3481,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dafür gibt es kein Sprachmodell"
+          }
+        }
+      }
+    },
+    "There is no matinee at this address" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dieser Adresse läuft kein matinee"
           }
         }
       }
@@ -3036,6 +3585,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diesen Eintrag gibt es nicht mehr"
+          }
+        }
+      }
+    },
+    "This is how the page of a film or show looks." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So sieht die Seite eines Films oder einer Serie aus."
           }
         }
       }
@@ -3142,6 +3701,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titelseite"
+          }
+        }
+      }
+    },
+    "Titles per answer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel pro Antwort"
           }
         }
       }
@@ -3295,16 +3864,6 @@
         }
       }
     },
-    "Use another server" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anderen Server nehmen"
-          }
-        }
-      }
-    },
     "Use another server?" : {
       "localizations" : {
         "de" : {
@@ -3321,6 +3880,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version"
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
           }
         }
       }
@@ -3498,6 +4067,16 @@
         }
       }
     },
+    "What you watched, how it was and with whom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was du geschaut hast, wie es war und mit wem."
+          }
+        }
+      }
+    },
     "Whatever uses it loses access at once." : {
       "localizations" : {
         "de" : {
@@ -3671,12 +4250,12 @@
         }
       }
     },
-    "Your own colour" : {
+    "Your next episode, and where a film is running." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine eigene Farbe"
+            "value" : "Deine nächste Folge, und wo ein Film läuft."
           }
         }
       }
@@ -3707,6 +4286,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Server kennt noch keine Dienste. Er braucht einen TMDB-Schlüssel, den ein Admin unter Plugins einträgt."
+          }
+        }
+      }
+    },
+    "Your server has no language model yet. An admin can set one up under Plugins." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Server hat noch kein Sprachmodell. Ein Admin kann eins unter Plugins einrichten."
           }
         }
       }
@@ -3816,6 +4405,17 @@
         }
       }
     },
+    "matinee may not use your local network. You can allow it in Settings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "matinee darf dein lokales Netzwerk nicht nutzen. Du kannst es in den Einstellungen erlauben."
+          }
+        }
+      }
+    },
     "matinee needs a TMDB key: Settings, Plugins, TMDB" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3823,6 +4423,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "matinee braucht einen TMDB-Schlüssel: Einstellungen, Plugins, TMDB"
+          }
+        }
+      }
+    },
+    "matinee runs on a computer in your home. To find it, the app has to look around your home network, and iOS asks you if it may." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "matinee läuft auf einem Computer bei dir zu Hause. Um ihn zu finden, muss sich die App in deinem Heimnetz umsehen, und iOS fragt dich, ob sie das darf."
           }
         }
       }

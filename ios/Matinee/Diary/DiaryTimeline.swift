@@ -47,6 +47,7 @@ struct DiaryTimeline: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .contentMargins(.bottom, ChatButton.room, for: .scrollContent)
+        .readable()
         .refreshable { await load() }
         .task(id: session.revision) { await load() }
     }

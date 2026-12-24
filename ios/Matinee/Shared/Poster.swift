@@ -2,22 +2,31 @@ import Kingfisher
 import SwiftUI
 
 struct Poster: View {
-    var card: Card
-    var size = ImageSize.w500
-    var radius: CGFloat = 14
+    var path: String?
+    var title: String
+    var size: ImageSize
+    var radius: CGFloat
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
+
+    init(path: String?, title: String, size: ImageSize = .w185, radius: CGFloat) {
+        (self.path, self.title, self.size, self.radius) = (path, title, size, radius)
+    }
+
+    init(card: Card, size: ImageSize = .w500, radius: CGFloat = 14) {
+        self.init(path: card.poster, title: card.title, size: size, radius: radius)
+    }
 
     var body: some View {
         Color.clear
             .aspectRatio(2 / 3, contentMode: .fit)
             .overlay {
-                if let url = session.image(card.poster, size) {
+                if let url = session.image(path, size) {
                     KFImage(url).placeholder { palette.line.color }.fade(duration: 0.2).resizable().scaledToFill()
                 } else {
                     ZStack {
                         palette.line.color
-                        Text(card.title).font(.caption.bold()).multilineTextAlignment(.center).minimumScaleFactor(0.5).padding(6)
+                        Text(title).font(.caption.bold()).multilineTextAlignment(.center).minimumScaleFactor(0.5).padding(6)
                     }
                 }
             }
@@ -42,12 +51,15 @@ struct Logo: View {
 /// A title page and the poster it grows out of. The same title can be on one page twice.
 struct Route: Hashable {
     var card: Card
-    var source: String
+    /// Nil when there is no poster to grow out of.
+    var source: String?
 
     init(_ card: Card, from place: String) {
         self.card = card
         source = place + card.id
     }
+
+    init(_ card: Card) { self.card = card }
 }
 
 extension EnvironmentValues {
@@ -56,23 +68,39 @@ extension EnvironmentValues {
 
 /// Every tab's stack: title pages open from any poster.
 struct TitleStack<Content: View>: View {
+    var inChat = false
     @ViewBuilder var content: Content
+    @Environment(Session.self) private var session
     @Namespace private var zoom
+    @State private var path: [Route] = []
+    @State private var isShown = false
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             content.navigationDestination(for: Route.self) { route in
-                TitlePage(card: route.card).navigationTransition(.zoom(sourceID: route.source, in: zoom))
+                if let source = route.source {
+                    TitlePage(card: route.card).navigationTransition(.zoom(sourceID: source, in: zoom))
+                } else {
+                    TitlePage(card: route.card)
+                }
             }
         }
         .environment(\.zoom, zoom)
+        .onAppear { isShown = true }
+        .onDisappear { isShown = false }
+        .onChange(of: session.opening) { _, card in
+            // Only the stack in front answers, and not when it shows this title already.
+            guard let card, isShown, inChat == session.chat.coversTabs else { return }
+            session.opening = nil
+            if path.last?.card.id != card.id { path.append(Route(card)) }
+        }
     }
 }
 
 extension View {
     @ViewBuilder func zoomSource(_ route: Route, _ zoom: Namespace.ID?, radius: CGFloat = 14) -> some View {
         if let zoom {
-            matchedTransitionSource(id: route.source, in: zoom) { $0.clipShape(.rect(cornerRadius: radius)) }
+            matchedTransitionSource(id: route.source ?? "", in: zoom) { $0.clipShape(.rect(cornerRadius: radius)) }
         } else {
             self
         }

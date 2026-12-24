@@ -16,7 +16,7 @@ settings:
   SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
   SWIFT_APPROACHABLE_CONCURRENCY: YES
   SWIFT_EMIT_LOC_STRINGS: YES
-  TARGETED_DEVICE_FAMILY: "1"
+  TARGETED_DEVICE_FAMILY: "1,2"
   CODE_SIGN_STYLE: Automatic
 targets:
   Matinee:
@@ -36,6 +36,11 @@ targets:
         CFBundleLocalizations: [en, de]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
         NSLocalNetworkUsageDescription: matinee talks to your own server in your home network.
         # The server is a plain http host the user types in. Exception domains must be known at build time, and

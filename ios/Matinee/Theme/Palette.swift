@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A colour as lightness, colourfulness and hue. Equal lightness looks equally light in every hue, so a fixed
 /// lightness for backgrounds and one for text keeps text readable on any theme or poster colour.
-nonisolated struct OKLCH: Equatable, Sendable {
+nonisolated struct OKLCH: Codable, Equatable, Sendable {
     var l, c, h: Double
 
     init(l: Double, c: Double, h: Double) {
@@ -24,6 +24,8 @@ nonisolated struct OKLCH: Equatable, Sendable {
         guard hex.hasPrefix("#"), hex.count == 7, let v = UInt32(hex.dropFirst(), radix: 16) else { return nil }
         self.init(rgb: [Double(v >> 16 & 255) / 255, Double(v >> 8 & 255) / 255, Double(v & 255) / 255])
     }
+
+    var color: Color { Color(red: rgb.x, green: rgb.y, blue: rgb.z) }
 
     /// The nearest sRGB colour of the same lightness and hue.
     var rgb: SIMD3<Double> {
@@ -63,9 +65,9 @@ nonisolated struct OKLCH: Equatable, Sendable {
     }
 }
 
-/// Everything a screen is painted with, derived from one colour. Same recipe as the web UI.
-nonisolated struct Palette: Equatable, Sendable {
-    struct Shade: Equatable, Sendable {
+/// Everything a screen is painted with: a theme of the server, or derived from one colour with the recipe of the web UI.
+nonisolated struct Palette: Codable, Equatable, Sendable {
+    struct Shade: Codable, Equatable, Sendable {
         var light, dark: OKLCH
 
         var color: Color {
@@ -77,7 +79,26 @@ nonisolated struct Palette: Equatable, Sendable {
         }
     }
 
-    var background, card, line, text, muted, accent, onAccent, control: Shade
+    var background, card, line, text, muted, accent, onAccent: Shade
+
+    /// Switches that are on. The knob is white, so a pale or grey accent would look switched off; those get a stronger tone.
+    var control: Shade {
+        func strong(_ color: OKLCH, _ l: Double) -> OKLCH {
+            if color.c >= 0.08, color.contrast(with: OKLCH(l: 1, c: 0, h: 0)) >= 2.2 { return color }
+            // Without any colour of its own the usual green.
+            return color.c < 0.03 ? OKLCH(l: l, c: 0.16, h: 2.55) : OKLCH(l: l, c: min(max(color.c, 0.13), 0.17), h: color.h)
+        }
+        return Shade(light: strong(accent.light, 0.56), dark: strong(accent.dark, 0.66))
+    }
+
+    init(_ theme: Meta.Theme) {
+        func shade(_ key: KeyPath<Meta.Theme.Colors, String>) -> Shade {
+            let grey = OKLCH(l: 0.5, c: 0, h: 0)
+            return Shade(light: OKLCH(hex: theme.light[keyPath: key]) ?? grey, dark: OKLCH(hex: theme.dark[keyPath: key]) ?? grey)
+        }
+        (background, card, line, text) = (shade(\.bg), shade(\.card), shade(\.line), shade(\.fg))
+        (muted, accent, onAccent) = (shade(\.muted), shade(\.accent), shade(\.on_accent))
+    }
 
     init(seed: OKLCH) {
         func shade(_ light: Double, _ lightC: Double, _ dark: Double, _ darkC: Double) -> Shade {
@@ -90,7 +111,6 @@ nonisolated struct Palette: Equatable, Sendable {
         muted = shade(0.44, 0.035, 0.78, 0.03)
         accent = shade(0.42, 0.13, 0.85, 0.11)
         onAccent = shade(1, 0, 0.2, 0.02)
-        control = shade(0.42, 0.13, 0.6, 0.13)
     }
 
     private init() {
@@ -139,6 +159,27 @@ extension View {
 }
 
 /// Forms keep the system's rows, painted in the palette.
+/// Keeps lines readable in wide windows: the content stays in the middle, scrolling works everywhere.
+private struct Readable: ViewModifier {
+    var width: CGFloat
+    @State private var margin: CGFloat?
+
+    func body(content: Content) -> some View {
+        content
+            .contentMargins(.horizontal, margin, for: .scrollContent)
+            .onGeometryChange(for: CGFloat?.self) { $0.size.width > width + 40 ? ($0.size.width - width) / 2 : nil } action: { margin = $0 }
+    }
+}
+
+extension View {
+    func readable(_ width: CGFloat = 720) -> some View { modifier(Readable(width: width)) }
+
+    /// Whether there is room for two columns. Asks the view itself: a window can have any size.
+    func onWide(_ width: CGFloat, _ change: @escaping (Bool) -> Void) -> some View {
+        onGeometryChange(for: Bool.self) { $0.size.width >= width } action: { change($0) }
+    }
+}
+
 struct ThemedForm: ViewModifier {
     @Environment(\.palette) private var palette
 
@@ -158,12 +199,32 @@ struct ThemedForm: ViewModifier {
         }
     }
 
-    /// The accent is nearly white in dark mode, and so is the switch's knob.
     private struct Switch: ToggleStyle {
         @Environment(\.palette) private var palette
+        @Environment(\.isEnabled) private var isEnabled
 
         func makeBody(configuration: Configuration) -> some View {
-            Toggle(configuration).toggleStyle(.switch).tint(palette.control.color)
+            Toggle(isOn: configuration.$isOn) { configuration.label.opacity(isEnabled ? 1 : 0.5) }
+                .toggleStyle(.switch).tint(palette.control.color)
         }
+    }
+}
+
+/// How the app is painted, kept on the device so that it starts in the right colours.
+struct Look: Codable, Equatable {
+    var palette = Palette.neutral
+    var mode = Settings.Theme.Mode.auto
+
+    var scheme: ColorScheme? {
+        switch mode {
+        case .auto: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    static var stored: Look? {
+        get { UserDefaults.standard.data(forKey: "look").flatMap { try? JSONDecoder().decode(Look.self, from: $0) } }
+        set { UserDefaults.standard.set(newValue.flatMap { try? JSONEncoder().encode($0) }, forKey: "look") }
     }
 }

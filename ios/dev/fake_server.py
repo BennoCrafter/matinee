@@ -64,12 +64,18 @@ WORDS = ["First Light", "The Long Way Round", "Salt", "What the Fog Kept", "Two 
 RATINGS, LISTED, SHARED = {}, ["movie-1", "movie-3", "tv-3", "movie-4", "movie-6"], {"movie-1", "tv-3"}
 MOODS = [("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", "Thrilling"), ("🤯", "Mind-blowing"), ("🤔", "Thoughtful"), ("😌", "Calm"), ("🍿", "Fun"), ("😴", "Boring"), ("😡", "Annoying")]
 ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
-    "lang": "en", "scale": "stars", "detail": "poster", "theme": {"color": None}, "services": [1],
+    "lang": "en", "scale": "stars", "detail": "poster", "theme": {"name": None, "mode": "auto", "color": None}, "services": [1],
     "watch": [{"source": s, "on": True} for s in ("jellyfin", "streaming", "magpie")],
-    "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None, "ai": True, "chat": True,
+    "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None, "ai": True, "chat": True, "chat_diary": True, "chat_available": False, "chat_seen": False, "chat_count": 5, "chat_note": "",
     "notify": {"episode": True, "season": True, "rating": False}}}
 ME["settings"] |= json.loads(os.environ.get("SETTINGS", "{}"))
 USERS = [{"id": 1, "name": "Mia", "admin": True, "public": False}, {"id": 2, "name": "Ben", "admin": False, "public": True}]
+COLORS = ("bg", "card", "fg", "muted", "line", "control", "accent", "on_accent")
+THEMES = [{"name": n, "label": label, "light": dict(zip(COLORS, light.split())), "dark": dict(zip(COLORS, dark.split()))} for n, label, light, dark in [
+    ("catppuccin", "Catppuccin", "#eff1f5 #ffffff #4c4f69 #5c5f77 #ccd0da #7c7f93 #8839ef #ffffff", "#1e1e2e #313244 #cdd6f4 #a6adc8 #45475a #7f849c #cba6f7 #11111b"),
+    ("gruvbox", "Gruvbox", "#fbf1c7 #fffbe6 #3c3836 #665c54 #e0d1a5 #857a6b #af3a03 #ffffff", "#282828 #3c3836 #ebdbb2 #bdae93 #504945 #928374 #fe8019 #1d2021"),
+    ("nord", "Nord", "#eceff4 #ffffff #2e3440 #4c566a #d8dee9 #77839a #4a6c94 #ffffff", "#2e3440 #3b4252 #eceff4 #c3cbd9 #4c566a #8f9bb0 #88c0d0 #2e3440"),
+]]
 PLUGINS = [
     {"ref": "service.tmdb", "label": "TMDB", "description": "Titles, posters and episodes. matinee doesn't work without it.", "switchable": False, "enabled": True, "options": [
         {"key": "key", "label": "API key", "hint": "Free at themoviedb.org under Settings, API.", "secret": True, "value": "", "set": True},
@@ -200,13 +206,22 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/x-ndjson")
         self.end_headers()
         picks = [{"title": card(k), "reason": "Short, warm and a little odd, like the ones you rated highest."} for k in ("movie-2", "movie-3", "tv-2")]
-        last = {"type": "error", "error": "The language model gave no usable answer"} if "fail" in question else {
-            "type": "answer", "text": "You liked Grandmother's Submarine a lot, so here are three with the same warm oddness. The first is the shortest.", "titles": picks}
+        seen = [{k: c[k] for k in ("id", "title", "year", "poster")} for c in map(card, T)]
+        steps = [("diary", "Reads your diary", "Your taste: warm, short, a little odd", 14, []),
+                 ("discover", "Searches for something odd", "Mood: whimsical · Under 100 minutes", 23, seen[:6]),
+                 ("write", "Picks the best ones", "", None, [])]
+        lines = []
+        for n, (tool, text, detail, found, titles) in enumerate(steps):
+            step = {"type": "step", "id": n, "tool": tool, "text": text, "detail": detail}
+            lines += [step | {"state": "running", "found": None, "titles": [], "seconds": 0}, step | {"state": "done", "found": found, "titles": titles, "seconds": 1.5}]
+        lines.append({"type": "error", "error": "The language model gave no usable answer"} if "fail" in question else {
+            "type": "answer", "text": "You liked Grandmother's Submarine a lot, so here are three with the same warm oddness. The first is the shortest.",
+            "titles": picks, "model": "popcorn:9b", "seconds": 7.4})
         try:
-            for line in ({"type": "status", "tool": "diary", "text": "Reading your diary"}, {"type": "status", "tool": "search", "text": "Searching for something odd"}, last):
+            for line in lines:
                 self.wfile.write(json.dumps(line).encode() + b"\n")
                 self.wfile.flush()
-                time.sleep(2)
+                time.sleep(1.2)
         except OSError:
             pass  # stopped
 
@@ -283,6 +298,8 @@ class Handler(BaseHTTPRequestHandler):
                 picks = [("movie-1", {"type": "shared"}), ("movie-5", {"type": "liked", "title": MOVIES[3][0]}), ("movie-3", {"type": "listed"})]
                 return {"next": [{"title": card(k), "season": u[0][0], "episode": u[0][1], "episode_title": WORDS[(u[0][1] - 1) % len(WORDS)], "left": len(u)} for k, u in shows if u],
                         "tonight": [{"title": card(k), "reason": r} for k, r in picks if not card(k)["seen"]], "recent": [entry_json(e) for e in mine()[:4]]}
+            case ("GET", "chat", "status"):
+                return {"model": "popcorn:9b", "models": ["popcorn:9b", "caramel:4b"], "embed_model": "salt", "known": 640, "total": 2000, "building": True}
             case ("GET", "watchlist"):
                 return [{"title": card(k), "mine": k in LISTED, "shared": k in SHARED, "added": ago(i)} for i, k in enumerate(dict.fromkeys([*LISTED, *sorted(SHARED)]))]
             case ("POST", "watchlist"):
@@ -297,7 +314,7 @@ class Handler(BaseHTTPRequestHandler):
                                     {"source": "streaming", "label": "Streaming services", "description": "The services you ticked, then free ones, then renting and buying.", "ready": True},
                                     {"source": "magpie", "label": "magpie", "description": "Search for the title in magpie when it runs nowhere else.", "ready": False}],
                         "providers": [{"id": i + 1, "name": n, "logo": None} for i, n in enumerate(["Orbit+", "Lumen", "Kinokiste", "Filmbude", "Flimmer"])],
-                        "region": "DE", "notifier": False, "llm": True}
+                        "region": "DE", "themes": THEMES, "notifier": False, "llm": True}
             case ("GET", "plugins"):
                 return PLUGINS
             case ("POST", "plugins"):

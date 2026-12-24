@@ -6,12 +6,19 @@ struct TitleHeader: View {
     var card: Card
     var title: Title?
     var layout: Settings.Detail
+    /// The poster then stands beside the whole page, so the poster layout leaves it out here.
+    var wide = false
     @Environment(Session.self) private var session
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         switch layout {
+        case .poster where wide:
+            VStack(alignment: .leading, spacing: 18) {
+                words(.largeTitle, .leading)
+                TitleActions(card: card, title: title)
+            }
         case .poster:
             VStack(spacing: 18) {
                 Poster(card: card, radius: 20)
@@ -24,19 +31,24 @@ struct TitleHeader: View {
         case .stage:
             VStack(alignment: .leading, spacing: 16) {
                 picture
-                words(.largeTitle, .leading).padding(.horizontal, 20).padding(.top, -28)
-                TitleActions(card: card, title: title).padding(.horizontal, 20)
+                VStack(alignment: .leading, spacing: 16) {
+                    words(.largeTitle, .leading)
+                    TitleActions(card: card, title: title)
+                }
+                .padding(.horizontal, 20).padding(.top, -28)
+                .frame(maxWidth: wide ? 760 : .infinity, alignment: .leading).frame(maxWidth: .infinity)
             }
         case .compact:
             let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
             VStack(alignment: .leading, spacing: 16) {
                 row {
-                    Poster(card: card, radius: 12).frame(width: 112).shadow(color: .black.opacity(0.2), radius: 10, y: 5)
+                    Poster(card: card, radius: 12).frame(width: wide ? 170 : 112).shadow(color: .black.opacity(0.2), radius: 10, y: 5)
                     words(.title, .leading)
                 }
                 TitleActions(card: card, title: title)
             }
             .padding(.horizontal, 20).padding(.top, 4)
+            .frame(maxWidth: wide ? 760 : .infinity, alignment: .leading).frame(maxWidth: .infinity)
         }
     }
 
@@ -76,7 +88,7 @@ private struct TitleActions: View {
         GlassEffectContainer(spacing: 10) {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { buttons }
-                VStack(spacing: 10) { buttons }
+                VStack(spacing: 10) { buttons }.buttonSizing(.flexible)
             }
         }
         .controlSize(.large)

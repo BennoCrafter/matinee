@@ -125,14 +125,24 @@ struct EntrySheet: View {
     }
 
     private var header: some View {
-        HStack(spacing: 14) {
-            Poster(card: entry.title, size: .w185, radius: 8).frame(width: 52)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(entry.title.title).font(.title3.bold())
-                if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.muted) }
+        Button {
+            session.opening = entry.title
+            dismiss()
+        } label: {
+            HStack(spacing: 14) {
+                Poster(card: entry.title, size: .w185, radius: 8).frame(width: 52)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.title.title).font(.title3.bold()).multilineTextAlignment(.leading)
+                    if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.muted) }
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.forward").font(.footnote.bold()).foregroundStyle(.muted)
             }
+            .contentShape(.rect)
+            .accessibilityElement(children: .combine)
         }
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens the title page")
     }
 
     @ViewBuilder private var state: some View {

@@ -20,7 +20,7 @@ final class Tour: XCTestCase {
             name.typeText((environment["NAME"] ?? "Mia") + "\n")
             app.typeText((environment["PASSWORD"] ?? "popcorn12") + "\n")
             // The system offers to save the password.
-            let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]
+            let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(starts("Not Now", "Nicht jetzt")).firstMatch
             if later.waitForExistence(timeout: 3) { later.tap() }
         }
         XCTAssert(app.tabBars.buttons.firstMatch.waitForExistence(timeout: 10))
@@ -32,11 +32,58 @@ final class Tour: XCTestCase {
         return app.tabBars.buttons.element(boundBy: i)
     }
 
+    private func starts(_ english: String, _ german: String) -> NSPredicate {
+        NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", english, german)
+    }
+
     private func shot(_ name: String) {
         Thread.sleep(forTimeInterval: 1.2)
         guard let folder = environment["SHOTS"] else { return }
         let url = URL(filePath: folder).appending(path: name + ".png")
         XCTAssertNoThrow(try XCUIScreen.main.screenshot().pngRepresentation.write(to: url))
+    }
+
+    /// From the first start to signing in, against dev/fake_server.py. Needs an app without a server: `-server ""`.
+    func testOnboarding() {
+        app.terminate()
+        app.launchArguments = ["-server", "", "-stayInApp", "YES"]
+        app.launch()
+        shot("80-welcome")
+        app.buttons.matching(starts("Continue", "Weiter")).firstMatch.tap()
+        shot("81-find")
+        app.buttons.matching(starts("Search my network", "Mein Netz")).firstMatch.tap()
+        shot("82-searching")
+        XCTAssert(app.buttons.matching(starts("Search again", "Noch mal suchen")).firstMatch.waitForExistence(timeout: 40))
+        shot("83-found")
+        let byHand = app.buttons.matching(starts("Enter address", "Adresse selbst")).firstMatch
+        byHand.tap()
+        let field = app.textFields.firstMatch
+        field.typeText("127.0.0.1:1\n")
+        Thread.sleep(forTimeInterval: 2)
+        shot("84-nothing-there")
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12) + "127.0.0.1:8019\n")
+        XCTAssert(app.secureTextFields.firstMatch.waitForExistence(timeout: 10))
+        shot("85-sign-in")
+        app.textFields.firstMatch.tap()
+        app.typeText("Mia\n")
+        app.typeText("wrong\n")
+        XCTAssert(app.staticTexts.matching(starts("Wrong name", "Name oder")).firstMatch.waitForExistence(timeout: 5))
+        shot("86-wrong")
+        app.typeText("popcorn12\n")
+        XCTAssert(app.tabBars.buttons.firstMatch.waitForExistence(timeout: 15))
+    }
+
+    /// The sheet of an entry leads to the page of its title.
+    func testEntryOpensTitle() {
+        tab(2).tap()
+        app.cells.buttons.matching(NSPredicate(format: "label CONTAINS 'Submarine'")).firstMatch.tap()
+        let header = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Grandmother'")).element(boundBy: 0)
+        XCTAssert(app.otherElements["Rating"].firstMatch.waitForExistence(timeout: 5))
+        app.collectionViews.buttons.matching(NSPredicate(format: "label == \"Grandmother's Submarine\"")).firstMatch.tap()
+        XCTAssert(app.staticTexts["Where to watch"].waitForExistence(timeout: 6) || header.exists)
+        shot("87-title-from-entry")
+        XCTAssertFalse(app.otherElements["Rating"].firstMatch.exists)
     }
 
     func testPages() {
@@ -80,6 +127,11 @@ final class Tour: XCTestCase {
         let other = app.buttons["Log Eleven Minutes to Midnight"]
         XCTAssert(other.waitForExistence(timeout: 15))
         shot("12-chat-answer")
+        app.swipeUp()
+        app.buttons.matching(starts("How I searched", "So habe ich")).firstMatch.tap()
+        app.swipeUp()
+        shot("12-chat-steps")
+        app.swipeDown()
         other.tap()
         XCTAssert(app.otherElements["Rating"].firstMatch.waitForExistence(timeout: 5))
         shot("13-chat-entry")
@@ -99,14 +151,14 @@ final class Tour: XCTestCase {
         tab(3).tap()
         app.searchFields.firstMatch.typeText((environment["TITLE"] ?? "The Quiet Harbour") + "\n")
         app.cells.firstMatch.staticTexts.firstMatch.tap()
-        let heading = app.staticTexts["Where to watch"]
+        let heading = app.staticTexts.matching(starts("Where to watch", "Wo es läuft")).firstMatch
         XCTAssert(heading.waitForExistence(timeout: 20))
-        let more = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' more'")).firstMatch
+        let more = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' more' OR label ENDSWITH ' weitere'")).firstMatch
         for _ in 0 ..< 3 where !more.isHittable { app.swipeUp(velocity: .slow) }
         shot("60-offers")
         if more.exists { more.tap() }
         shot("61-offers-all")
-        let offers = app.buttons.matching(NSPredicate(format: "label CONTAINS ' at ' OR label CONTAINS ' on ' OR label CONTAINS 'subscribe' OR label CONTAINS 'magpie'"))
+        let offers = app.buttons.matching(NSPredicate(format: "label CONTAINS ' at ' OR label CONTAINS ' on ' OR label CONTAINS 'subscribe' OR label CONTAINS 'magpie' OR label CONTAINS ' bei ' OR label CONTAINS 'Abo'"))
         for i in 0 ..< offers.count {
             let offer = offers.element(boundBy: i)
             for _ in 0 ..< 3 where !offer.isHittable { app.swipeUp(velocity: .slow) }
@@ -168,7 +220,7 @@ final class Tour: XCTestCase {
         shot("42-settings-bottom")
         app.swipeDown(); app.swipeDown()
         for (label, name) in [
-            ("Streaming services", "43-services"), ("Where to look first", "44-sources"), ("Colour", "45-colour"), ("Moods", "46-moods"),
+            ("Streaming services", "43-services"), ("Where to look first", "44-sources"), ("Theme", "45-theme"), ("Title page", "45-title-page"), ("Chat", "45-chat"), ("Moods", "46-moods"),
             ("Import from Letterboxd", "47-import"), ("Access for Claude", "48-tokens"), ("Plugins", "49-plugins"), ("People", "50-people"),
         ] {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
@@ -194,11 +246,11 @@ final class Tour: XCTestCase {
                 XCTAssertEqual(app.state, .runningForeground, "switch \(i)")
             }
         }
-        for page in ["Streaming services", "Where to look first"] {
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", page)).firstMatch.tap()
+        for page in [("Streaming services", "Streamingdienste"), ("Where to look first", "Wo zuerst")] {
+            app.buttons.matching(starts(page.0, page.1)).firstMatch.tap()
             Thread.sleep(forTimeInterval: 1.5)
             flip(14)
-            shot("70-" + page)
+            shot("70-" + page.1)
             app.navigationBars.buttons.firstMatch.tap()
             Thread.sleep(forTimeInterval: 0.6)
         }

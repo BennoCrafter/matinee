@@ -36,6 +36,7 @@ struct DiaryTab: View {
                     Label("Calendar", systemImage: "calendar").tag(Mode.calendar)
                 }
                 .pickerStyle(.segmented)
+                .frame(minWidth: 88)
             }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
             .task(id: session.revision) {

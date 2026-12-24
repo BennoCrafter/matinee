@@ -62,32 +62,28 @@ struct SettingsPage: View {
     private var languageModel: some View {
         let llm = session.meta?.llm == true
         return Section {
-            Group {
-                Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai != false } set: { on in session.save { $0.ai = on } })
-                Toggle("Chat", isOn: Binding { llm && session.me?.settings.chat != false } set: { on in session.save { $0.chat = on } })
-            }
-            .disabled(!llm)
+            Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai != false } set: { on in session.save { $0.ai = on } })
+                .disabled(!llm)
+            NavigationLink { ChatSettingsPage() } label: { LabeledContent("Chat") { session.canChat ? Text("On") : Text("Off") } }
         } header: {
             Text("Language model")
         } footer: {
-            if llm { Text("For tonight it gets titles, ratings and moods. In the chat it can also read your diary with its notes.").foregroundStyle(.muted) }
+            if llm { Text("For tonight it gets titles, ratings and moods, never notes or names.").foregroundStyle(.muted) }
             else { Text("Your server has none yet. An admin can set one up under Plugins.").foregroundStyle(.muted) }
         }
     }
 
     private var look: some View {
         Section("Look") {
-            NavigationLink { ThemePage() } label: {
-                HStack {
-                    Text("Colour")
-                    Spacer()
-                    Circle().fill(palette.accent.color).frame(width: 22, height: 22).accessibilityHidden(true)
+            NavigationLink { ThemePage() } label: { LabeledContent("Theme") { theme } }
+            NavigationLink { LayoutPage() } label: {
+                LabeledContent("Title page") {
+                    switch session.me?.settings.detail ?? .poster {
+                    case .poster: Text("Large poster")
+                    case .stage: Text("Stage")
+                    case .compact: Text("Compact")
+                    }
                 }
-            }
-            Picker("Title page", selection: session.setting(\.detail, or: .poster)) {
-                Text("Large poster").tag(Settings.Detail.poster)
-                Text("Stage").tag(Settings.Detail.stage)
-                Text("Compact").tag(Settings.Detail.compact)
             }
             Picker("Ratings", selection: session.setting(\.scale, or: .stars)) {
                 Text("Half stars").tag(Settings.Scale.stars)
@@ -101,6 +97,12 @@ struct SettingsPage: View {
                 Text(verbatim: "Deutsch").tag("de")
             }
         }
+    }
+
+    private var theme: Text {
+        let theme = session.me?.settings.theme
+        if let name = theme?.name { return Text(verbatim: session.meta?.themes?.first { $0.name == name }?.label ?? name) }
+        return theme?.color == nil ? Text(verbatim: "matinee") : Text("Own colour")
     }
 
     @ViewBuilder private var jellyfinAndNotifications: some View {

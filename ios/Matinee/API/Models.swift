@@ -88,8 +88,10 @@ nonisolated struct Title: Decodable, Sendable {
     enum CodingKeys: String, CodingKey {
         case original, tagline, overview, backdrop, cast, rating, seasons, next, offers, entries
     }
+}
 
-    init(from decoder: any Decoder) throws {
+extension Title {
+    nonisolated init(from decoder: any Decoder) throws {
         card = try Card(from: decoder)
         let c = try decoder.container(keyedBy: CodingKeys.self)
         original = try c.decode(String.self, forKey: .original)
@@ -130,11 +132,18 @@ nonisolated struct Settings: Codable, Equatable, Sendable {
     enum Detail: String, Codable, Sendable { case poster, stage, compact }
 
     struct Theme: Codable, Equatable, Sendable {
+        enum Mode: String, Codable, Sendable { case auto, light, dark }
+
+        /// One of `Meta.themes`; wins over the colour.
+        var name: String?
+        var mode: Mode?
         var color: String?
 
-        // Swift leaves nil out, but the server needs the null to go back to neutral.
+        // Swift leaves nil out, but the server needs the nulls to go back to neutral.
         func encode(to encoder: any Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(name, forKey: .name)
+            try c.encodeIfPresent(mode, forKey: .mode)
             try c.encode(color, forKey: .color)
         }
     }
@@ -159,9 +168,14 @@ nonisolated struct Settings: Codable, Equatable, Sendable {
     var moods: [Mood]
     var `public`: Bool
     var jellyfin: String?
-    /// Missing on older servers, which means yes.
+    // Missing on older servers.
     var ai: Bool?
     var chat: Bool?
+    var chat_diary: Bool?
+    var chat_available: Bool?
+    var chat_seen: Bool?
+    var chat_count: Int?
+    var chat_note: String?
     var notify: Notify
 
     struct Notify: Codable, Equatable, Sendable {
@@ -262,12 +276,35 @@ nonisolated struct Meta: Decodable, Sendable {
         var logo: String?
     }
 
+    struct Theme: Decodable, Identifiable, Sendable {
+        struct Colors: Decodable, Sendable {
+            var bg, card, fg, muted, line, accent, on_accent: String
+        }
+
+        var name: String
+        var label: String
+        var light: Colors
+        var dark: Colors
+        var id: String { name }
+    }
+
     var fields: [Field]
+    var themes: [Theme]?
     var sources: [Source]
     var providers: [Provider]
     var region: String
     var notifier: Bool
     var llm: Bool?
+}
+
+/// What answers in the chat, and how far its search by meaning is.
+nonisolated struct ChatStatus: Decodable, Sendable {
+    var model: String?
+    var models: [String]?
+    var embed_model: String?
+    var known: Int?
+    var total: Int?
+    var building: Bool?
 }
 
 nonisolated struct Plugin: Decodable, Identifiable, Sendable {

@@ -27,6 +27,28 @@ struct MatineeApp: App {
                 .modifier(LinkGuard())
             #endif
         }
+        .commands { Shortcuts(session: session) }
+    }
+}
+
+enum AppTab { case start, watchlist, diary, search }
+
+/// For a hardware keyboard. The system lists them while Command is held down.
+private struct Shortcuts: Commands {
+    var session: Session
+
+    var body: some Commands {
+        CommandMenu("Go to") {
+            Group {
+                Button("Start") { session.tab = .start }.keyboardShortcut("1")
+                Button("Watchlist") { session.tab = .watchlist }.keyboardShortcut("2")
+                Button("Diary") { session.tab = .diary }.keyboardShortcut("3")
+                Button("Search") { session.tab = .search }.keyboardShortcut("f")
+                Button("Find a title") { session.tab = .search }.keyboardShortcut("k")
+                Button("Ask matinee") { session.chat.isOpen.toggle() }.keyboardShortcut("j").disabled(!session.canChat)
+            }
+            .disabled(session.me == nil)
+        }
     }
 }
 
@@ -35,9 +57,11 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
-        let palette = Palette(hex: session.me?.settings.theme.color)
+        let look = session.look, palette = look.palette
         content
             .themed(palette)
+            .preferredColorScheme(look.scheme)
+            .onChange(of: look) { if session.me != nil { Look.stored = look } }
             .background(palette.background.color, ignoresSafeAreaEdges: .all)
             .environment(\.locale, session.locale)
             .task { await session.start() }
@@ -49,9 +73,10 @@ struct RootView: View {
     @ViewBuilder private var content: some View {
         switch session.phase {
         case .starting: ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .server: ServerPage()
-        case .setup: SignInPage(creating: true)
-        case .signIn: SignInPage(creating: false)
+        // Whoever had a server before knows what matinee is.
+        case .server: if session.server == nil { WelcomePage() } else { NavigationStack { FindServerPage() } }
+        case .setup: SignInPage(creating: true).id(session.server)
+        case .signIn: SignInPage(creating: false).id(session.server)
         case .ready: Tabs()
         case .failed(let error): UnreachablePage(error: error)
         }
@@ -70,17 +95,29 @@ extension Session {
 
 private struct Tabs: View {
     @Environment(Session.self) private var session
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
-        TabView {
-            Tab("Start", systemImage: "house") { StartPage() }
-            Tab("Watchlist", systemImage: "bookmark") { WatchlistPage() }
-            Tab("Diary", systemImage: "book") { DiaryTab() }
-            Tab("Search", systemImage: "magnifyingglass", role: .search) { SearchPage() }
+        @Bindable var session = session
+        let chat = session.chat
+        TabView(selection: $session.tab) {
+            Tab("Start", systemImage: "house", value: .start) { StartPage() }
+            Tab("Watchlist", systemImage: "bookmark", value: .watchlist) { WatchlistPage() }
+            Tab("Diary", systemImage: "book", value: .diary) { DiaryTab() }
+            Tab("Search", systemImage: "magnifyingglass", value: .search, role: .search) { SearchPage() }
         }
+        .tabViewStyle(.sidebarAdaptable)
         .tabViewSearchActivation(.searchTabSelection)
         .tabBarMinimizeBehavior(.onScrollDown)
-        .entrySheet(active: !session.chat.isOpen)
+        .entrySheet(active: !chat.coversTabs)
+        // A side panel in wide windows, a sheet in narrow ones.
+        .inspector(isPresented: Binding { chat.isOpen && chat.isPanel } set: { if chat.isPanel { chat.isOpen = $0 } }) {
+            ChatPage().inspectorColumnWidth(min: 320, ideal: 380, max: 460)
+        }
+        .sheet(isPresented: Binding { chat.coversTabs } set: { if !chat.isPanel { chat.isOpen = $0 } }) {
+            ChatPage().entrySheet(active: chat.coversTabs)
+        }
+        .onChange(of: width, initial: true) { chat.isPanel = width == .regular }
     }
 }
 

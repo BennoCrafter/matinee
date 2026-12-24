@@ -14,6 +14,18 @@ final class Session {
     private(set) var server = UserDefaults.standard.string(forKey: "server").flatMap(serverURL(from:))
     var me: Me?
     private(set) var meta: Meta?
+    var look: Look {
+        guard let theme = me?.settings.theme else { return Look.stored ?? Look() }
+        var look = Look(palette: Palette(hex: theme.color), mode: theme.mode ?? .auto)
+        if let name = theme.name {
+            // Until the themes have arrived, the last one stays.
+            look.palette = meta?.themes?.first { $0.name == name }.map(Palette.init) ?? Look.stored?.palette ?? .neutral
+        }
+        return look
+    }
+
+    var canChat: Bool { meta?.llm == true && me?.settings.chat != false }
+
     /// The last request didn't reach the server; pages then show what was loaded last.
     private(set) var offline = false
     let chat = Chat()
@@ -21,6 +33,9 @@ final class Session {
     var revision = 0
     /// The entry whose details are open.
     var editing: Entry?
+    var tab = AppTab.start
+    /// A title to show on the page in front, asked for by a sheet that is closing.
+    var opening: Card?
     /// Details that could not be saved after their sheet was closed.
     var unsaved: Unsaved?
     var settingsFailure: Failure?
@@ -62,8 +77,7 @@ final class Session {
         if let fresh: Meta = try? await get("meta", cacheAs: "meta") { meta = fresh }
     }
 
-    func connect(to address: String) async throws {
-        guard let url = serverURL(from: address) else { throw APIError(status: 400, message: "That is not a server address") }
+    func connect(to url: URL) async throws {
         let old = (server, token)
         server = url
         // One server's token is nobody else's business.
@@ -105,8 +119,10 @@ final class Session {
         Keychain.token = nil
         me = nil
         editing = nil
+        opening = nil
         unsaved = nil
         chat.reset()
+        Look.stored = nil
         DiskCache.clear()
         phase = .signIn
     }
@@ -143,6 +159,11 @@ final class Session {
     }
 
     func setting<Value>(_ key: WritableKeyPath<Settings, Value>, or fallback: Value) -> Binding<Value> {
+        Binding { self.me?.settings[keyPath: key] ?? fallback } set: { value in self.save { $0[keyPath: key] = value } }
+    }
+
+    /// The same for settings an older server doesn't have.
+    func setting<Value>(_ key: WritableKeyPath<Settings, Value?>, or fallback: Value) -> Binding<Value> {
         Binding { self.me?.settings[keyPath: key] ?? fallback } set: { value in self.save { $0[keyPath: key] = value } }
     }
 
@@ -271,6 +292,19 @@ nonisolated func serverURL(from text: String) -> URL? {
     while text.hasSuffix("/") { text.removeLast() }
     guard let url = URL(string: text), ["http", "https"].contains(url.scheme?.lowercased()), url.host()?.isEmpty == false else { return nil }
     return url
+}
+
+/// Where a typed address may lead: without a port matinee's own is tried first, then a proxy in front of it.
+nonisolated func serverURLs(from text: String) -> [URL] {
+    guard let url = serverURL(from: text) else { return [] }
+    if text.contains("://") || url.port != nil { return [url] }
+    let host = url.absoluteString.dropFirst("http://".count)
+    return ["http://\(host):8017", "https://\(host)", "http://\(host)"].compactMap(URL.init(string:))
+}
+
+extension URL {
+    /// "minibob:8017", as people say it.
+    nonisolated var shortAddress: String { (host() ?? absoluteString) + (port.map { ":\($0)" } ?? "") }
 }
 
 /// Only what changed, so that a phone and a browser don't overwrite each other's settings.

@@ -6,6 +6,7 @@ struct StartPage: View {
     @State private var home: Home?
     @State private var failure: Failure?
     @State private var settings = false
+    @State private var wide = false
 
     var body: some View {
         TitleStack {
@@ -16,6 +17,7 @@ struct StartPage: View {
                 }
                 .padding(.bottom, ChatButton.room)
             }
+            .onWide(820) { wide = $0 }
             .background(palette.background.color, ignoresSafeAreaEdges: .all)
             .navigationTitle("Up next")
             .toolbarTitleDisplayMode(.inlineLarge)
@@ -34,7 +36,18 @@ struct StartPage: View {
             ContentUnavailableView(
                 "Nothing here yet", systemImage: "popcorn",
                 description: Text("Search for something you have seen. One tap puts it into your diary."))
+        } else if wide {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 32) { ahead(home) }.frame(maxWidth: .infinity, alignment: .leading)
+                if !home.recent.isEmpty { lately(home).frame(width: 340) }
+            }
+        } else {
+            ahead(home)
+            if !home.recent.isEmpty { lately(home) }
         }
+    }
+
+    @ViewBuilder private func ahead(_ home: Home) -> some View {
         if !home.next.isEmpty {
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 16) {
@@ -50,20 +63,24 @@ struct StartPage: View {
         if !home.tonight.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 SectionTitle("Tonight")
-                ForEach(home.tonight) { TonightRow(pick: $0) }
-            }
-            .padding(.horizontal, 20)
-        }
-        if !home.recent.isEmpty {
-            VStack(alignment: .leading, spacing: 14) {
-                SectionTitle("Lately")
-                ForEach(home.recent) { entry in
-                    Button { session.editing = entry } label: { EntryLine(entry: entry, showsDate: true) }
-                        .buttonStyle(.plain)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 20, alignment: .top)], alignment: .leading, spacing: 14) {
+                    ForEach(home.tonight) { TonightRow(pick: $0) }
                 }
             }
             .padding(.horizontal, 20)
         }
+    }
+
+    private func lately(_ home: Home) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            SectionTitle("Lately")
+            ForEach(home.recent) { entry in
+                Button { session.editing = entry } label: { EntryLine(entry: entry, showsDate: true) }
+                    .buttonStyle(.plain)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
     }
 
     private func load() async {
@@ -107,7 +124,7 @@ private struct UpNextCard: View {
                 }
             }
         }
-        .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.68, 320) }
+        .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.68, 300) }
         .padding(.vertical, 8)
     }
 }
