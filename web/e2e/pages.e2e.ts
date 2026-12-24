@@ -232,3 +232,12 @@ test("a trailer loads when it is played and is gone when it is closed", async ({
   await expect(page.getByRole("heading", { name: "Cast" })).toBeVisible();
   await expect(button).toHaveCount(0);
 });
+
+test("a click counts while a page is still gliding in", async ({ page, open, phone }) => {
+  await open("/");
+  await page.locator('main a[href^="/title/"]:visible').first().click();
+  await expect(page).toHaveURL(/\/title\//);
+  const box = await page.locator(phone ? '.dock a[href="/"]' : "a.brand").boundingBox();
+  await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
+  await expect(page).toHaveURL(/:\d+\/$/, { timeout: 1000 });
+});
