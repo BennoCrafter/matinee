@@ -6,7 +6,8 @@ import { Icon } from "../ui/Icon";
 import type { Search } from "./search";
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-export const shortcut = isMac ? "⌘K" : "Ctrl K";
+/** How a shortcut with Cmd or Ctrl is written here. */
+export const keys = (letter: string) => (isMac ? `⌘${letter}` : `Ctrl ${letter}`);
 
 export function SearchField(props: { search: Search; id: string; autofocus?: boolean; onFocus?: () => void; onLeave: () => void }) {
   let input!: HTMLInputElement;
@@ -43,7 +44,7 @@ export function SearchField(props: { search: Search; id: string; autofocus?: boo
         onFocus={() => props.onFocus?.()}
         onKeyDown={onKeyDown}
       />
-      <Show when={props.search.text()} fallback={<kbd>{shortcut}</kbd>}>
+      <Show when={props.search.text()} fallback={<kbd>{keys("K")}</kbd>}>
         <button
           type="button"
           class="round"

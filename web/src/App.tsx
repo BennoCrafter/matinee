@@ -1,4 +1,4 @@
-import { createEffect, Match, Show, Switch } from "solid-js";
+import { createEffect, Match, Show, snapshot, Switch } from "solid-js";
 import { DetailPage } from "./detail/DetailPage";
 import { DiaryPage } from "./diary/DiaryPage";
 import { lang, t } from "./lib/i18n";
@@ -8,7 +8,7 @@ import { SettingsPage } from "./settings/SettingsPage";
 import { Shell } from "./shell/Shell";
 import { SignIn } from "./shell/SignIn";
 import { StartPage } from "./start/StartPage";
-import { loadSession, session } from "./state/session";
+import { loadSession, meta, session } from "./state/session";
 import { Capsule } from "./ui/Capsule";
 import { Failed } from "./ui/Failed";
 import { Safe } from "./ui/Safe";
@@ -16,7 +16,10 @@ import { WatchlistPage } from "./watchlist/WatchlistPage";
 
 export function App() {
   createEffect(lang, (l) => void (document.documentElement.lang = l));
-  createEffect(() => session().me?.settings.theme.color ?? null, applyTheme);
+  createEffect(
+    () => ({ choice: session().me?.settings.theme, themes: meta.data && (snapshot(meta.data).themes ?? []) }),
+    ({ choice, themes }) => choice && applyTheme(choice, themes), // the login page keeps the colours of last time
+  );
   return (
     <>
       <Show

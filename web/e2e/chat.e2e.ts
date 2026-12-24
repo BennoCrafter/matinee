@@ -112,6 +112,23 @@ test("steps, stop, a broken answer and trying again", async ({ page, open }) => 
   expect(await chat.get("asked")).toEqual([[{ role: "user", text: "first line\nsecond" }], ...Array(3).fill([{ role: "user", text: "again" }])]);
 });
 
+test("Cmd+J opens and closes it from anywhere, also from a text field", async ({ page, open, phone }) => {
+  test.skip(phone, "no keyboard");
+  await open("/");
+  await expect(button(page)).toHaveAttribute("title", /J\)$/);
+  await page.locator("#search-start").click();
+  await page.keyboard.press("ControlOrMeta+j");
+  await expect(field(page)).toBeFocused();
+  await page.keyboard.type("hello");
+  await expect(field(page)).toHaveValue("hello");
+  await page.keyboard.press("ControlOrMeta+j");
+  await expect(panel(page)).toBeHidden();
+  await page.getByRole("button", { name: "Log The Lighthouse Shift S2 E2" }).click();
+  await expect(sheet(page)).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+j"); // not behind a sheet
+  await expect(panel(page)).toBeHidden();
+});
+
 test("the button keeps clear of the tabs and the end of the page, and can be switched off", async ({ page, open, phone }) => {
   await open("/title/tv-1");
   await expect(page.getByText("Harbour Master")).toBeAttached();
@@ -172,7 +189,7 @@ test("the chat's settings save themselves, an admin picks the model", async ({ p
 
 test("without a language model there is no chat, and the switches say why", async ({ page, open }) => {
   await open("/settings/chat");
-  await page.route("**/api/meta", (route) => route.fulfill({ json: { fields: [], sources: [], providers: [], region: "DE", notifier: false, llm: false } }));
+  await page.route("**/api/meta", (route) => route.fulfill({ json: { fields: [], sources: [], providers: [], region: "DE", themes: [], notifier: false, llm: false } }));
   await page.reload();
   await expect(page.getByRole("switch", { name: "Show the chat button" })).toBeDisabled();
   await expect(page.getByText("There is no language model yet.").first()).toBeVisible();

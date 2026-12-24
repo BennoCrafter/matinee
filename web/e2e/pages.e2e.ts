@@ -66,11 +66,47 @@ test("the diary groups episodes, loads older entries, shows a month and someone 
   await expect(page.locator("button.entry-text")).toHaveCount(0);
 });
 
+test("a theme colours the whole app, also before anything has loaded, and can stay dark", async ({ page, open }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await open("/settings/appearance");
+  const background = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  await page.getByRole("radio", { name: "Gruvbox" }).check({ force: true });
+  await expect.poll(background).toBe("rgb(251, 241, 199)");
+  const saved = page.waitForResponse("**/api/me/settings");
+  await page.getByRole("radio", { name: "Dark", exact: true }).check({ force: true });
+  await saved;
+  await expect.poll(background).toBe("rgb(40, 40, 40)");
+  await page.route("**/api/**", () => {}); // the server never answers
+  await page.reload();
+  expect(await background()).toBe("rgb(40, 40, 40)");
+  await expect(page.locator('meta[name="theme-color"]').first()).toBeAttached();
+});
+
+test("the size of the posters on the watchlist changes in place and is remembered", async ({ page, open }) => {
+  await open("/watchlist");
+  const poster = page.locator(".grid .poster").first();
+  await expect(poster).toBeVisible();
+  const width = async () => (await poster.boundingBox())?.width ?? 0;
+  const before = await width();
+  const smaller = page.getByRole("button", { name: "Smaller posters" });
+  await smaller.click();
+  expect(await width()).toBeLessThan(before);
+  await smaller.click();
+  await expect(smaller).toHaveAttribute("aria-disabled", "true");
+  await expect(page.locator(".grid strong")).toHaveCount(0);
+  await expect(page.locator(".grid").getByRole("link", { name: "Snow on Mars" })).toBeVisible(); // still has its name
+  await page.reload();
+  await expect(page.locator(".grid.size-0")).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Larger posters" }).click();
+  expect(await width()).toBeGreaterThan(before);
+});
+
 test("settings save themselves and change the app at once", async ({ page, open }) => {
   await open("/settings/appearance");
   await page.getByRole("radio", { name: "1 to 10" }).check({ force: true });
   await page.getByRole("radio", { name: "Wide picture" }).check({ force: true });
-  await page.getByRole("radio", { name: "Colour 6" }).check({ force: true });
+  await page.getByRole("radio", { name: "Own colour" }).check({ force: true });
+  await page.getByRole("radio", { name: "Colour 7" }).check({ force: true });
   await expect(page.getByText("Saved")).toBeVisible();
   const saved = page.waitForResponse("**/api/me/settings");
   await page.getByRole("radio", { name: "Deutsch" }).check({ force: true });

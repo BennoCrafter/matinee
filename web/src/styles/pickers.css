@@ -1,0 +1,307 @@
+/* Settings, Appearance: themes and title pages in miniature. */
+.themes,
+.layouts {
+  display: grid;
+  gap: 14px;
+}
+.themes {
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr));
+}
+.choice {
+  position: relative;
+  display: grid;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.choice:has(:checked) {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--fg);
+  outline-offset: 5px;
+}
+.choice > input {
+  position: absolute;
+  opacity: 0;
+}
+.choice-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 12px;
+  font-weight: 700;
+}
+.choice-name small {
+  display: block;
+  font-weight: 500;
+}
+.choice-name .icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  stroke-width: 3;
+  visibility: hidden;
+}
+.choice:has(:checked) .choice-name .icon {
+  visibility: visible;
+}
+
+.mini-theme {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
+}
+.mini-app {
+  display: grid;
+  gap: 8px;
+  padding: 12px 9px;
+  background: var(--bg);
+}
+.mini-app b {
+  width: 55%;
+  height: 7px;
+  border-radius: 4px;
+  background: var(--fg);
+}
+.mini-card {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 7px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.mini-card > span {
+  display: grid;
+  gap: 4px;
+}
+.mini-app i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fg);
+}
+.mini-app i.quiet {
+  width: 70%;
+  background: var(--muted);
+}
+.mini-app i.mini-poster {
+  height: 24px;
+  border-radius: 3px;
+  background: linear-gradient(150deg, var(--accent), var(--control));
+}
+.mini-row {
+  display: flex;
+  gap: 5px;
+}
+.mini-app i.mini-button {
+  flex: 1;
+  height: 13px;
+  border-radius: 7px;
+  background: var(--accent);
+}
+.mini-app i.mini-outline {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: none;
+  border: 1.5px solid var(--control);
+}
+
+/* A phone with the title page on it; every size is a share of its width. */
+.layouts .choice {
+  grid-template-columns: 42% 1fr;
+}
+.mock {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  aspect-ratio: 10 / 16;
+  overflow: hidden;
+  border-radius: 18px 0 0 18px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.mock > * {
+  grid-column: 1;
+  margin: 0 7cqw 5cqw;
+}
+.mock img {
+  width: 100%;
+  height: 100%;
+}
+.mock .mock-glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  margin: 0;
+  scale: 1.4;
+  filter: blur(14px) saturate(1.5);
+  opacity: 0.26;
+}
+.mock-picture {
+  display: block;
+  overflow: hidden;
+  background: var(--line);
+}
+.mock-title b,
+.mock-title small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.mock-title b {
+  font-size: 8cqw;
+  line-height: 1.2;
+}
+.mock-title small {
+  font-size: 4.5cqw;
+}
+.mock-buttons {
+  display: flex;
+  gap: 2.5cqw;
+}
+.mock-buttons i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5cqw;
+  height: 11cqw;
+  padding: 0 3.5cqw;
+  border-radius: 6cqw;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: 4.8cqw;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 1;
+}
+.mock-buttons i:first-child {
+  flex: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.mock-buttons .icon {
+  width: 6cqw;
+  height: 6cqw;
+}
+.mock b {
+  display: block;
+  font-size: 5.5cqw;
+  line-height: 1.3;
+  font-weight: 800;
+}
+.mock-watch i,
+.mock-diary i {
+  display: block;
+  margin-top: 1.5cqw;
+  padding: 0 3cqw;
+  height: 11cqw;
+  border-radius: 4cqw;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  font-size: 5cqw;
+  font-style: normal;
+  line-height: 11cqw;
+}
+.mock-watch i::before {
+  content: "";
+  display: inline-block;
+  width: 7cqw;
+  height: 7cqw;
+  margin-right: 3cqw;
+  border-radius: 2cqw;
+  vertical-align: middle;
+  background: var(--accent);
+}
+.mock-watch i::after {
+  content: "";
+  display: inline-block;
+  width: 45%;
+  height: 2.5cqw;
+  border-radius: 2cqw;
+  vertical-align: middle;
+  background: var(--muted);
+}
+.mock-plot {
+  font-size: 4.5cqw;
+  line-height: 1.35;
+}
+.mock-poster .mock-picture {
+  width: 52cqw;
+  aspect-ratio: 2 / 3;
+  margin: 8cqw auto 4cqw;
+  border-radius: 4cqw;
+}
+.mock-poster .mock-title {
+  text-align: center;
+}
+.mock-stage .mock-picture {
+  height: 62cqw;
+  margin: 0 0 -9cqw;
+  mask: linear-gradient(#000 55%, transparent);
+}
+.mock-stage .mock-title {
+  position: relative;
+}
+.mock-stage .mock-plot {
+  order: 1;
+  max-height: 28cqw;
+  overflow: hidden;
+}
+.mock-stage .mock-watch {
+  order: 2;
+}
+.mock-compact {
+  grid-template-columns: 34cqw 1fr;
+}
+.mock-compact > * {
+  grid-column: 1 / -1;
+}
+.mock-compact .mock-picture {
+  grid-column: 1;
+  aspect-ratio: 2 / 3;
+  margin: 8cqw 0 5cqw 7cqw;
+  border-radius: 3cqw;
+}
+.mock-compact .mock-title {
+  grid-column: 2;
+  align-self: end;
+  margin-left: 4cqw;
+}
+.mock-compact .mock-watch {
+  order: 1;
+}
+.mock-compact .mock-plot {
+  max-height: 20cqw;
+  overflow: hidden;
+}
+
+@media (min-width: 860px) {
+  .layouts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .layouts .choice {
+    grid-template-columns: none;
+    align-content: start;
+  }
+  .mock {
+    border-radius: 18px 18px 0 0;
+  }
+  .layouts .choice-name {
+    align-items: start;
+  }
+}

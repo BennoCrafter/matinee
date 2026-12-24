@@ -1,4 +1,5 @@
 // docs/api.md in memory, with invented titles. The dev server (FAKE=1) and the Playwright tests answer from here.
+import themes from "./themes.json" with { type: "json" };
 import type { Card, Entry, Episode, Import, Listed, Me, Offer, Plugin, Season, Settings, Title } from "../src/lib/types";
 
 /** lines: JSON lines that arrive one after the other */
@@ -51,7 +52,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const me: Me = {
     id: 1, name: "Robin", admin: true,
     settings: {
-      lang: "en", scale: "stars", detail: "poster", theme: { color: null }, services: [8], public: false, ai: true, chat: true, chat_diary: true, chat_available: false, chat_seen: false, chat_count: 5, chat_note: "", jellyfin: null,
+      lang: "en", scale: "stars", detail: "poster", theme: { name: null, mode: "auto", color: null }, services: [8], public: false, ai: true, chat: true, chat_diary: true, chat_available: false, chat_seen: false, chat_count: 5, chat_note: "", jellyfin: null,
       watch: ["jellyfin", "streaming", "magpie"].map((source) => ({ source, on: true })),
       moods: [["😂", "Funny"], ["😭", "Sad"], ["🥰", "Heartwarming"], ["😱", "Thrilling"], ["🤯", "Mind-blowing"], ["🤔", "Thoughtful"], ["😌", "Calm"], ["🍿", "Fun"], ["😴", "Boring"], ["😡", "Annoying"]].map(([emoji, label]) => ({ emoji, label })),
       notify: { episode: true, season: true, rating: true },
@@ -220,7 +221,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         fields: [{ key: "who", label: "Watched with", suggest: ["Joba"] }, { key: "where", label: "Watched at", suggest: ["Cinema"] }],
         sources: [{ source: "jellyfin", label: "Jellyfin", description: "What is already in your own library.", ready: true }, { source: "streaming", label: "Streaming services", description: "The services you ticked, then free ones, then renting and buying.", ready: true }, { source: "magpie", label: "magpie", description: "Search for the title in magpie when it runs nowhere else.", ready: false }],
         providers: ["Flimmer", "Kinotheke", "Nordlicht+", "Videopalast", ...Array.from({ length: 60 }, (_, i) => `Channel ${i + 1}`)].map((name, i) => ({ id: i + 8, name, logo: `/logo-${name.toLowerCase().replace(/\W/g, "")}.svg` })),
-        region: "DE", notifier: true, llm: true,
+        region: "DE", themes, notifier: true, llm: true,
       });
     if (path === "plugins/test") return ok({ text: "TMDB answered: the key works" });
     if (path === "plugins") {

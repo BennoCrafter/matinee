@@ -6,7 +6,7 @@ import { EntrySheet } from "../entry/EntrySheet";
 import { t } from "../lib/i18n";
 import { path } from "../lib/router";
 import { openOverlay, startSearch } from "../search/search";
-import { shortcut } from "../search/SearchField";
+import { keys } from "../search/SearchField";
 import { SearchOverlay } from "../search/SearchOverlay";
 import { AskHost } from "../ui/Ask";
 import { Icon, type IconName } from "../ui/Icon";
@@ -51,7 +51,7 @@ export function Shell(props: { children: JSX.Element }) {
           <button type="button" onClick={startSearch}>
             <Icon name="search" />
             <span>{t("Search")}</span>
-            <kbd>{shortcut}</kbd>
+            <kbd>{keys("K")}</kbd>
           </button>
           <For each={PAGES}>{(page) => <PageLink href={page.href} icon={page.icon} label={page.label()} />}</For>
           <span class="spring" />

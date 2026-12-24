@@ -8,6 +8,11 @@
 .tinted .detail {
   --muted: light-dark(oklch(from var(--tint) 0.36 min(c, 0.04) h), oklch(from var(--tint) 0.84 min(c, 0.03) h));
 }
+/* a palette's greys are closer to its background, so they need help on a picture */
+.palette .detail {
+  --muted: color-mix(in oklab, var(--fg) 88%, var(--bg));
+  --card: light-dark(#ffffff8c, color-mix(in oklab, var(--fg) 9%, transparent));
+}
 .backdrop {
   position: fixed;
   inset: 0;
@@ -47,10 +52,16 @@
 .blob.second img {
   object-position: 50% 80%;
 }
+:root.dark .blob img {
+  filter: blur(9px) saturate(1.7) brightness(0.7);
+}
 @media (prefers-color-scheme: dark) {
-  .blob img {
+  :root:not(.light) .blob img {
     filter: blur(9px) saturate(1.7) brightness(0.7);
   }
+}
+.palette .backdrop::after {
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
 }
 @keyframes drift {
   to {

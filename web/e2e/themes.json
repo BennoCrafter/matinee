@@ -1,0 +1,170 @@
+[
+ {
+  "name": "catppuccin",
+  "label": "Catppuccin",
+  "light": {
+   "bg": "#eff1f5",
+   "card": "#ffffff",
+   "fg": "#4c4f69",
+   "muted": "#5c5f77",
+   "line": "#ccd0da",
+   "control": "#7c7f93",
+   "accent": "#8839ef",
+   "on_accent": "#ffffff"
+  },
+  "dark": {
+   "bg": "#1e1e2e",
+   "card": "#313244",
+   "fg": "#cdd6f4",
+   "muted": "#a6adc8",
+   "line": "#45475a",
+   "control": "#7f849c",
+   "accent": "#cba6f7",
+   "on_accent": "#11111b"
+  }
+ },
+ {
+  "name": "gruvbox",
+  "label": "Gruvbox",
+  "light": {
+   "bg": "#fbf1c7",
+   "card": "#fffbe6",
+   "fg": "#3c3836",
+   "muted": "#665c54",
+   "line": "#e0d1a5",
+   "control": "#857a6b",
+   "accent": "#af3a03",
+   "on_accent": "#ffffff"
+  },
+  "dark": {
+   "bg": "#282828",
+   "card": "#3c3836",
+   "fg": "#ebdbb2",
+   "muted": "#bdae93",
+   "line": "#504945",
+   "control": "#928374",
+   "accent": "#fe8019",
+   "on_accent": "#1d2021"
+  }
+ },
+ {
+  "name": "nord",
+  "label": "Nord",
+  "light": {
+   "bg": "#eceff4",
+   "card": "#ffffff",
+   "fg": "#2e3440",
+   "muted": "#4c566a",
+   "line": "#d8dee9",
+   "control": "#77839a",
+   "accent": "#4a6c94",
+   "on_accent": "#ffffff"
+  },
+  "dark": {
+   "bg": "#2e3440",
+   "card": "#3b4252",
+   "fg": "#eceff4",
+   "muted": "#c3cbd9",
+   "line": "#4c566a",
+   "control": "#8f9bb0",
+   "accent": "#88c0d0",
+   "on_accent": "#2e3440"
+  }
+ },
+ {
+  "name": "rose-pine",
+  "label": "Rosé Pine",
+  "light": {
+   "bg": "#faf4ed",
+   "card": "#fffaf3",
+   "fg": "#575279",
+   "muted": "#676283",
+   "line": "#e6dcd3",
+   "control": "#8a84a0",
+   "accent": "#a8506a",
+   "on_accent": "#ffffff"
+  },
+  "dark": {
+   "bg": "#191724",
+   "card": "#26233a",
+   "fg": "#e0def4",
+   "muted": "#a9a5c4",
+   "line": "#403d52",
+   "control": "#7a7694",
+   "accent": "#ebbcba",
+   "on_accent": "#191724"
+  }
+ },
+ {
+  "name": "tokyo-night",
+  "label": "Tokyo Night",
+  "light": {
+   "bg": "#e6e7ed",
+   "card": "#f7f8fc",
+   "fg": "#343b58",
+   "muted": "#4c5372",
+   "line": "#cbccd1",
+   "control": "#757c9b",
+   "accent": "#2959aa",
+   "on_accent": "#ffffff"
+  },
+  "dark": {
+   "bg": "#1a1b26",
+   "card": "#292e42",
+   "fg": "#c0caf5",
+   "muted": "#a0a9d0",
+   "line": "#3b4261",
+   "control": "#737aa2",
+   "accent": "#7aa2f7",
+   "on_accent": "#1a1b26"
+  }
+ },
+ {
+  "name": "dracula",
+  "label": "Dracula",
+  "light": {
+   "bg": "#fffbeb",
+   "card": "#ffffff",
+   "fg": "#1f1f1f",
+   "muted": "#635d45",
+   "line": "#e4dfc8",
+   "control": "#857f67",
+   "accent": "#644ac9",
+   "on_accent": "#ffffff"
+  },
+  "dark": {
+   "bg": "#282a36",
+   "card": "#383a4c",
+   "fg": "#f8f8f2",
+   "muted": "#b9bfd8",
+   "line": "#4d5066",
+   "control": "#8a93b8",
+   "accent": "#bd93f9",
+   "on_accent": "#21222c"
+  }
+ },
+ {
+  "name": "solarized",
+  "label": "Solarized",
+  "light": {
+   "bg": "#fdf6e3",
+   "card": "#fffdf5",
+   "fg": "#073642",
+   "muted": "#536970",
+   "line": "#e6dfc8",
+   "control": "#7f8c8d",
+   "accent": "#1a6fa8",
+   "on_accent": "#ffffff"
+  },
+  "dark": {
+   "bg": "#002b36",
+   "card": "#0a3a47",
+   "fg": "#eee8d5",
+   "muted": "#a3b1b1",
+   "line": "#1d4c59",
+   "control": "#6f8a90",
+   "accent": "#e0a526",
+   "on_accent": "#002b36"
+  }
+ }
+]

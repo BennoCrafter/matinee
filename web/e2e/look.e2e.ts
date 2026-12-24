@@ -1,5 +1,6 @@
 // What has to hold for every poster and every theme colour: readable text, and a background that keeps still.
 import type { Page } from "@playwright/test";
+import themes from "./themes.json" with { type: "json" };
 import { expect, test } from "./app";
 
 const plain = (color: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 3"><rect width="2" height="3" fill="${color}"/></svg>`;
@@ -105,6 +106,25 @@ for (const scheme of ["light", "dark"] as const)
       expect(lit.contrast, `on, ${color}`).toBeGreaterThan(3);
       expect((await look(off, 34)).colour, `off, ${color}`).toBeLessThan(40);
     }
+  });
+
+for (const { name, label } of themes)
+  test(`${label} is readable on any poster, its switches look on`, async ({ page, open }) => {
+    for (const mode of ["light", "dark"] as const)
+      for (const poster of ["#fff", "#000", "#ff0", "#00f"]) {
+        await page.unrouteAll();
+        await open("/title/movie-10", { image: plain(poster), settings: { theme: { name, mode, color: null } } });
+        await expect(page.getByRole("heading", { name: "Where to watch" })).toBeVisible();
+        await expect(page.locator("html")).toHaveClass(`palette ${mode}`);
+        await page.addStyleTag({ content: "main, .dock, .sidebar, .chat-button { visibility: hidden }" });
+        const clip = { x: 0, y: 0, width: 390, height: 800 };
+        expect(await lowest(page, "--muted", ".detail", clip), `muted, ${mode}, ${poster}`).toBeGreaterThan(4.5);
+        expect(await lowest(page, "--fg", ".detail", clip), `fg, ${mode}, ${poster}`).toBeGreaterThan(4.5);
+        expect(await lowest(page, "--danger", "body", clip), `danger, ${mode}, ${poster}`).toBeGreaterThan(3);
+      }
+    await page.goto("/settings/chat");
+    const colour = (which: string) => page.getByRole("switch", { name: which }).evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(await colour("Show the chat button")).not.toBe(await colour("Also what I have already seen"));
   });
 
 test("the moving background goes on when something on the page changes", async ({ page, open }) => {

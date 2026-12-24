@@ -4,6 +4,7 @@ import { known, t } from "../lib/i18n";
 import { useLoad } from "../lib/load";
 import { path } from "../lib/router";
 import type { Card, ChatAnswer, ChatStep } from "../lib/types";
+import { keys } from "../search/SearchField";
 import { meta, settings } from "../state/session";
 import { CardActions } from "../ui/CardActions";
 import { closeOnEscape } from "../ui/escape";
@@ -33,18 +34,26 @@ function Corner() {
   let heading!: HTMLHeadingElement;
 
   onSettled(() => chat.clear); // signed out or switched off
+  onSettled(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== "j" || !(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey) return;
+      e.preventDefault(); // Chrome shows downloads, Safari jumps to the selection
+      if (document.querySelector("dialog:modal:not(.chat)")) return; // something lies on top
+      if (dialog.open) close();
+      else show(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  });
 
-  const show = () => {
+  const show = (typing = wide()) => {
     setOpen(true);
     flush();
-    // only a phone covers the page; on a phone the keyboard would hide the examples
-    if (wide()) {
-      dialog.show();
-      field.focus();
-    } else {
-      dialog.showModal();
-      heading.focus();
-    }
+    if (wide()) dialog.show();
+    else dialog.showModal();
+    // on a phone the keyboard would hide the examples
+    if (typing) field.focus();
+    else heading.focus();
   };
   const hide = () => {
     dialog.close();
@@ -63,7 +72,7 @@ function Corner() {
 
   return (
     <>
-      <button ref={button} type="button" class={["chat-button", { away: open() }]} aria-label={t("Ask matinee")} aria-expanded={open() ? "true" : "false"} onClick={show}>
+      <button ref={button} type="button" class={["chat-button", { away: open() }]} aria-label={t("Ask matinee")} title={`${t("Ask matinee")} (${keys("J")})`} aria-keyshortcuts="Meta+J Control+J" aria-expanded={open() ? "true" : "false"} onClick={() => show()}>
         <Icon name="chat" />
       </button>
       <dialog

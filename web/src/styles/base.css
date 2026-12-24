@@ -1,5 +1,19 @@
 :root {
   color-scheme: light dark;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: linear(0, 0.36 12%, 0.87 25%, 1.09 36%, 1.12 43%, 1.02 62%, 0.99 76%, 1);
+  --gutter: 20px;
+}
+:root.light {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+/* The app's own colours. A theme from the server sets the same variables, see lib/theme.ts. */
+:root,
+.neutral {
   --bg: light-dark(#f7f7f8, #121214);
   --card: light-dark(#fff, #1d1d20);
   --fg: light-dark(#19191c, #f1f1f3);
@@ -9,10 +23,15 @@
   --accent: var(--fg);
   --on-accent: var(--bg);
   --switch: light-dark(#24784a, #2f915b);
+  --knob: #fff;
   --danger: light-dark(#b81d2c, #ff8a92);
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --spring: linear(0, 0.36 12%, 0.87 25%, 1.09 36%, 1.12 43%, 1.02 62%, 0.99 76%, 1);
-  --gutter: 20px;
+}
+.palette {
+  --switch: var(--accent);
+  --knob: var(--on-accent);
+}
+.vivid {
+  --switch: light-dark(oklch(from var(--tint) 0.48 min(c, 0.15) h), oklch(from var(--tint) 0.62 min(c, 0.15) h));
 }
 
 /* Everything from one colour: only its hue and a little of its strength are used, never its lightness. */
@@ -340,7 +359,7 @@ input[type="checkbox"] {
   height: 22px;
   flex: none;
 }
-/* Off is an outline, on is filled, and green in every theme: a pale colour of its own would look switched off. */
+/* Off is an outline, on is filled with a real colour: a pale one would look switched off. */
 input[role="switch"] {
   appearance: none;
   display: grid;
@@ -366,7 +385,7 @@ input[role="switch"]:checked {
 input[role="switch"]:checked::before {
   translate: 19px;
   scale: 1.4;
-  background: #fff;
+  background: var(--knob);
 }
 input[role="switch"]:disabled {
   opacity: 0.45;

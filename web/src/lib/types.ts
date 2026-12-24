@@ -69,11 +69,16 @@ export type EntryEdit = Partial<Pick<Entry, "date" | "rating" | "moods" | "note"
 
 export type Mood = { emoji: string; label: string };
 
+/** name: a palette of the server, it wins over color */
+export type ThemeChoice = { name: string | null; mode: "auto" | "light" | "dark"; color: string | null };
+export type Palette = { bg: string; card: string; fg: string; muted: string; line: string; control: string; accent: string; on_accent: string };
+export type Theme = { name: string; label: string; light: Palette; dark: Palette };
+
 export type Settings = {
   lang: "en" | "de";
   scale: "stars" | "ten";
   detail: "poster" | "stage" | "compact";
-  theme: { color: string | null };
+  theme: ThemeChoice;
   services: number[];
   watch: { source: string; on: boolean }[];
   moods: Mood[];
@@ -125,6 +130,7 @@ export type Meta = {
   sources: Source[];
   providers: Provider[];
   region: string;
+  themes: Theme[];
   notifier: boolean;
   llm: boolean;
 };
