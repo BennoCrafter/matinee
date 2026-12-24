@@ -1,6 +1,9 @@
 # matinee
 
-A self-hosted diary for films and shows, for you and the people you live with.
+A self-hosted diary for films and shows, for you and the people you live with. More at
+[matinee.bennowo.de](https://matinee.bennowo.de).
+
+This is an early version: until 1.0 an update can change the database without converting an older one. Back it up first.
 
 - **Log in one tap**, then add stars, a mood and a note if you feel like it
 - **Shows by episode**, with what's up next on the start page
@@ -10,7 +13,7 @@ A self-hosted diary for films and shows, for you and the people you live with.
 - **Letterboxd import** with ratings, reviews, tags and watchlist
 - **A chat** that finds something for tonight, with a language model of your choice, for example on your own [Ollama](https://ollama.com). Optional
 - **Claude** can read and fill your diary over MCP, but never delete
-- Web app and a native iPhone app (`ios/`), English and German
+- Web app and a native app for iPhone and iPad (`ios/`, to build with Xcode), English and German
 
 ## Run it
 
@@ -18,7 +21,7 @@ You need a free [TMDB API key](https://www.themoviedb.org/settings/api).
 
 ```sh
 cp .env.example .env   # put the key in
-docker compose up -d --build
+docker compose up -d
 ```
 
 Open http://localhost:8017 and create the first account. It is the admin and can add others.
