@@ -107,11 +107,14 @@ def add(me: dict, title_id: str, season: int | None = None, episode: int | None 
 
 
 def rate(me: dict, title_id: str, value: Any, season: int | None) -> dict:
-    """Rates a show or a season as a whole: in its newest entry, or in a new one from today."""
+    """Rates a show or a season as a whole: in its newest entry, or in a new one from today. None takes away the rating
+    that is shown, which may be in an older entry."""
     if tmdb.known(title_id, me["settings"]["lang"])["kind"] != "tv":
         raise ValueError("A film is rated in its diary entry")
     value = rating(value)
-    row = app.db.one("SELECT id FROM entries WHERE user_id = ? AND title = ? AND season IS ? AND episode IS NULL ORDER BY COALESCE(date, '') DESC, id DESC", me["id"], title_id, season)  # fmt: skip
+    row = app.db.one("SELECT id FROM entries WHERE user_id = ? AND title = ? AND season IS ? AND episode IS NULL AND (? OR rating IS NOT NULL) ORDER BY COALESCE(date, '') DESC, id DESC", me["id"], title_id, season, value is not None)  # fmt: skip
+    if not row and value is None:
+        raise ValueError("There is no rating to remove")
     entry = row["id"] if row else add(me, title_id, season)["entry"]["id"]
     return edit(me, entry, {"rating": value})
 

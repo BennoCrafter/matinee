@@ -125,3 +125,13 @@ def test_a_season_and_a_show_have_entries_of_their_own(me):
     assert len(me.get("/api/diary")["entries"]) == 2
     me.post("/api/log", {"title": SHOW, "season": 9}, 400)
     me.post("/api/log", {"title": FILM, "season": 1}, 400)
+
+
+def test_clearing_stars_takes_the_rating_that_is_shown(me):
+    old = me.post("/api/log", {"title": SHOW, "date": "2025-01-01"})["entry"]["id"]
+    me.post(f"/api/entries/{old}", {"rating": 6})
+    me.post("/api/log", {"title": SHOW})  # seen again, not rated
+    assert me.get(f"/api/titles/{SHOW}")["rating"] == 6
+    assert me.post(f"/api/titles/{SHOW}/rating", {"rating": None})["entry"]["id"] == old
+    assert me.get(f"/api/titles/{SHOW}")["rating"] is None
+    me.post(f"/api/titles/{SHOW}/rating", {"rating": None}, 400)

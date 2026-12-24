@@ -102,7 +102,7 @@ type Me = User & { settings: Settings };
 | `GET /api/search?q=` | `Card[]`, TMDB search over films and shows |
 | `GET /api/titles/<id>` | `Title` |
 | `GET /api/titles/<id>/season/<n>` | `Episode[]` |
-| `POST /api/titles/<id>/rating` `{rating, season?}` | rates a show or one season as a whole: in its newest entry, or in a new one from today. Returns `{entry: Entry}`, to add a mood or note right away |
+| `POST /api/titles/<id>/rating` `{rating, season?}` | rates a show or one season as a whole: in its newest entry, or in a new one from today. `null` clears the rating that is shown. Returns `{entry: Entry}`, to add a mood or note right away |
 
 ## Diary and progress
 
