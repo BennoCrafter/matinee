@@ -80,7 +80,7 @@ final class Tour: XCTestCase {
     }
 
     func testChooseAgain() {
-        let again = app.buttons.matching(starts("Choose again", "Neu auswählen")).firstMatch
+        let again = app.buttons.matching(starts("Suggest others", "Andere vorschlagen")).firstMatch
         app.swipeUp()
         shot("16-tonight")
         again.tap()

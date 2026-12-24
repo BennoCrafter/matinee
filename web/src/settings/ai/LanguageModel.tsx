@@ -42,7 +42,7 @@ export function LanguageModel() {
 function First(props: { ai: Ai; save: Save }) {
   return (
     <section>
-      <p class="muted">{t("A language model answers in the chat and picks what suits you. Where should it run?")}</p>
+      <p class="muted">{t("The language model answers in the chat and picks your suggestions. Where should it run?")}</p>
       <Connector part="chat" presets={props.ai.presets} saved={props.ai.chat} onSave={(chat) => props.save({ enabled: true, chat })} />
     </section>
   );
@@ -61,7 +61,7 @@ function Configured(props: { ai: Ai; from: Load<Ai>; save: Save }) {
   return (
     <>
       <section>
-        <Switch label={t("Use the language model")} hint={t("Off: no chat, and suggestions follow simple rules.")} on={props.ai.enabled} onChange={toggle} />
+        <Switch label={t("Use the language model")} hint={t("Without it there's no chat, and suggestions only go by your lists and ratings.")} on={props.ai.enabled} onChange={toggle} />
       </section>
       <Chat ai={props.ai} save={props.save} />
       <Search ai={props.ai} save={props.save} />
@@ -76,7 +76,7 @@ function Chat(props: { ai: Ai; save: Save }) {
     const embed = embedAfter(props.ai, url, models);
     if (!embed) return "";
     if (embed.url) return t("The search by meaning stays on {host}.", { host: hostOf(embed.url) });
-    return t("The search by meaning goes off: this server doesn't have {model}.", { model: props.ai.embed.model });
+    return t("Search by meaning will be turned off, because this server doesn't have {model}.", { model: props.ai.embed.model });
   };
   const save = async (chat: AiChange, models: AiModel[]) => {
     const embed = embedAfter(props.ai, chat.url, models);
@@ -114,7 +114,7 @@ function Search(props: { ai: Ai; save: Save }) {
   return (
     <section>
       <h2>{t("Search by meaning")}</h2>
-      <p class="muted">{t("Finds titles by what they are about, so “a sad film about friendship” works. It needs a small model of its own kind.")}</p>
+      <p class="muted">{t("Finds titles by what they're about, so you can ask for “a sad film about friendship”. It needs its own small model.")}</p>
       <Show
         when={embed().model}
         fallback={
@@ -203,7 +203,7 @@ export function Progress(props: { search: Ai["search"] }) {
   return (
     <>
       <p class="muted small">
-        {t("It knows {known} of {total} titles by what they are about.", { known: props.search.known, total: props.search.total })} {props.search.building ? t("Still learning, this goes on by itself.") : ""}
+        {t("It knows what {known} of {total} titles are about.", { known: props.search.known, total: props.search.total })} {props.search.building ? t("More are being added. You don't have to do anything.") : ""}
       </p>
       <Show when={props.search.building}>
         <progress aria-label={t("Search by meaning")} value={props.search.known} max={props.search.total || 1} />

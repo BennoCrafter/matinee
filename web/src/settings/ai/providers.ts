@@ -21,7 +21,7 @@ export function privacy(part: "chat" | "embed", preset?: AiPreset) {
   if (preset?.local) return "";
   const name = preset?.label ?? t("this address");
   return part === "chat"
-    ? t("Questions, ratings and, for everyone who allows it, the diary go to {name}.", { name })
+    ? t("Everyone's questions, ratings and moods go to {name}, and so does the diary of everyone who lets the chat read it.", { name })
     : t("Questions and the descriptions of titles go to {name}.", { name });
 }
 

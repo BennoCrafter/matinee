@@ -177,7 +177,7 @@ test("the chat's settings save themselves, an admin picks the model", async ({ p
   await page.getByLabel("Always keep in mind").fill("No horror");
   await page.getByLabel("Language model").selectOption("gemma3:12b");
   await expect(page.getByText("Saved")).toBeVisible();
-  await expect(page.getByText("It knows 900 of 900 titles")).toBeVisible({ timeout: 10000 }); // looks again by itself
+  await expect(page.getByText("It knows what 900 of 900 titles")).toBeVisible({ timeout: 10000 }); // looks again by itself
   await expect(page.getByRole("progressbar")).toHaveCount(0);
   await page.reload();
   await expect(page.getByLabel("Always keep in mind")).toHaveValue("No horror");

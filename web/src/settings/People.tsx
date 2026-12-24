@@ -30,7 +30,7 @@ export function People() {
   const remove = async (user: User) => {
     const sure = await ask({
       title: t("Delete {name}?", { name: user.name }),
-      text: t("The whole diary of this person is deleted too. This can't be undone."),
+      text: t("This also deletes their whole diary. You can't undo it."),
       actions: [{ label: t("Delete person and diary"), value: "yes", danger: true }],
     });
     if (!sure) return;

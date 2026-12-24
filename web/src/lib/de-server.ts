@@ -31,8 +31,8 @@ export const deServer: Record<string, string> = {
   "A rating is a number from 1 to 10": "Eine Bewertung ist eine Zahl von 1 bis 10",
   "A film is rated in its diary entry": "Filme bewertest du in ihrem Tagebucheintrag",
   "An episode needs a show, a season and a number": "Eine Folge braucht Serie, Staffel und Nummer",
-  "Moods and tags must be lists of words": "Moods und Tags müssen Listen von Wörtern sein",
-  "Ratings, moods or notes would be lost": "Bewertungen, Moods oder Notizen gingen verloren",
+  "Moods and tags must be lists of words": "Stimmungen und Tags müssen Listen von Wörtern sein",
+  "Ratings, moods or notes would be lost": "Bewertungen, Stimmungen oder Notizen gingen verloren",
   "Unknown field": "Dieses Feld gibt es nicht",
   "Unknown page": "Diese Seite gibt es nicht",
 

@@ -14,7 +14,7 @@ export function Notifications() {
       {(data) => (
         <section>
           <Show when={!data().notifier}>
-            <p class="muted">{t("matinee can't send notifications yet. An admin sets this up under Plugins.")}</p>
+            <p class="muted">{t("matinee can't send notifications yet. An admin can set that up under Plugins.")}</p>
           </Show>
           <Switch label={t("New episode")} hint={t("When a show you follow has one today")} disabled={!data().notifier} on={settings().notify.episode} onChange={(episode) => set({ episode })} />
           <Switch label={t("New season")} hint={t("When one is announced for a show you follow")} disabled={!data().notifier} on={settings().notify.season} onChange={(season) => set({ season })} />

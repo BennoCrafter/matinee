@@ -39,7 +39,7 @@ export function Tokens() {
 
   return (
     <section>
-      <p class="prose muted">{t("With a token, Claude can read your diary, log what you watched, rate it and save titles. It can never delete anything.")}</p>
+      <p class="prose muted">{t("With a token, Claude can read your diary, log and rate what you watched, and save titles for later. It can't delete anything.")}</p>
       <form
         class="inline-form"
         onSubmit={(e) => {
@@ -59,7 +59,7 @@ export function Tokens() {
         {(f) => (
           <div class="card fresh-token" role="status">
             <p>
-              <strong>{t("Copy it now, it is shown only once.")}</strong>
+              <strong>{t("Copy it now. You won't see it again.")}</strong>
             </p>
             <Copy label={t("Token")} text={f().token} />
             <Copy label={t("Command for Claude Code")} text={`claude mcp add --transport http matinee ${f().url} --header "Authorization: Bearer ${f().token}"`} />

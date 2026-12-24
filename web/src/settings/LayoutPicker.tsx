@@ -12,9 +12,9 @@ import { imageUrl } from "../ui/Poster";
 type Layout = Settings["detail"];
 
 const LAYOUTS: { value: Layout; label: () => string; about: () => string }[] = [
-  { value: "poster", label: () => t("Poster"), about: () => t("The poster comes first, large and in the middle.") },
-  { value: "stage", label: () => t("Wide picture"), about: () => t("A scene fills the top, the plot follows right away.") },
-  { value: "compact", label: () => t("Compact"), about: () => t("Small poster beside the title, your diary on top.") },
+  { value: "poster", label: () => t("Poster"), about: () => t("A large poster in the middle.") },
+  { value: "stage", label: () => t("Wide picture"), about: () => t("A wide scene at the top, then the plot.") },
+  { value: "compact", label: () => t("Compact"), about: () => t("A small poster next to the title, with your entries first.") },
 ];
 
 /** Something from the own list or diary, with a poster and a wide picture if there is one. */

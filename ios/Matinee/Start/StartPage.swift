@@ -100,7 +100,7 @@ struct StartPage: View {
             .frame(width: 44, height: 44).contentShape(.rect)
         }
         .buttonStyle(.plain).foregroundStyle(.tint).disabled(choosing)
-        .accessibilityLabel(choosing ? Text("Choosing, this can take a minute") : Text("Choose again"))
+        .accessibilityLabel(choosing ? Text("Looking for others, this can take a minute") : Text("Suggest others"))
         .failureAlert($chooseFailure)
     }
 
@@ -135,11 +135,11 @@ private struct HowChosen: View {
     var body: some View {
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("They come from your watchlists and from titles similar to what you rated highly. What you have already seen or started is left out, and what you can watch right away usually comes first.")
+                Text("They come from your watchlists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.")
                 if byModel {
-                    Text("A language model made the final choice, going by your ratings and moods. It never sees your notes or names.")
+                    Text("A language model then picked from these, going by your ratings and moods. It never sees your notes or anyone's name.")
                 } else {
-                    Text("A bit of chance changes the mix every day.")
+                    Text("The mix changes a little every day.")
                 }
             }
             .font(.footnote).foregroundStyle(.muted)

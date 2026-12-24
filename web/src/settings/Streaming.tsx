@@ -20,7 +20,7 @@ export function Streaming() {
           <Services meta={data()} />
           <section>
             <h2>{t("Where to look first")}</h2>
-            <p class="muted">{t("The first place that has a title is shown on its poster.")}</p>
+            <p class="muted">{t("The poster shows the first of these that has the title.")}</p>
             <SourceOrder sources={data().sources} />
           </section>
           <section>
@@ -35,8 +35,8 @@ export function Streaming() {
             <Show when={data().llm && settings().ai}>
               <label class="switch">
                 <span>
-                  {t("Choose anew every day at")}
-                  <small class="muted">{t("Until then the last choice stays. You can also have it choose again on Start.")}</small>
+                  {t("Pick new ones every day at")}
+                  <small class="muted">{t("Until then you'll see the last ones. If you want others sooner, there's a button on Start.")}</small>
                 </span>
                 <input class="input clock" type="time" required value={settings().ai_at} onChange={(e) => e.currentTarget.value && changeSettings({ ai_at: e.currentTarget.value })} />
               </label>

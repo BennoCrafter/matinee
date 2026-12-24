@@ -37,7 +37,7 @@ test("a local provider needs no key, an address that doesn't answer says so in p
 
 test("a configured model is tested, switched off and changed", async ({ page, open }) => {
   await open("/settings/model");
-  await expect(page.getByText("It knows 900 of 900 titles")).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText("It knows what 900 of 900 titles")).toBeVisible({ timeout: 10000 });
   await page.getByRole("button", { name: "Test" }).click();
   await expect(page.getByText("qwen3:8b and embeddinggemma answered")).toBeVisible();
 

@@ -64,7 +64,7 @@ export async function closeEntry() {
 
 export async function deleteEntry(entry: Entry) {
   const losing = hasDetails(entry);
-  if (losing && !(await ask({ title: t("Delete this entry?"), text: t("Its rating, moods and notes are lost."), actions: [{ label: t("Delete entry"), value: "delete", danger: true }] }))) return;
+  if (losing && !(await ask({ title: t("Delete this entry?"), text: t("Your rating, moods and note will be gone too."), actions: [{ label: t("Delete entry"), value: "delete", danger: true }] }))) return;
   entrySave.reset();
   setSheetOpen(false);
   try {
@@ -144,7 +144,7 @@ export async function logCard(card: Card) {
   try {
     const { next } = await api.title(card.id);
     if (next) await logNext(card.id, next.season, next.episode);
-    else notify(t("You have seen every episode that aired"));
+    else notify(t("You're all caught up"));
   } catch (e) {
     complain(e);
   }
@@ -176,7 +176,7 @@ export async function setSeen(title: string, seen: boolean, season: number, epis
     const loses = e.data.loses ?? 1;
     const sure = await ask({
       title: episode === undefined ? t("Mark the season as unseen?") : t("Mark the episode as unseen?"),
-      text: loses === 1 ? t("One diary entry with your rating, moods or notes is deleted.") : t("{n} diary entries with your ratings, moods or notes are deleted.", { n: loses }),
+      text: loses === 1 ? t("This also deletes a diary entry with your rating, moods or notes.") : t("This also deletes {n} diary entries with your ratings, moods or notes.", { n: loses }),
       actions: [{ label: t("Mark as unseen"), value: "yes", danger: true }],
     });
     if (!sure) return;

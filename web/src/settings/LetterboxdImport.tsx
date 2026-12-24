@@ -31,7 +31,7 @@ export function LetterboxdImport() {
 
   return (
     <section>
-      <p class="prose muted">{t("On letterboxd.com, open Settings, Data and choose “Export your data”. Then pick the zip file here. Importing it twice adds nothing twice.")}</p>
+      <p class="prose muted">{t("On letterboxd.com, open Settings, Data and choose “Export your data”. Then pick the zip file here. You can import again later without getting anything twice.")}</p>
       <label class={["button", "quiet", "file", { busy: busy() || !!job()?.running }]}>
         {t("Choose the zip file")}
         <input

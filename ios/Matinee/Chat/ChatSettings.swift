@@ -15,7 +15,7 @@ struct ChatSettingsPage: View {
                 Section {
                     Toggle("Pick for you", isOn: Binding { llm && session.me?.settings.ai == true } set: { on in session.save { $0.ai = on } })
                     if llm, session.me?.settings.ai == true {
-                        DatePicker("Choose anew every day at", selection: chooseAt, displayedComponents: .hourAndMinute)
+                        DatePicker("Pick new ones every day at", selection: chooseAt, displayedComponents: .hourAndMinute)
                     }
                 } header: {
                     Text("Suggestions on the start page")

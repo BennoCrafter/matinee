@@ -14,7 +14,7 @@ export function Offers(props: { title: Title }) {
   return (
     <section>
       <h2>{t("Where to watch")}</h2>
-      <Show when={props.title.offers.length} fallback={<p class="muted">{t("No service offers it right now.")}</p>}>
+      <Show when={props.title.offers.length} fallback={<p class="muted">{t("Not on any service right now.")}</p>}>
         <div class="offers">
           <Show when={best()}>{(offer) => <OfferRow offer={offer()} best />}</Show>
           <For each={others().slice(0, FEW)}>{(offer) => <OfferRow offer={offer} />}</For>

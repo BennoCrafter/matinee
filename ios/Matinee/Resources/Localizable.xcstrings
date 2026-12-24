@@ -180,16 +180,6 @@
         }
       }
     },
-    "A bit of chance changes the mix every day." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein bisschen Zufall mischt sie jeden Tag neu."
-          }
-        }
-      }
-    },
     "A field for the people you watched with." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -223,12 +213,12 @@
         }
       }
     },
-    "A language model made the final choice, going by your ratings and moods. It never sees your notes or names." : {
+    "A language model then picked from these, going by your ratings and moods. It never sees your notes or anyone's name." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die letzte Auswahl hat ein Sprachmodell getroffen, nach deinen Bewertungen und Stimmungen. Notizen und Namen sieht es nie."
+            "value" : "Daraus hat ein Sprachmodell etwas ausgesucht, nach deinen Bewertungen und Stimmungen. Notizen und Namen sieht es nie."
           }
         }
       }
@@ -1906,6 +1896,16 @@
         }
       }
     },
+    "Looking for others, this can take a minute" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sucht andere aus, das kann eine Minute dauern"
+          }
+        }
+      }
+    },
     "Made by" : {
       "localizations" : {
         "de" : {
@@ -2674,6 +2674,16 @@
         }
       }
     },
+    "Pick new ones every day at" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Tag neue aussuchen um"
+          }
+        }
+      }
+    },
     "Pine" : {
       "localizations" : {
         "de" : {
@@ -2709,7 +2719,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Treibt den Chat an und sucht bessere Vorschläge für alle in deinem Haushalt aus."
+            "value" : "Macht den Chat möglich und sucht bessere Vorschläge für alle in deinem Haushalt aus."
           }
         }
       }
@@ -2720,7 +2730,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Treibt den Chat an und sucht bessere Vorschläge aus. Für Vorschläge bekommt es Titel, Bewertungen und Stimmungen; im Chat kann es das ganze Tagebuch der fragenden Person lesen, mit Notizen. Mit einem Modell auf deinem eigenen Server bleibt das zu Hause."
+            "value" : "Macht den Chat möglich und sucht bessere Vorschläge aus. Für Vorschläge bekommt es Titel, Bewertungen und Stimmungen; im Chat kann es das ganze Tagebuch der fragenden Person lesen, mit Notizen. Mit einem Modell auf deinem eigenen Server bleibt das zu Hause."
           }
         }
       }
@@ -3560,6 +3570,16 @@
         }
       }
     },
+    "Suggest others" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere vorschlagen"
+          }
+        }
+      }
+    },
     "Suggestions on the start page" : {
       "localizations" : {
         "de" : {
@@ -3600,12 +3620,22 @@
         }
       }
     },
-    "They come from your watchlists and from titles similar to what you rated highly. What you have already seen or started is left out, and what you can watch right away usually comes first." : {
+    "The mix changes a little every day." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie kommen von deinen Watchlists und aus Titeln, die dem ähneln, was du hoch bewertet hast. Was du schon gesehen oder angefangen hast, fehlt, und was du sofort schauen kannst, steht meistens vorn."
+            "value" : "Die Mischung ändert sich jeden Tag ein bisschen."
+          }
+        }
+      }
+    },
+    "They come from your watchlists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie kommen aus deinen Watchlists und von Titeln, die denen ähneln, die du gut bewertet hast. Was du schon gesehen oder angefangen hast, fehlt hier. Was du sofort schauen kannst, steht meistens oben."
           }
         }
       }
@@ -5066,36 +5096,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Es gibt keine Bewertung zum Entfernen"
-          }
-        }
-      }
-    },
-    "Choose anew every day at" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jeden Tag neu auswählen um"
-          }
-        }
-      }
-    },
-    "Choose again" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neu auswählen"
-          }
-        }
-      }
-    },
-    "Choosing, this can take a minute" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wählt aus, das kann eine Minute dauern"
           }
         }
       }

@@ -50,7 +50,7 @@ export function StartPage() {
                     <Icon name="next" />
                   </a>
                 </h2>
-                <Show when={data().recent.length} fallback={<p class="muted">{t("Nothing logged yet. Search for something you watched.")}</p>}>
+                <Show when={data().recent.length} fallback={<p class="muted">{t("Your diary is still empty. Search for something you've watched.")}</p>}>
                   <Timeline entries={data().recent} />
                 </Show>
               </section>

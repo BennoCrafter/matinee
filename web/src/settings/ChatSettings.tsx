@@ -48,7 +48,7 @@ export function ChatSettings() {
             <h2>{t("What it knows about you")}</h2>
             <Switch
               label={t("Use my diary")}
-              hint={t("It knows your taste and can read your entries, with notes.")}
+              hint={t("It knows what you like and can read your entries, including your notes.")}
               on={settings().chat_diary}
               onChange={(chat_diary) => changeSettings({ chat_diary })}
             />
@@ -102,7 +102,7 @@ function Behind() {
           <>
             <Model status={data()} onChoose={choose} />
             <h3>{t("Search by meaning")}</h3>
-            <Show when={data().embed_model} fallback={<p class="muted small">{t("Not set up. The chat only searches by facts and names.")}</p>}>
+            <Show when={data().embed_model} fallback={<p class="muted small">{t("Not set up. The chat can only search by things like name, genre and year.")}</p>}>
               <Progress search={data()} />
             </Show>
             <Show when={me().admin}>

@@ -42,7 +42,7 @@ function Moods() {
   return (
     <section>
       <h2>{t("Moods")}</h2>
-      <p class="muted">{t("The feelings you can pick for an entry.")}</p>
+      <p class="muted">{t("The moods you can add to an entry.")}</p>
       <ul class="card mood-list">
         <For each={moods()} keyed={false}>
           {(mood, i) => (
@@ -57,7 +57,7 @@ function Moods() {
         </For>
       </ul>
       <Show when={twice()}>
-        <p class="error small" role="status">{t("Every emoji can be used once. The second one isn't saved.")}</p>
+        <p class="error small" role="status">{t("You can use each emoji only once. The second one isn't saved.")}</p>
       </Show>
       <button type="button" class="button quiet" disabled={moods().length >= MOST} onClick={() => setMoods([...moods(), { emoji: "", label: "" }])}>
         <Icon name="plus" />
@@ -72,10 +72,10 @@ function Jellyfin() {
   return (
     <section>
       <h2>Jellyfin</h2>
-      <p class="muted">{t("What you finish in Jellyfin lands in your diary by itself.")}</p>
+      <p class="muted">{t("When you finish something in Jellyfin, it's added to your diary.")}</p>
       <Loaded from={accounts}>
         {(list) => (
-          <Show when={list().length} fallback={<p class="muted">{t("No Jellyfin account to pick. An admin sets up Jellyfin under Plugins.")}</p>}>
+          <Show when={list().length} fallback={<p class="muted">{t("There's no Jellyfin account to pick. An admin can set up Jellyfin under Plugins.")}</p>}>
             <label class="labelled">
               {t("Your Jellyfin account")}
               <select class="input" onChange={(e) => changeSettings({ jellyfin: e.currentTarget.value || null })}>

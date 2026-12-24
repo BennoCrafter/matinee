@@ -118,7 +118,7 @@ function Endless(props: { user?: number }) {
         {(data) => (
           <Show
             when={data().entries.length}
-            fallback={<p class="muted">{props.user === undefined ? t("Nothing logged yet. Search for something you watched.") : t("Nothing logged yet.")}</p>}
+            fallback={<p class="muted">{props.user === undefined ? t("Your diary is still empty. Search for something you've watched.") : t("Nothing logged yet.")}</p>}
           >
             <Timeline entries={data().entries} readOnly={props.user !== undefined} />
             <Show keyed when={data().next}>

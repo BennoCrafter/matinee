@@ -16,13 +16,13 @@ export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
         <div class="tonight-top">
           <h2>{t("For you")}</h2>
           <Show when={props.canChoose}>
-            <button type="button" class="round" title={t("Choose again")} aria-label={t("Choose again")} aria-disabled={busy() ? "true" : undefined} onClick={() => run(chooseTonight)}>
+            <button type="button" class="round" title={t("Suggest others")} aria-label={t("Suggest others")} aria-disabled={busy() ? "true" : undefined} onClick={() => run(chooseTonight)}>
               <Show when={busy()} fallback={<Icon name="refresh" />}>
                 <span class="spinner" />
               </Show>
             </button>
             <span class="muted small" role="status">
-              {busy() ? t("Choosing, this can take a minute") : ""}
+              {busy() ? t("Looking for others, this can take a minute") : ""}
             </span>
           </Show>
         </div>
@@ -35,10 +35,10 @@ export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
             <Icon name="down" />
           </summary>
           <p class="muted small">
-            {t("They come from your watchlists and from titles similar to what you rated highly. What you have already seen or started is left out, and what you can watch right away usually comes first.")}{" "}
+            {t("They come from your watchlists and from titles like the ones you rated highly. Anything you've already seen or started is left out. What you can watch right away usually comes first.")}{" "}
             {props.picks.some((p) => p.reason.type === "text")
-              ? t("A language model made the final choice, going by your ratings and moods. It never sees your notes or names.")
-              : t("A bit of chance changes the mix every day.")}
+              ? t("A language model then picked from these, going by your ratings and moods. It never sees your notes or anyone's name.")
+              : t("The mix changes a little every day.")}
           </p>
         </details>
       </section>

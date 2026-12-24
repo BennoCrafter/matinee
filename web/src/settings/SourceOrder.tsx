@@ -43,7 +43,7 @@ export function SourceOrder(props: { sources: Source[] }) {
                 <strong>{label()}</strong>
                 <small class="muted">{known(source()?.description ?? "")}</small>
                 <Show when={source()?.ready === false}>
-                  <small class="error">{t("Not set up yet: an admin does this under Plugins.")}</small>
+                  <small class="error">{t("Not set up yet. An admin can do that under Plugins.")}</small>
                 </Show>
               </span>
               <input type="checkbox" role="switch" aria-label={t("Look in {name}", { name: label() })} checked={row().on} onChange={(e) => toggle(row().source, e.currentTarget.checked)} />

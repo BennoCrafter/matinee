@@ -79,7 +79,7 @@ function Pages() {
 function NotFound() {
   return (
     <>
-      <h1>{t("There is nothing here")}</h1>
+      <h1>{t("There's nothing here")}</h1>
       <p>
         <a class="button quiet" href="/">
           {t("Go to Start")}
