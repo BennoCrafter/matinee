@@ -47,13 +47,17 @@ final class Tour: XCTestCase {
     /// From the first start to signing in, against dev/fake_server.py. Needs an app without a server: `-server ""`.
     func testOnboarding() {
         app.terminate()
-        app.launchArguments = ["-server", "", "-stayInApp", "YES"]
+        app.launchArguments = ["-server", "", "-stayInApp", "YES", "-localNetworkAllowed", "NO"]
         app.launch()
         shot("80-welcome")
         app.buttons.matching(starts("Continue", "Weiter")).firstMatch.tap()
-        shot("81-find")
-        app.buttons.matching(starts("Search my network", "Mein Netz")).firstMatch.tap()
+        XCTAssert(app.staticTexts.matching(starts("Allow local network", "Lokales Netzwerk erlauben")).firstMatch.waitForExistence(timeout: 5))
+        shot("81-allow")
+        // The search starts by itself once iOS allows it.
+        app.buttons.matching(starts("Continue", "Weiter")).firstMatch.tap()
         shot("82-searching")
+        Thread.sleep(forTimeInterval: 2)
+        shot("82-searching-on")
         XCTAssert(app.buttons.matching(starts("Search again", "Noch mal suchen")).firstMatch.waitForExistence(timeout: 40))
         shot("83-found")
         let byHand = app.buttons.matching(starts("Enter address", "Adresse selbst")).firstMatch

@@ -33,7 +33,7 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>matinee talks to your own server in your home network.</string>
+	<string>This lets matinee find your server at home and talk to it.</string>
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UISupportedInterfaceOrientations</key>

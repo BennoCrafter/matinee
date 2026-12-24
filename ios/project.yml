@@ -42,7 +42,7 @@ targets:
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: matinee talks to your own server in your home network.
+        NSLocalNetworkUsageDescription: This lets matinee find your server at home and talk to it.
         # The server is a plain http host the user types in. Exception domains must be known at build time, and
         # NSAllowsLocalNetworking only covers bare names, .local and IP addresses, not matinee.minibob.bennowo.de.
         NSAppTransportSecurity:

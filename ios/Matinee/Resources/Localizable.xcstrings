@@ -1297,32 +1297,12 @@
         }
       }
     },
-    "Find your server" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finde deinen Server"
-          }
-        }
-      }
-    },
     "For tonight it gets titles, ratings and moods, never notes or names." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Für heute Abend bekommt es Titel, Bewertungen und Stimmungen, nie Notizen oder Namen."
-          }
-        }
-      }
-    },
-    "Found" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gefunden"
           }
         }
       }
@@ -1882,16 +1862,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ein Tipp, und es ist drin"
-          }
-        }
-      }
-    },
-    "Looking around your network" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sieht sich in deinem Netz um"
           }
         }
       }
@@ -3135,16 +3105,6 @@
         }
       }
     },
-    "Search my network" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mein Netz durchsuchen"
-          }
-        }
-      }
-    },
     "Season" : {
       "localizations" : {
         "de" : {
@@ -3690,16 +3650,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Antwort ist abgebrochen"
-          }
-        }
-      }
-    },
-    "The app may not look around" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App darf sich nicht umsehen"
           }
         }
       }
@@ -4944,16 +4894,6 @@
         }
       }
     },
-    "matinee runs on a computer in your home. To find it, the app has to look around your home network, and iOS asks you if it may." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "matinee läuft auf einem Computer bei dir zu Hause. Um ihn zu finden, muss sich die App in deinem Heimnetz umsehen, und iOS fragt dich, ob sie das darf."
-          }
-        }
-      }
-    },
     "moods has the same emoji twice" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5005,6 +4945,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das ist keine gültige Farbe"
+          }
+        }
+      }
+    },
+    "Allow local network" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokales Netzwerk erlauben"
+          }
+        }
+      }
+    },
+    "Your server runs on a computer in your home. iOS asks you next: tap Allow, so that matinee can find it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Server läuft auf einem Computer bei dir zu Hause. Gleich fragt iOS dich: Tipp auf „Erlauben“, damit matinee ihn findet."
+          }
+        }
+      }
+    },
+    "Local network is off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokales Netzwerk ist aus"
+          }
+        }
+      }
+    },
+    "Looking for your server" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Server wird gesucht"
+          }
+        }
+      }
+    },
+    "This takes a few seconds." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das dauert ein paar Sekunden."
+          }
+        }
+      }
+    },
+    "Server found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Server gefunden"
+          }
+        }
+      }
+    },
+    "Choose yours to sign in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähl deinen aus, um dich anzumelden."
           }
         }
       }

@@ -38,22 +38,38 @@ nonisolated struct FoundServer: Identifiable, Sendable {
 /// Asks every address of the home network for matinee. The server runs in a container and can't announce itself.
 @Observable
 final class ServerSearch {
-    enum State { case idle, searching, done, denied, noNetwork }
+    enum State { case idle, asking, denied, noNetwork, searching, done }
 
     private(set) var state = State.idle
     private(set) var found: [FoundServer] = []
+    private(set) var progress = 0.0
+    @ObservationIgnored private var running = false
+
+    /// iOS asks only once, so the page before its question is needed only once too.
+    private(set) var wasAllowed: Bool {
+        get { UserDefaults.standard.bool(forKey: "localNetworkAllowed") }
+        set { UserDefaults.standard.set(newValue, forKey: "localNetworkAllowed") }
+    }
 
     func run() async {
-        guard state != .searching else { return }
+        guard !running else { return }
+        running = true
+        defer { running = false }
         found = []
+        progress = 0
         guard let network = homeNetwork() else { state = .noNetwork; return }
-        state = .searching
+        // Coming back from Settings, "off" stays until it's clear that it isn't.
+        if state != .denied { state = wasAllowed ? .searching : .asking }
         let hosts = hostsToAsk(address: network.address, mask: network.mask)
-        guard await localNetworkAllowed(asking: hosts.first) else { state = .denied; return }
+        let allowed = await localNetworkAllowed(asking: hosts.first)
+        wasAllowed = allowed
+        guard allowed else { state = .denied; return }
+        state = .searching
         await withTaskGroup(of: FoundServer?.self) { group in
             var rest = hosts.makeIterator()
             for host in (0 ..< 32).compactMap({ _ in rest.next() }) { group.addTask { await Self.ask(host) } }
             for await server in group {
+                progress += 1 / Double(hosts.count)
                 if let host = rest.next() { group.addTask { await Self.ask(host) } }
                 guard let server else { continue }
                 found.append(server)

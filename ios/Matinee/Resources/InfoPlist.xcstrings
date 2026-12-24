@@ -31,13 +31,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "matinee spricht mit deinem eigenen Server in deinem Heimnetz."
+            "value" : "Damit findet matinee deinen Server zu Hause und spricht mit ihm."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "matinee talks to your own server in your home network."
+            "value" : "This lets matinee find your server at home and talk to it."
           }
         }
       }

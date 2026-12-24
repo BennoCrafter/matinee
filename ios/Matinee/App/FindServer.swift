@@ -39,6 +39,7 @@ struct FindServerPage: View {
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var scenePhase
     @State private var search = ServerSearch()
     @State private var byHand = false
     @State private var address = ""
@@ -49,12 +50,18 @@ struct FindServerPage: View {
 
     var body: some View {
         Form {
-            Hero(
-                title: Text("Find your server"),
-                text: Text("matinee runs on a computer in your home. To find it, the app has to look around your home network, and iOS asks you if it may."))
+            step
             results
+            next
             manual
         }
+        .animation(.default, value: search.state)
+        .animation(.default, value: search.found.map(\.id))
+        .sensoryFeedback(.success, trigger: search.found.count) { $1 > $0 }
+        // Only the first time there is something to allow.
+        .task { if search.state == .idle, search.wasAllowed { await search.run() } }
+        // Back from Settings.
+        .onChange(of: scenePhase) { if scenePhase == .active, search.state == .denied { look() } }
         .modifier(ThemedForm())
         .readable(560)
         .navigationBarTitleDisplayMode(.inline)
@@ -62,63 +69,63 @@ struct FindServerPage: View {
         .failureAlert(Binding { byHand ? nil : failure } set: { failure = $0 })
     }
 
+    /// Where one is: the permission first, then the search, which starts by itself.
+    @ViewBuilder private var step: some View {
+        switch search.state {
+        case .idle, .asking:
+            Hero(
+                symbol: "network", title: Text("Allow local network"),
+                text: Text("Your server runs on a computer in your home. iOS asks you next: tap Allow, so that matinee can find it."))
+        case .denied:
+            Hero(
+                symbol: "lock", title: Text("Local network is off"),
+                text: Text("Allow Local Network for matinee in Settings. An address on the internet works without it."))
+        case .noNetwork:
+            Hero(symbol: "wifi.slash", title: Text("No Wi-Fi"), text: Text("Connect to the Wi-Fi of your server and search again."))
+        case .searching:
+            Hero(symbol: "wifi", busy: true, title: Text("Looking for your server"), text: Text("This takes a few seconds."))
+        case .done where search.found.isEmpty:
+            Hero(
+                symbol: "magnifyingglass", title: Text("No matinee found"),
+                text: Text("Is the server running, and is this device in the same Wi-Fi?"))
+        case .done:
+            Hero(symbol: "checkmark", title: Text("Server found"), text: Text("Choose yours to sign in."))
+        }
+    }
+
     @ViewBuilder private var results: some View {
         if !search.found.isEmpty {
-            Section("Found") {
+            Section {
                 ForEach(search.found) { server in
                     Button { connect(server.url) } label: { row(server) }.buttonStyle(.plain)
                 }
             }
             .listRowBackground(palette.card.color)
         }
+    }
+
+    @ViewBuilder private var next: some View {
         switch search.state {
-        case .idle:
-            BigButton(title: "Search my network", busy: false) { Task { await search.run() } }
-        case .searching:
-            HStack(spacing: 12) {
-                ProgressView()
-                Text("Looking around your network").foregroundStyle(.muted)
-            }
-            .frame(maxWidth: .infinity).listRowBackground(Color.clear).listRowSeparator(.hidden)
-            .accessibilityElement(children: .combine)
-        case .done:
-            outcome {
-                if search.found.isEmpty {
-                    note("No matinee found", "Is the server running, and is this device in the same Wi-Fi?", symbol: "magnifyingglass")
-                }
-            }
+        case .idle, .asking:
+            BigButton(title: "Continue", busy: search.state == .asking, action: look).disabled(search.state == .asking)
         case .denied:
-            outcome {
-                note(
-                    "The app may not look around",
-                    "Allow Local Network for matinee in Settings. An address on the internet works without it.", symbol: "lock")
-                Button("Open Settings", systemImage: "gear") {
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }
-                .buttonStyle(.glass).frame(maxWidth: .infinity)
+            BigButton(title: "Open Settings", busy: false) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
-        case .noNetwork:
-            outcome { note("No Wi-Fi", "Connect to the Wi-Fi of your server and search again.", symbol: "wifi.slash") }
+        case .searching:
+            ProgressView(value: search.progress).accessibilityLabel("Looking for your server")
+                .listRowBackground(Color.clear).listRowSeparator(.hidden)
+        case .noNetwork, .done:
+            if search.found.isEmpty { BigButton(title: "Search again", busy: false, action: look) } else {
+                Button("Search again", systemImage: "arrow.clockwise", action: look)
+                    .buttonStyle(.glass).frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
         }
     }
 
-    private func outcome(@ViewBuilder _ content: () -> some View) -> some View {
-        Section {
-            content()
-            Button("Search again", systemImage: "arrow.clockwise") { Task { await search.run() } }
-                .buttonStyle(.glass).frame(maxWidth: .infinity)
-        }
-        .listRowBackground(Color.clear).listRowSeparator(.hidden)
-    }
-
-    private func note(_ title: LocalizedStringKey, _ text: LocalizedStringKey, symbol: String) -> some View {
-        VStack(spacing: 6) {
-            Image(systemName: symbol).font(.title2).accessibilityHidden(true)
-            Text(title).font(.headline)
-            Text(text).font(.subheadline).foregroundStyle(.muted)
-        }
-        .multilineTextAlignment(.center).frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+    private func look() {
+        Task { await search.run() }
     }
 
     private func row(_ server: FoundServer) -> some View {
@@ -211,13 +218,23 @@ struct FindServerPage: View {
 }
 
 struct Hero: View {
+    /// Instead of the app's icon.
+    var symbol: String?
+    var busy = false
     var title: Text
     var text: Text
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 10) {
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: 38, weight: .semibold)).foregroundStyle(.tint)
+                    .contentTransition(.symbolEffect(.replace))
+                    .symbolEffect(.variableColor.iterative, isActive: busy && !reduceMotion)
+                    .frame(width: 84, height: 84).background(.tint.opacity(0.12), in: .circle).padding(.bottom, 6)
+                    .accessibilityHidden(true)
             // The app's own icon, in the size the home screen gets.
-            if let icon = UIImage(named: "AppIcon60x60") {
+            } else if let icon = UIImage(named: "AppIcon60x60") {
                 Image(uiImage: icon).resizable().frame(width: 84, height: 84).clipShape(.rect(cornerRadius: 20))
                     .shadow(color: .black.opacity(0.15), radius: 12, y: 6).padding(.bottom, 6)
                     .accessibilityHidden(true)
@@ -225,6 +242,7 @@ struct Hero: View {
             title.font(.largeTitle.weight(.heavy)).accessibilityAddTraits(.isHeader)
             text.foregroundStyle(.muted)
         }
+        .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity).padding(.top, 24)
         .listRowBackground(Color.clear).listRowSeparator(.hidden)
