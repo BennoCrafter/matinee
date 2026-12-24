@@ -65,6 +65,7 @@ type Settings = {             // per person
   public: boolean;            // others in the household may read my diary
   jellyfin: string | null;    // the person's Jellyfin account; what they finish there is logged from then on
   ai: boolean;                // let the household's LLM pick for Tonight; off: rules only
+  chat: boolean;              // show the chat button
   notify: { episode: boolean; season: boolean; rating: boolean }; // new episode today, new season announced,
                               // something Jellyfin logged still has no rating
 };
@@ -112,7 +113,6 @@ loaded season and `Title.seasons` whether to ask. Never show a separate "up to h
 | Route | Returns |
 |---|---|
 | `GET /api/home` | `{next: {title: Card, season, episode, episode_title, left: number}[], tonight: {title: Card, reason: Reason}[], recent: Entry[]}`; `left`: aired unseen episodes |
-| `GET /api/tonight?wish=<text>` | `{title, reason}[]`, up to 6: an LLM picks for a wish like "something funny under 100 minutes". Takes 5 to 60 seconds. Offer it only when `meta.llm` and `settings.ai` are true |
 | `GET /api/watchlist` | `{title: Card, mine: boolean, shared: boolean, added: string}[]`, newest first |
 | `POST /api/watchlist` `{title, on, shared?}` | adds or removes; `shared: true` is the household list |
 
@@ -120,6 +120,21 @@ loaded season and `Title.seasons` whether to ask. Never show a separate "up to h
 list), `{"type": "listed"}` (on your watchlist), or `{"type": "text", "text": "..."}`: a sentence by the LLM in the
 user's language, show it as it is. `tonight` starts with picks by rule; with `settings.ai` the LLM's picks replace them
 from the next load on, once a day.
+
+## Chat
+
+`POST /api/chat` `{messages: {role: "user" | "assistant", text: string, titles?: string[]}[]}` asks the household's LLM,
+which searches by itself. The client keeps the conversation and sends it whole (the server reads the last 12 messages);
+`titles` are the ids an earlier answer showed. The answer is a stream of JSON lines (`application/x-ndjson`):
+
+- `{"type": "status", "tool": string, "text": string}`: what it is doing right now, in the user's language, like
+  "Sucht nach Weihnachtsfilm". Several per answer, show the newest
+- `{"type": "answer", "text": string, "titles": {"title": Card, "reason": string}[]}`: always the last line on success.
+  `text` is plain text, `titles` may be empty
+- `{"type": "error", "error": string}`: the last line when something failed
+
+It takes 5 to 90 seconds. Closing the connection cancels it. Titles are cards with the usual actions (open, log, save);
+the chat itself never changes anything. Show the button only when `meta.llm` and `settings.chat` are true.
 
 ## Settings
 
@@ -138,7 +153,7 @@ from the next load on, once a day.
 | `DELETE /api/users/<id>` | admin: deletes a person and their diary; not yourself |
 
 `GET /api/meta` also has `llm: boolean`: whether an admin set up a language model; without one hide everything about it
-except the disabled `settings.ai` switch with an explanation. And `notifier: boolean`: whether an admin set up a way to send notifications. Without one, show
+except the disabled `settings.ai` and `settings.chat` switches with an explanation. And `notifier: boolean`: whether an admin set up a way to send notifications. Without one, show
 the notification switches disabled with a short explanation.
 
 An access token only works at `/mcp`, where Claude can read, log, rate and save titles, but never delete.
