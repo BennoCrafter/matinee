@@ -379,8 +379,10 @@ final class Tour: XCTestCase {
 
     /// A show and a season as a whole, by menu, by button and by stars.
     func testWholeShow() {
-        tab(3).tap()
-        app.searchFields.firstMatch.typeText("night shift\n")
+        app.typeKey("k", modifierFlags: .command)
+        XCTAssert(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        app.typeText("night shift\n")
         app.cells.firstMatch.staticTexts.firstMatch.tap()
         let menu = app.buttons.matching(starts("More to log", "Mehr eintragen")).firstMatch
         XCTAssert(menu.waitForExistence(timeout: 5))
@@ -413,16 +415,21 @@ final class Tour: XCTestCase {
         XCTAssert(done.waitForExistence(timeout: 5))
         done.tap()
         XCTAssertFalse(menu.waitForExistence(timeout: 2), "nothing left to see")
-        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast)
+        let seen = app.descendants(matching: .any)["seen"].firstMatch
+        // One swipe too many at the top closes the page.
+        for _ in 0 ..< 8 where !(seen.exists && seen.isHittable) { app.swipeDown(velocity: .slow) }
+        XCTAssert(seen.isHittable)
         shot("86-all-seen")
-        tab(2).tap()
+        app.typeKey("3", modifierFlags: .command)
         shot("87-diary")
     }
 
     /// The last episode of a season asks once whether to rate the season too.
     func testSeasonFinished() {
-        tab(3).tap()
-        app.searchFields.firstMatch.typeText("undertow\n")
+        app.typeKey("k", modifierFlags: .command)
+        XCTAssert(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        app.typeText("undertow\n")
         app.staticTexts["Undertow"].firstMatch.tap()
         let last = app.buttons.matching(NSPredicate(format: "label IN {'Log episode 6', 'Folge 6 eintragen'}")).firstMatch
         for _ in 0 ..< 5 where !(last.exists && last.isHittable) { app.swipeUp(velocity: .slow) }
@@ -436,7 +443,7 @@ final class Tour: XCTestCase {
         app.otherElements.matching(starts("Rating", "Bewertung")).element(boundBy: 1).coordinate(withNormalizedOffset: .init(dx: 0.68, dy: 0.5)).tap()
         Thread.sleep(forTimeInterval: 1)
         app.buttons.matching(starts("Done", "Fertig")).firstMatch.tap()
-        tab(2).tap()
+        app.typeKey("3", modifierFlags: .command)
         shot("72-diary")
     }
 
