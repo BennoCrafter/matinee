@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { Plugin } from "vite";
 import { createFake, fakeImage } from "./fake-api.ts";
 
@@ -10,6 +11,7 @@ export function fakeServer(): Plugin {
       server.middlewares.use((req, res, next) => {
         const url = req.url ?? "/";
         if (url.startsWith("/img/")) return void res.setHeader("Content-Type", "image/svg+xml").end(fakeImage(url));
+        if (url === "/api/recap/music") return void res.setHeader("Content-Type", "audio/mp4").end(readFileSync(new URL("../../matinee/music/entertainer.m4a", import.meta.url)));
         if (!url.startsWith("/api/")) return next();
         const chunks: Buffer[] = [];
         req.on("data", (c) => chunks.push(c));
