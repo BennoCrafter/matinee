@@ -51,7 +51,7 @@ type Title = Card & {
 type Entry = {
   id: number; title: Card; season: number | null; episode: number | null; episode_title: string | null;
   date: string | null;        // null: seen, but no idea when (imports)
-  rating: number | null; moods: string[]; note: string; tags: string[];
+  rating: number | null; moods: string[] /* the emojis */; note: string; tags: string[];
   fields: Record<string, string>; // plugin fields by key, e.g. {"who": "Ben", "where": "Cinema"}
   source: string;             // "manual" | "letterboxd" | "jellyfin" | "claude"
 };
@@ -89,7 +89,7 @@ type Me = User & { settings: Settings };
 | Route | Does |
 |---|---|
 | `GET /api/status` | public: `{version, setup: boolean, me: Me \| null}`. `setup: true` means there is no account yet |
-| `POST /api/setup` `{name, password}` | public, only while `setup` is true: creates the first account (admin), signs in |
+| `POST /api/setup` `{name, password}` | public, only while `setup` is true: creates the first account (admin) and signs in: cookie and `{token, me}` as with login |
 | `POST /api/login` `{name, password}` | public: sets the cookie and returns `{token, me}`; apps keep the token |
 | `POST /api/logout` | ends this session |
 | `POST /api/me/password` `{old, new}` | at least 8 characters; ends all other sessions |
@@ -108,8 +108,8 @@ type Me = User & { settings: Settings };
 
 | Route | Does |
 |---|---|
-| `GET /api/diary?before=<cursor>&limit=50&user=<id>&month=YYYY-MM` | `{entries: Entry[], next: string \| null}`, newest first, undated last. `next` is the cursor for the following page. `month` returns the whole month, no paging. `user`: someone whose diary is public |
-| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. A show without `episode` is an entry for that season, without `season` too for the whole show; both can be rated like any entry. `previous: true` marks every earlier aired episode seen too, or every aired one of that season or show, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts those episodes that are still unseen (0 after `previous`). Takes the title off my own watchlist, not off the shared one |
+| `GET /api/diary?before=<cursor>&limit=50&user=<id>&month=YYYY-MM` | `{entries: Entry[], next: string \| null}`, newest first, undated last. `next` is the cursor for the following page, `limit` at most 200. `month` returns the whole month, no paging. `user`: someone whose diary is public |
+| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. A show without `episode` is an entry for that season, without `season` too for the whole show; both can be rated like any entry. `previous: true` marks every earlier aired episode seen too, or every aired one of that season or show, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts those episodes that are still unseen (0 after `previous`). Specials never count and are never marked along. Takes the title off my own watchlist, not off the shared one |
 | `POST /api/entries/<id>` `Partial<{date, rating, moods, note, tags, fields}>` | edits, returns `Entry` |
 | `DELETE /api/entries/<id>` | deletes the entry; an episode without another entry becomes unseen |
 | `POST /api/seen` `{title, season, episode?, seen}` | marks an episode, or a whole season without `episode`, seen (no diary entry) or unseen. Unseen deletes the entries of those episodes. If that would lose a rating, mood, note, tag or field it answers 409 `{"error", "loses": number}` unless `force: true` |
@@ -151,7 +151,7 @@ Show the steps while it works, and keep them folded away under the answer ("How 
 
 `GET /api/chat/status` → `{model: string, models: string[], embed_model: string, known: number, total: number, building: boolean}`:
 which model answers, which ones the server offers (admins only, else empty), and how many titles the search by meaning
-knows. An admin changes the model with `POST /api/plugins` `{ref: "service.llm", options: {model}}`.
+knows. An admin changes the model with `POST /api/ai`.
 
 ## Language model
 
