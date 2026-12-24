@@ -1,0 +1,142 @@
+# API
+
+JSON over HTTP, all under `/api`. The browser signs in with a cookie, other clients send
+`Authorization: Bearer <token>`. Errors are `{"error": "English sentence"}` with 400 (bad input), 401 (sign in),
+403 (not allowed), 404 or 502 (a service behind matinee failed). Clients translate known sentences and show the rest.
+
+Bodies are JSON. Dates are `YYYY-MM-DD`. Ratings are integers 1 to 10 or `null`; the client shows them as half stars
+(`rating / 2` of 5) or as a number, depending on `settings.scale`. Text such as titles comes in the user's language.
+
+A title id is `movie-603` or `tv-95396` (kind and TMDB id).
+
+## Types
+
+```ts
+type Kind = "movie" | "tv";
+
+type Card = {                 // a title in a list
+  id: string; kind: Kind; title: string; year: number | null;
+  poster: string | null;      // path, see Images
+  runtime: number | null;     // minutes
+  genres: string[];
+  watch: Offer | null;        // the best way for this user to watch it, null when there is none
+  listed: boolean; shared: boolean; // on my watchlist / on the household's
+  seen: boolean;              // movie: has an entry; tv: every aired episode seen
+};
+
+type Offer = {
+  source: string;             // plugin name: "jellyfin" | "streaming" | "magpie" | ...
+  label: string;              // "Netflix", "Jellyfin", "Search in magpie" (translate this one)
+  url: string | null;         // opens the title itself if known
+  logo: string | null;        // path, see Images
+  mine: boolean;              // true: can be watched right now; false: magpie search, rent, buy, unsubscribed service
+  type: "library" | "stream" | "free" | "rent" | "buy" | "search";
+};
+
+type Season = { n: number; name: string; episodes: number; aired: number; seen: number; rating: number | null };
+type Episode = { n: number; title: string; overview: string; air: string | null; runtime: number | null;
+                 still: string | null; aired: boolean; seen: boolean };
+
+type Title = Card & {
+  original: string; tagline: string; overview: string; backdrop: string | null;
+  cast: { name: string; role: string; photo: string | null }[];
+  rating: number | null;      // my rating of the whole show; always null for films, their rating is in the entries
+  seasons: Season[];          // [] for films
+  next: { season: number; episode: number; title: string } | null; // next unseen aired episode
+  offers: Offer[];            // every way to watch, best first
+  entries: Entry[];           // mine, newest first
+};
+
+type Entry = {
+  id: number; title: Card; season: number | null; episode: number | null; episode_title: string | null;
+  date: string | null;        // null: seen, but no idea when (imports)
+  rating: number | null; moods: string[]; note: string; tags: string[];
+  fields: Record<string, string>; // plugin fields by key, e.g. {"who": "Ben", "where": "Cinema"}
+  source: string;             // "manual" | "letterboxd" | "jellyfin"
+};
+
+type Settings = {             // per person
+  lang: "en" | "de"; scale: "stars" | "ten";
+  detail: "poster" | "stage" | "compact";     // layout of the detail page
+  theme: { color: string | null };            // "#rrggbb" tints background and accent, null is neutral
+  services: number[];         // provider ids the person subscribes to
+  watch: { source: string; on: boolean }[];   // where to look first, in order; the first hit becomes Card.watch
+  moods: { emoji: string; label: string }[];  // the person's own set, 1 to 24
+  public: boolean;            // others in the household may read my diary
+};
+
+type User = { id: number; name: string; admin: boolean };
+type Me = User & { settings: Settings };
+```
+
+## Signing in
+
+| Route | Does |
+|---|---|
+| `GET /api/status` | public: `{version, setup: boolean, me: Me \| null}`. `setup: true` means there is no account yet |
+| `POST /api/setup` `{name, password}` | public, only while `setup` is true: creates the first account (admin), signs in |
+| `POST /api/login` `{name, password}` | public: sets the cookie and returns `{token, me}`; apps keep the token |
+| `POST /api/logout` | ends this session |
+| `POST /api/me/password` `{old, new}` | at least 8 characters; ends all other sessions |
+| `POST /api/me/settings` `Partial<Settings>` | saves, returns `Me` |
+
+## Titles
+
+| Route | Returns |
+|---|---|
+| `GET /api/search?q=` | `Card[]`, TMDB search over films and shows |
+| `GET /api/titles/<id>` | `Title` |
+| `GET /api/titles/<id>/season/<n>` | `Episode[]` |
+| `POST /api/titles/<id>/rating` `{rating, season?}` | rates a show or one season |
+
+## Diary and progress
+
+| Route | Does |
+|---|---|
+| `GET /api/diary?before=<cursor>&limit=50&user=<id>&month=YYYY-MM` | `{entries: Entry[], next: string \| null}`, newest first, undated last. `next` is the cursor for the following page. `month` returns the whole month, no paging. `user`: someone whose diary is public |
+| `POST /api/log` `{title, season?, episode?, date?, previous?}` | adds an entry, `date` defaults to today. With an episode it also marks it seen. `previous: true` marks every earlier aired episode seen too, without diary entries. Returns `{entry: Entry, missed: number}`: `missed` counts earlier aired unseen episodes (0 after `previous`) |
+| `POST /api/entries/<id>` `Partial<{date, rating, moods, note, tags, fields}>` | edits, returns `Entry` |
+| `DELETE /api/entries/<id>` | deletes the entry; an episode without another entry becomes unseen |
+| `POST /api/seen` `{title, season, episode?, seen}` | marks an episode, or a whole season without `episode`, seen (no diary entry) or unseen. Unseen deletes the entries of those episodes. If that would lose a rating, mood, note, tag or field it answers 409 `{"error", "loses": number}` unless `force: true` |
+
+Ask before logging: when the user logs an episode and earlier aired ones are unseen, the client asks
+"Mark the earlier episodes as seen too?" with "All up to here", "Only this one" and "Cancel". It knows from the
+loaded season and `Title.seasons` whether to ask. Never show a separate "up to here" button.
+
+## Home and lists
+
+| Route | Returns |
+|---|---|
+| `GET /api/home` | `{next: {title: Card, season, episode, episode_title, left: number}[], tonight: {title: Card, reason: Reason}[], recent: Entry[]}`; `left`: aired unseen episodes |
+| `GET /api/watchlist` | `{title: Card, mine: boolean, shared: boolean, added: string}[]`, newest first |
+| `POST /api/watchlist` `{title, on, shared?}` | adds or removes; `shared: true` is the household list |
+
+`Reason` is `{"type": "liked", "title": "Arrival"}` (because you liked that), `{"type": "shared"}` (on your shared
+list), `{"type": "listed"}` (on your watchlist).
+
+## Settings
+
+| Route | Does |
+|---|---|
+| `GET /api/meta` | `{fields: {key, label, suggest: string[]}[], sources: {source, label, description, ready: boolean}[], providers: {id, name, logo}[], region: string}`. `fields` are the custom entry fields to draw, `suggest` earlier values. `ready: false`: an admin has to configure it first |
+| `GET /api/plugins` | admin: `{ref, label, description, switchable, enabled, options: {key, label, hint, secret, value, set: boolean}[]}[]`; secrets come back as `""` with `set: true` |
+| `POST /api/plugins` `{ref, enabled?, options?}` | admin: saves one plugin, returns the list; an empty secret keeps the stored one |
+| `POST /api/plugins/test` `{ref, options?}` | admin: `{text}` or an error |
+| `GET /api/users` | `(User & {public: boolean})[]`, everyone in the household |
+| `POST /api/users` `{name, password}` | admin: adds a person |
+| `DELETE /api/users/<id>` | admin: deletes a person and their diary; not yourself |
+
+## Import
+
+| Route | Does |
+|---|---|
+| `POST /api/import/letterboxd` | the export zip as the raw body (`Content-Type: application/zip`, up to 20 MB); starts and returns `Import` |
+| `GET /api/import` | `Import \| null`, poll it once a second |
+
+`Import` is `{running: boolean, done: number, total: number, added: number, skipped: number, listed: number,
+missing: string[], error: string | null}`. Importing the same file twice adds nothing.
+
+## Images
+
+`GET /img/<size><path>` with size `w185`, `w500`, `w1280` and the path from the JSON, which starts with `/`. Public,
+cached on the server's disk. Example: `/img/w500/abc.jpg`.
