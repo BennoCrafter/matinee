@@ -26,7 +26,8 @@ targets:
     dependencies:
       - package: Kingfisher
     settings:
-      PRODUCT_BUNDLE_IDENTIFIER: bennowo.matinee
+      PRODUCT_BUNDLE_IDENTIFIER: de.bennowo.matinee
+      DEVELOPMENT_TEAM: FL9Y5AAB4D
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: Matinee/Info.plist
