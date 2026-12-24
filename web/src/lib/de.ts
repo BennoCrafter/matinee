@@ -395,7 +395,7 @@ export const de: Record<string, string> = {
   "1 entry": "1 Eintrag",
   "{n} entries": "{n} Einträge",
   "Nothing logged this year.": "In diesem Jahr ist nichts eingetragen.",
-  "A look back at what you've watched.": "Ein Rückblick auf alles, was du gesehen hast.",
+  "Everything you watched, as a story.": "Alles, was du gesehen hast, als Story.",
   "Adding up your year…": "Dein Jahr wird zusammengerechnet …",
   "Your {year}": "Dein {year}",
   "My {year}": "Mein {year}",

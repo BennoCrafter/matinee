@@ -11,7 +11,7 @@ import { Tick } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { Loaded } from "../ui/Loaded";
 import { OfferBadge } from "../ui/OfferBadge";
-import { Poster, TitleLink } from "../ui/Poster";
+import { imageUrl, Poster, TitleLink } from "../ui/Poster";
 import { Tonight } from "./Tonight";
 
 export function StartPage() {
@@ -23,6 +23,7 @@ export function StartPage() {
     return home.data?.next.length === 0 ? t("Start") : t("Up next");
   };
   const year = () => today().slice(0, 4);
+  const covers = () => [...new Map((home.data?.recent ?? []).filter((e) => e.title.poster).map((e) => [e.title.id, e.title])).values()].slice(0, 3);
   const recap = () => today().slice(5, 7) === "12" && home.data?.recent.some((e) => e.date?.startsWith(year()));
   return (
     <>
@@ -35,10 +36,15 @@ export function StartPage() {
       <InlineSearch />
       <Show when={recap()}>
         <a class="recap-link" href={`/recap/${year()}`}>
-          <Icon name="play" />
-          <span>
+          <span class="recap-text">
             <strong>{t("Your {year}", { year: year() })}</strong>
-            {t("A look back at what you've watched.")}
+            {t("Everything you watched, as a story.")}
+          </span>
+          <span class="recap-fan" aria-hidden="true">
+            <For each={covers()}>{(card) => <img src={imageUrl("w500", card.poster as string)} alt="" />}</For>
+          </span>
+          <span class="recap-play">
+            <Icon name="play" />
           </span>
         </a>
       </Show>

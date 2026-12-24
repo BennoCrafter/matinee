@@ -64,19 +64,97 @@
   }
 }
 
+/* a poster wall in the icon's colours; the posters stand behind the shelf */
 .recap-link {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 16px 0 24px;
-  padding: 14px 18px;
-  border-radius: 16px;
+  height: 176px;
+  margin: 16px 0 28px;
+  padding: 0 0 14px 22px;
+  overflow: hidden;
+  border-radius: 22px;
   color: #2b1a10;
   background: #eab02f;
 }
+.recap-link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  background: #9f293a;
+}
+.recap-text {
+  position: relative;
+  z-index: 1;
+  width: 46%;
+  max-width: 300px;
+  font-weight: 700;
+  line-height: 1.25;
+}
 .recap-link strong {
   display: block;
-  font-size: 1.15rem;
+  margin-bottom: 8px;
+  font-size: clamp(2rem, 9.5vw, 2.9rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+}
+.recap-fan {
+  position: absolute;
+  right: 26px;
+  bottom: -26px;
+  display: flex;
+}
+.recap-fan img {
+  width: 92px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 9px;
+  outline: 3px solid #fffaea;
+  rotate: -7deg;
+  transition: translate 0.35s var(--spring);
+}
+.recap-fan img + img {
+  margin-left: -40px;
+  rotate: 2deg;
+}
+.recap-fan img:nth-child(3) {
+  rotate: 11deg;
+}
+.recap-play {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 26px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  color: #fffaea;
+  background: #1f5a6e;
+}
+@media (max-width: 559px) {
+  .recap-fan img:nth-child(3) {
+    display: none;
+  }
+}
+@media (min-width: 860px) {
+  .recap-fan {
+    right: 90px;
+  }
+  .recap-fan img {
+    width: 112px;
+  }
+  .recap-play {
+    right: 24px;
+  }
+}
+@media (hover: hover) {
+  .recap-link:hover .recap-fan img {
+    translate: 0 -10px;
+  }
 }
 
 html:has(.dialog.recap) {

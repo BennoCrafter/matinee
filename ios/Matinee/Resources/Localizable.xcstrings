@@ -5190,12 +5190,12 @@
         }
       }
     },
-    "A look back at what you've watched." : {
+    "Everything you watched, as a story." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Rückblick auf alles, was du gesehen hast."
+            "value" : "Alles, was du gesehen hast, als Story."
           }
         }
       }
