@@ -1,10 +1,13 @@
-"""SQLite: one connection per thread, and the schema."""
+"""SQLite: one connection per thread, the schema and its migrations."""
 
+import logging
 import sqlite3
 import threading
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS users (
@@ -45,12 +48,44 @@ CREATE TABLE IF NOT EXISTS vectors ( -- what the chat searches by meaning, see c
 );
 """
 
+# SQL that brings an existing database to SCHEMA, oldest first; its place in the list is the version it starts from.
+# Change SCHEMA and append here in the same commit. Never edit or remove one that was released.
+MIGRATIONS: list[str] = []
+
 
 class DB:
     def __init__(self, file: Path) -> None:
         self.file = file
         self._local = threading.local()
-        self.con.executescript(f"BEGIN IMMEDIATE; {SCHEMA} COMMIT;")
+        self._prepare()
+
+    def _prepare(self) -> None:
+        """Creates the tables, or brings those of an older version up to date after saving a copy of the file."""
+        con = self.con
+        version, newest = con.execute("PRAGMA user_version").fetchone()[0], len(MIGRATIONS)
+        if version > newest:
+            raise RuntimeError(
+                f"{self.file} is from a newer matinee (version {version}, this one knows {newest})"
+            )
+        fresh = not con.execute("SELECT 1 FROM sqlite_master").fetchone()
+        steps = [] if fresh else MIGRATIONS[version:]
+        if steps:
+            with closing(
+                sqlite3.connect(self.file.with_name(f"{self.file.stem}-before-{newest}.db"))
+            ) as copy:
+                con.backup(copy)
+            log.info("database: version %s to %s, the old one is kept next to it", version, newest)
+        con.execute("PRAGMA foreign_keys = OFF")  # or rebuilding a table would delete what refers to it
+        try:
+            con.executescript(
+                "\n".join(["BEGIN IMMEDIATE;", *steps, SCHEMA, f"PRAGMA user_version = {newest};", "COMMIT;"])
+            )
+        except sqlite3.Error:
+            if con.in_transaction:
+                con.execute("ROLLBACK")
+            raise
+        finally:
+            con.execute("PRAGMA foreign_keys = ON")
 
     @property
     def con(self) -> sqlite3.Connection:

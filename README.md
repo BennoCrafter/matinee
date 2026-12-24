@@ -3,7 +3,8 @@
 A self-hosted diary for films and shows, for you and the people you live with. More at
 [matinee.bennowo.de](https://matinee.bennowo.de).
 
-This is an early version: until 1.0 an update can change the database without converting an older one. Back it up first.
+This is an early version. An update converts your database when it has to and keeps a copy of the old one in `data/`,
+but have a backup of your own too.
 
 - **Log in one tap**, then add stars, a mood and a note if you feel like it
 - **Shows by episode**, with what's up next on the start page

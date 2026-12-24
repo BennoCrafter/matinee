@@ -10,8 +10,9 @@ A self-hosted tracker for films and shows for one household: a diary with moods,
 
 ## Rules
 - Small commits, one topic each, English imperative subject. No co-author or "generated with" lines.
-- Before 1.0: no migrations and no compatibility code. Change the schema or the API directly. The owner's real diary
-  runs on minibob all the same: back it up and adjust it by hand before updating there, never drop it.
+- The database holds real diaries. Every change to it, `SCHEMA` or stored JSON, comes with an entry in `MIGRATIONS` in
+  `matinee/store/db.py` in the same commit; released ones never change. It runs by itself at the next start.
+- Before 1.0: no compatibility code in the API. Change it directly, together with the web and iOS apps.
 - Comment only the non-obvious why.
 - UI text exists in English and German. English is the key, German the translation.
 - Logging is one tap: it saves right away, details are optional afterwards.
