@@ -69,6 +69,7 @@ class Plugin:
 
 
 _registry: dict[str, dict[str, type[Plugin]]] = {}
+_changes = 0
 
 
 def register(cls: type[Plugin]) -> type[Plugin]:
@@ -133,7 +134,14 @@ def save(ref: Any, enabled: Any = None, options: Any = None) -> list[dict]:
         config["enabled"] = bool(enabled)
     app.db.run("REPLACE INTO plugins VALUES (?, ?)", p.ref, json.dumps(config))
     app.cache.forget()
+    global _changes
+    _changes += 1
     return catalog()
+
+
+def changes() -> int:
+    """How often settings were saved since the start; the background jobs watch it."""
+    return _changes
 
 
 def test(ref: Any, options: Any = None) -> str:

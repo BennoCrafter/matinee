@@ -37,10 +37,12 @@ class Llm(Plugin):
         """Ollama's own API is the other one: only there thinking can be turned off, which takes a small server minutes."""
         return bool(re.search(r"/v\d", self.opt("url")))
 
-    def ask(self, prompt: str | list[dict], schema: dict, timeout: float = 120) -> dict:
+    def ask(
+        self, prompt: str | list[dict], schema: dict, tools: list[dict] | None = None, timeout: float = 120
+    ) -> dict:
         """An answer in the form of the schema."""
         messages = [{"role": "user", "content": prompt}] if isinstance(prompt, str) else prompt
-        text = self.chat(messages, schema=schema, timeout=timeout)["content"]
+        text = self.chat(messages, tools, schema, timeout)["content"]
         try:
             return json.loads(re.search(r"\{.*\}", text, re.S)[0])
         except (TypeError, ValueError):

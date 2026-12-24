@@ -3,6 +3,7 @@ from matinee.plugins.core import (  # noqa: F401
     Plugin,
     active,
     catalog,
+    changes,
     get,
     register,
     registry,

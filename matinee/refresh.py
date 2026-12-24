@@ -5,7 +5,7 @@ import threading
 import time
 from collections.abc import Callable
 
-from matinee import app
+from matinee import app, plugins
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 
@@ -36,6 +36,10 @@ def repeat(job: Callable[[], None], seconds: int) -> None:
                 job()
             except Exception:
                 log.exception("%s failed", job.__module__)
-            time.sleep(seconds)
+            due, before = time.monotonic() + seconds, plugins.changes()
+            while (
+                time.monotonic() < due and plugins.changes() == before
+            ):  # new settings take effect right away
+                time.sleep(3)
 
     threading.Thread(target=loop, daemon=True).start()

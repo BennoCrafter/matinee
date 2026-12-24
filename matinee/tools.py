@@ -70,8 +70,8 @@ def _suggest(me: dict, found: list[dict], max_minutes: int | None, include_seen:
             continue
         if only_available and not (card["watch"] and card["watch"]["mine"]):
             continue
-        out.append(_brief(card) | {"plot": data.get("overview", "")[:180]})
-    return out[:12]
+        out.append(_brief(card) | {"plot": data.get("overview", "")[:130]})
+    return out[:10]
 
 
 @tool(

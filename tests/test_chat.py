@@ -45,6 +45,10 @@ def model(me, monkeypatch):
     return script, heard
 
 
+def _last(messages):
+    return [m for m in messages if m["role"] == "tool"][-1]
+
+
 def talk(me, *messages, **more):
     body = {"messages": [{"role": "user", "text": m} if isinstance(m, str) else m for m in messages]}
     request = urllib.request.Request(
@@ -73,7 +77,7 @@ def test_it_searches_by_meaning_and_only_shows_what_it_found(me, model):
         "text"
     ]
     assert [(t["title"]["title"], t["reason"]) for t in lines[-1]["titles"]] == [("Contact", "Aliens")]
-    found = json.loads(heard[1][0][-1]["content"])
+    found = json.loads(_last(heard[1][0])["content"])
     assert [f["title"] for f in found] == ["Contact", "Perfect Days"]  # best match first
 
 
@@ -82,10 +86,24 @@ def test_limits_and_seen_titles_are_enforced_by_code(me, model):
     me.post("/api/log", {"title": "movie-3"})
     script += [("discover", {"kind": "movie", "keywords": ["space"]}), "ok", {"picks": [], "text": "x"}]
     talk(me, "something in space")
-    assert [f["title"] for f in json.loads(heard[1][0][-1]["content"])] == ["Perfect Days"]
+    assert [f["title"] for f in json.loads(_last(heard[1][0])["content"])] == ["Perfect Days"]
     script += [("discover", {"kind": "movie", "max_minutes": 300}), "nothing fits"]
     lines = talk(me, "etwas unter 90 Minuten")  # every film in the tests takes 100
     assert lines[-1] == {"type": "answer", "text": "nothing fits", "titles": []}
+
+
+def test_a_good_first_hit_needs_one_round(me, model):
+    script, heard = model
+    catalog.build()
+    script += [("answer", {"titles": [{"title": "contact", "reason": "Aliens"}], "text": "Schau das."})]
+    lines = talk(me, "a film with aliens")
+    assert [t["title"]["title"] for t in lines[-1]["titles"]] == ["Contact"] and len(heard) == 1
+    script += [
+        ("answer", {"titles": [{"title": "Alien", "reason": "x"}], "text": "y"}),
+        "hm",
+        {"picks": [], "text": "Nichts gefunden."},
+    ]
+    assert talk(me, "a film with aliens")[-1]["text"] == "Nichts gefunden."
 
 
 def test_it_never_changes_anything(me, model):
