@@ -1,11 +1,11 @@
 """The JSON API, described in docs/api.md."""
 
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from matinee import diary, home, letterboxd, library, plugins
+from matinee import chat, diary, home, letterboxd, library, plugins
 from matinee.plugins.services import tmdb
 from matinee.plugins.sources import streaming
 from matinee.store import users
@@ -26,6 +26,13 @@ class Answer:
     body: Any
     status: int = 200
     token: str | None = None  # set (or with "" clear) the session cookie
+
+
+@dataclass
+class Lines:
+    """An answer that arrives piece by piece, one JSON object per line."""
+
+    items: Iterator[dict]
 
 
 PUBLIC, USER, ADMIN = "public", "user", "admin"
@@ -169,12 +176,9 @@ def start(r: Request):
     return home.home(r.me)
 
 
-@route("GET", "/api/tonight")
-def tonight(r: Request):
-    text = r.query.get("wish", "").strip()[:200]
-    if not text:
-        raise ValueError("Say what you feel like")
-    return home.wish(r.me, text)
+@route("POST", "/api/chat")
+def talk(r: Request):
+    return Lines(chat.answer(r.me, chat.checked(r.me, r.body.get("messages"))))
 
 
 @route("GET", "/api/watchlist")

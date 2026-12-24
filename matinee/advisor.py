@@ -2,13 +2,11 @@
 
 import json
 import logging
-import re
 import threading
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from matinee import app, plugins
-from matinee.library import View
+from matinee.library import View, complete
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 
@@ -43,29 +41,6 @@ def _schema(names: list[str]) -> dict:
     return {"type": "object", "properties": {"picks": {"type": "array", "items": pick}}, "required": ["picks"], "additionalProperties": False}  # fmt: skip
 
 
-def longest(wish: str) -> int | None:
-    """ "under 100 minutes", "höchstens 2 Stunden": models read such limits, but don't keep to them."""
-    m = re.search(r"(?:under|below|less than|at most|max\w*\.?|up to|unter|höchstens|weniger als|bis(?: zu)?|kürzer als)\s*(\d+(?:[.,]\d)?)\s*(m|h|st)", wish, re.I)  # fmt: skip
-    if not m:
-        return None
-    amount = float(m[1].replace(",", "."))
-    return round(amount if m[2].lower() == "m" else amount * 60)
-
-
-def _complete(view: View, options: list[dict]) -> list[dict]:
-    """Titles from TMDB's similar lists come without length and services; both matter here."""
-
-    def load(o: dict) -> dict:
-        try:
-            tmdb.title(o["title"]["id"], view.lang, 7 * tmdb.DAY)
-        except (ServiceError, LookupError):
-            return o
-        return o | {"title": view.card(tmdb.known(o["title"]["id"], view.lang))}
-
-    with ThreadPoolExecutor(6) as pool:
-        return list(pool.map(load, options))
-
-
 def _taste(view: View) -> str:
     rows = app.db.all("SELECT title, rating, moods FROM entries WHERE user_id = ? AND episode IS NULL AND rating IS NOT NULL ORDER BY COALESCE(date, '') DESC, id DESC LIMIT 25", view.me["id"])  # fmt: skip
     rows += app.db.all("SELECT title, rating, '[]' AS moods FROM ratings WHERE user_id = ? AND season = -1 LIMIT 15", view.me["id"])  # fmt: skip
@@ -77,13 +52,10 @@ def _taste(view: View) -> str:
     return "\n".join(lines) or "- nothing rated yet"
 
 
-def ask(view: View, options: list[dict], wish: str = "") -> list[dict]:
+def ask(view: View, options: list[dict]) -> list[dict]:
     llm = plugins.get("service", "llm")
-    if not (llm.usable() and view.settings["ai"]):
-        raise ValueError("There is no language model for this")
-    options = _complete(view, options[:OPTIONS])
-    if limit := longest(wish):
-        options = [o for o in options if o["title"]["runtime"] and o["title"]["runtime"] <= limit]
+    full = complete([tmdb.known(o["title"]["id"], view.lang) if o["title"]["runtime"] else o["title"] for o in options[:OPTIONS]], view.lang)  # fmt: skip
+    options = [o | {"title": view.card(data)} for o, data in zip(options, full, strict=False)]
     if not options:
         return []
     lines, by_name = [], {}
@@ -96,8 +68,6 @@ def ask(view: View, options: list[dict], wish: str = "") -> list[dict]:
         ready = "can be watched right now" if c["watch"] and c["watch"]["mine"] else ""
         lines.append(f"- {name} ({', '.join(f for f in [*facts, ready] if f)}): {plot}")
     task = "Prefer what can be watched right now, and mix it up."
-    if wish:
-        task = f"Tonight they feel like: {json.dumps(wish, ensure_ascii=False)}. Leave out what doesn't fit, even if few or none remain."
     language = {"en": "English", "de": "German (use \"du\")"}[view.lang]  # fmt: skip
     prompt = PROMPT.format(
         taste=_taste(view), options="\n".join(lines), task=task, picks=PICKS, language=language

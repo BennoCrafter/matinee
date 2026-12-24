@@ -2,13 +2,14 @@
 
 import json
 import logging
+from collections.abc import Iterator
 from http.cookies import CookieError, SimpleCookie
 from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
 from matinee.api import images, mcp
-from matinee.api.routes import ADMIN, PUBLIC, ROUTES, Answer, Request
+from matinee.api.routes import ADMIN, PUBLIC, ROUTES, Answer, Lines, Request
 from matinee.net import ServiceError
 from matinee.store import users
 
@@ -92,9 +93,24 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             log.exception("%s %s", self.command, urlparse(self.path).path)
             answer = Answer({"error": "Something went wrong"}, 500)
+        if isinstance(answer, Lines):
+            return self.stream(answer.items)
         self.send(answer)
 
-    def handle_route(self) -> Answer:
+    def stream(self, items: Iterator[dict]) -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.close_connection = True
+        try:
+            for item in items:
+                self.wfile.write(json.dumps(item, ensure_ascii=False).encode() + b"\n")
+                self.wfile.flush()
+        except OSError:
+            pass  # the client stopped listening, which also stops the work: items is lazy
+
+    def handle_route(self) -> Answer | Lines:
         url = urlparse(self.path)
         matches = ((r, r[1].fullmatch(url.path)) for r in ROUTES if r[0] == self.command)
         found = next(((r, m) for r, m in matches if m), None)
@@ -111,7 +127,7 @@ class Handler(SimpleHTTPRequestHandler):
         result = handler(
             Request(me, token, dict(parse_qsl(url.query)), body, self.origin(), list(m.groups()))
         )
-        return result if isinstance(result, Answer) else Answer(result)
+        return result if isinstance(result, Answer | Lines) else Answer(result)
 
     def mcp(self) -> None:
         me = users.by_access_token(self.token())

@@ -70,11 +70,6 @@ def home(me: dict) -> dict:
     }
 
 
-def wish(me: dict, text: str) -> list[dict]:
-    view = View(me)
-    return advisor.ask(view, ranked(view, date.today()), text)
-
-
 def watchlist(me: dict) -> list[dict]:
     view = View(me)
     rows = app.db.all("SELECT title, MAX(added) AS added FROM watchlist WHERE owner IN (0, ?) GROUP BY title ORDER BY MAX(added) DESC, title", me["id"])  # fmt: skip

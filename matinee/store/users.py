@@ -26,6 +26,7 @@ DEFAULTS = {
     "public": False,
     "jellyfin": None,
     "ai": True,
+    "chat": True,
     "notify": {"episode": True, "season": True, "rating": True},
 }
 
@@ -215,6 +216,7 @@ CLEAN = {
     "public": bool,
     "jellyfin": _jellyfin,
     "ai": bool,
+    "chat": bool,
     "notify": lambda v: {k: bool(v[k]) for k in DEFAULTS["notify"]},
 }
 

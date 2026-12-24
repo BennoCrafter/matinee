@@ -2,7 +2,6 @@ import time
 
 from conftest import FILM, OTHER
 
-from matinee.advisor import longest
 from matinee.net import ServiceError
 from matinee.plugins.services.llm import Llm
 
@@ -34,12 +33,10 @@ def test_the_model_only_picks_from_what_the_rules_found(me, monkeypatch):
     assert me.get("/api/meta")["llm"] is False and {
         t["reason"]["type"] for t in me.get("/api/home")["tonight"]
     } == {"liked", "listed"}
-    me.get("/api/tonight?wish=funny", 400)
     me.post("/api/plugins", {"ref": "service.llm", "options": {"url": "http://llm", "model": "m"}})
     tonight = wait(me, lambda t: t[0]["reason"]["type"] == "text")
     assert [t["reason"]["text"] for t in tonight] == ["Weil es passt"]
     assert len(prompts) == 1 and "Arrival: 9" in prompts[0] and "secret" not in prompts[0]
-    assert len(me.get("/api/tonight?wish=funny")) == 1 and '"funny"' in prompts[1]
     me.post("/api/me/settings", {"ai": False})
     assert {t["reason"]["type"] for t in me.get("/api/home")["tonight"]} == {"liked", "listed"}
 
@@ -58,9 +55,3 @@ def test_a_broken_model_leaves_the_rules(me, monkeypatch):
         assert me.get("/api/home")["tonight"][0]["reason"] == {"type": "listed"}
         time.sleep(0)
     assert len(calls) == 1
-    me.get("/api/tonight?wish=funny", 502)
-
-
-def test_length_limits():
-    wishes = {"etwas unter 110 Minuten": 110, "max. 90 min": 90, "höchstens 2 Stunden": 120, "under 1.5 hours": 90, "bis 100 Minuten": 100, "lustig": None, "von 1990": None}  # fmt: skip
-    assert {w: longest(w) for w in wishes} == wishes

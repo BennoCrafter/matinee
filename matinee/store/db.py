@@ -48,6 +48,12 @@ MIGRATIONS = (
         PRIMARY KEY (user_id, key)
     ) WITHOUT ROWID;
     """,
+    """
+    CREATE TABLE vectors ( -- what the chat searches by meaning, see catalog.py
+        title TEXT NOT NULL, lang TEXT NOT NULL, model TEXT NOT NULL, text TEXT NOT NULL, data TEXT NOT NULL,
+        vector BLOB NOT NULL, PRIMARY KEY (title, lang)
+    );
+    """,
 )
 
 

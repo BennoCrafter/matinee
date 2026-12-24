@@ -21,7 +21,7 @@ def _film(n: int, name: str, year: int, **more) -> dict:
     return {
         "id": n, "title": name, "original_title": name, "original_language": "en", "release_date": f"{year}-01-01",
         "poster_path": f"/poster{n:06}.jpg", "backdrop_path": None, "genres": [{"id": 1, "name": "Drama"}], "genre_ids": [1],
-        "runtime": 100, "overview": "", **more,
+        "runtime": 100, "overview": f"The plot of {name}", **more,
     }  # fmt: skip
 
 
@@ -49,11 +49,17 @@ def fake_tmdb(path: str, key: str = "", **params) -> object:
             return {"genres": [{"id": 1, "name": "Drama"}]}
         case ["watch", "providers", _]:
             return {"results": [{"provider_id": i, "provider_name": n, "logo_path": f"/logo{i}.jpg", "display_priorities": {"DE": k}} for k, (i, n) in enumerate(PROVIDERS)]}  # fmt: skip
-        case ["search", kind]:
+        case ["search", kind] if kind != "keyword":
             q = params["query"].casefold()
             films = [f | {"media_type": "movie"} for f in FILMS.values() if q in f["title"].casefold() and str(params.get("year", "")) in f["release_date"]]  # fmt: skip
             shows = [s | {"media_type": "tv"} for s in SHOWS.values() if q in s["name"].casefold()]
             return {"results": {"movie": films, "tv": shows}.get(kind, films + shows)}
+        case ["search", "keyword"]:
+            return {"results": [{"id": 7, "name": "space"}] if params["query"] == "space" else []}
+        case ["discover", "movie"]:
+            return {"results": [FILMS[2], FILMS[3]] if params.get("page", 1) == 1 else []}
+        case ["discover", "tv"]:
+            return {"results": []}
         case ["movie", n] if int(n) in FILMS:
             return FILMS[int(n)]
         case ["tv", n] if int(n) in SHOWS:

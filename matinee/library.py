@@ -1,6 +1,7 @@
 """What one person sees of a title: watched or not, on a list, where to watch, which episode is next."""
 
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from matinee import app, plugins
@@ -101,6 +102,19 @@ class View:
                 if at not in seen and at <= newest and (not before or at < before):
                     out.append((*at, e["title"]))
         return out
+
+
+def complete(found: list[dict], lang: str) -> list[dict]:
+    """Search results as full titles, loaded side by side; one TMDB can't load stays as it is."""
+
+    def load(data: dict) -> dict:
+        try:
+            return tmdb.title(data["id"], lang, WEEK)
+        except (ServiceError, LookupError):
+            return data
+
+    with ThreadPoolExecutor(8) as pool:
+        return list(pool.map(load, found))
 
 
 def _good(offer: dict) -> bool:

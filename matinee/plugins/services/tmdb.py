@@ -56,15 +56,20 @@ def _brief(r: dict, kind: str, genres: dict[str, str]) -> dict:
         "runtime": None,
         "genres": [genres[str(g)] for g in r.get("genre_ids", []) if str(g) in genres],
         "original": r.get("original_title") or r.get("original_name") or "",
+        "overview": r.get("overview") or "",
     }
 
 
-def _genres(lang: str) -> dict[str, str]:
+def _genres(lang: str, only: str = "") -> dict[str, str]:
     def fetch() -> dict[str, str]:
-        found = [g for k in ("movie", "tv") for g in _ask(f"genre/{k}/list", language=LANGS[lang])["genres"]]
+        found = [
+            g
+            for k in ([only] if only else ["movie", "tv"])
+            for g in _ask(f"genre/{k}/list", language=LANGS[lang])["genres"]
+        ]
         return {str(g["id"]): g["name"] for g in found}
 
-    return app.cache.get(f"genres:{lang}", 30 * DAY, fetch)
+    return app.cache.get(f"genres:{lang}:{only}", 30 * DAY, fetch)
 
 
 def search(query: str, lang: str, kind: str = "multi", year: int | None = None) -> list[dict]:
@@ -78,6 +83,46 @@ def search(query: str, lang: str, kind: str = "multi", year: int | None = None) 
         for r in found
         if r.get("media_type", kind) in ("movie", "tv")
     ]
+
+
+def _named(names: list[str], known: dict[str, str]) -> list[str]:
+    return [
+        i for i, name in known.items() if any(n.casefold() in name.casefold() for n in names if n.strip())
+    ]
+
+
+def discover(lang: str, kind: str, keywords: list[str], genres: list[str], from_year: int | None = None, to_year: int | None = None, max_minutes: int | None = None) -> list[dict]:  # fmt: skip
+    """Popular titles by facts. A keyword stands for every TMDB keyword that contains it."""
+    params: dict[str, object] = {"language": LANGS[lang], "sort_by": "popularity.desc", "vote_count.gte": 100, "include_adult": "false"}  # fmt: skip
+    ids = []
+    for word in keywords:
+        hits = _ask("search/keyword", query=word)["results"]
+        ids += [str(k["id"]) for k in hits if word.casefold() in k["name"].casefold()][:8]
+    if keywords and not ids:
+        return []
+    if ids:
+        params["with_keywords"] = "|".join(ids)
+    if picked := _named(genres, _genres("en", kind)):
+        params["with_genres"] = "|".join(picked)
+    date = "first_air_date" if kind == "tv" else "primary_release_date"
+    if from_year:
+        params[f"{date}.gte"] = f"{from_year}-01-01"
+    if to_year:
+        params[f"{date}.lte"] = f"{to_year}-12-31"
+    if max_minutes:
+        params |= {"with_runtime.lte": max_minutes, "with_runtime.gte": 1}
+    names = _genres(lang)
+    return [
+        _brief(x, kind, names)
+        for page in (1, 2)
+        for x in _ask(f"discover/{kind}", page=page, **params)["results"]
+    ]
+
+
+def popular(kind: str, page: int, lang: str) -> list[dict]:
+    """The most voted titles, 20 a page."""
+    params = {"language": LANGS[lang], "sort_by": "vote_count.desc", "include_adult": "false"}
+    return [_brief(x, kind, _genres(lang)) for x in _ask(f"discover/{kind}", page=page, **params)["results"]]
 
 
 def _fetch_title(title_id: str, lang: str) -> dict:
