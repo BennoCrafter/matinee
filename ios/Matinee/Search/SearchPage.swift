@@ -6,6 +6,7 @@ struct SearchPage: View {
     @State private var text = ""
     @State private var results: [Card]?
     @State private var failure: Failure?
+    @FocusState private var typing: Bool
 
     private struct Query: Equatable {
         var text: String
@@ -43,6 +44,8 @@ struct SearchPage: View {
             .toolbarTitleDisplayMode(.inlineLarge)
         }
         .searchable(text: $text, prompt: "Film or show")
+        .searchFocused($typing)
+        .onChange(of: session.searches, initial: true) { if session.searches > 0 { typing = true } }
         .autocorrectionDisabled()
         // A new letter cancels the request of the one before.
         .task(id: Query(text: query, revision: session.revision)) { await search() }

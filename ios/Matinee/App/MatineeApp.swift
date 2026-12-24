@@ -45,12 +45,17 @@ private struct Shortcuts: Commands {
                 Button("Start") { session.tab = .start }.keyboardShortcut("1")
                 Button("Watchlist") { session.tab = .watchlist }.keyboardShortcut("2")
                 Button("Diary") { session.tab = .diary }.keyboardShortcut("3")
-                Button("Search") { session.tab = .search }.keyboardShortcut("f")
-                Button("Find a title") { session.tab = .search }.keyboardShortcut("k")
+                Button("Search", action: search).keyboardShortcut("f")
+                Button("Find a title", action: search).keyboardShortcut("k")
                 Button("Ask matinee") { session.chat.isOpen.toggle() }.keyboardShortcut("j").disabled(!session.canChat)
             }
             .disabled(session.me == nil)
         }
+    }
+
+    private func search() {
+        session.tab = .search
+        session.searches += 1
     }
 }
 

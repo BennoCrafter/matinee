@@ -23,7 +23,8 @@ final class Tour: XCTestCase {
             let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(starts("Not Now", "Nicht jetzt")).firstMatch
             if later.waitForExistence(timeout: 3) { later.tap() }
         }
-        XCTAssert(app.tabBars.buttons.firstMatch.waitForExistence(timeout: 10))
+        // On an iPad the tabs aren't a tab bar.
+        XCTAssert(app.buttons["Start"].firstMatch.waitForExistence(timeout: 10))
     }
 
     private func tab(_ i: Int) -> XCUIElement {
@@ -126,7 +127,7 @@ final class Tour: XCTestCase {
             app.typeKey("j", modifierFlags: .command)
             shot("91-chat-\(name)")
             app.typeKey("j", modifierFlags: .command)
-            app.scrollViews.firstMatch.scrollViews.firstMatch.buttons.firstMatch.tap()
+            app.buttons["Night Shift at the Observatory"].firstMatch.tap()
             shot("92-title-\(name)")
             app.swipeUp()
             shot("93-title-below-\(name)")
@@ -149,6 +150,18 @@ final class Tour: XCTestCase {
             app.buttons["Done"].firstMatch.tap()
         }
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Drags the window's corner until the app is as narrow as a phone.
+    func testNarrowWindow() {
+        let corner = app.windows.firstMatch.coordinate(withNormalizedOffset: .init(dx: 1, dy: 1)).withOffset(.init(dx: -6, dy: -6))
+        corner.press(forDuration: 0.3, thenDragTo: app.windows.firstMatch.coordinate(withNormalizedOffset: .init(dx: 0.48, dy: 0.95)))
+        shot("99-narrow-start")
+        app.buttons["Ask matinee"].firstMatch.tap()
+        shot("99-narrow-chat")
+        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Night Shift at the Observatory"].firstMatch.tap()
+        shot("99-narrow-title")
     }
 
     func testPages() {

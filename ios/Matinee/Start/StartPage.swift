@@ -3,6 +3,7 @@ import SwiftUI
 struct StartPage: View {
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
+    @Environment(\.horizontalSizeClass) private var width
     @State private var home: Home?
     @State private var failure: Failure?
     @State private var settings = false
@@ -49,6 +50,8 @@ struct StartPage: View {
 
     @ViewBuilder private func ahead(_ home: Home) -> some View {
         if !home.next.isEmpty {
+            // In a wide window the tabs stand where the page's title would be.
+            if width == .regular { SectionTitle("Up next").padding(.horizontal, 20).padding(.bottom, -18) }
             ScrollView(.horizontal) {
                 LazyHStack(alignment: .top, spacing: 16) {
                     ForEach(home.next) { UpNextCard(next: $0) }
@@ -58,7 +61,7 @@ struct StartPage: View {
             .contentMargins(.horizontal, 20, for: .scrollContent)
             .scrollTargetBehavior(.viewAligned)
             .scrollIndicators(.hidden)
-            .scrollClipDisabled()
+            .scrollClipDisabled(!wide)
         }
         if !home.tonight.isEmpty {
             VStack(alignment: .leading, spacing: 14) {

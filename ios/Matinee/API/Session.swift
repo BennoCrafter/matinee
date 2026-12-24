@@ -34,6 +34,8 @@ final class Session {
     /// The entry whose details are open.
     var editing: Entry?
     var tab = AppTab.start
+    /// Goes up when the keyboard asks for the search field.
+    var searches = 0
     /// A title to show on the page in front, asked for by a sheet that is closing.
     var opening: Card?
     /// Details that could not be saved after their sheet was closed.
