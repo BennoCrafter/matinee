@@ -25,6 +25,7 @@ DEFAULTS = {
     "moods": [{"emoji": e, "label": label} for e, label in MOODS],
     "public": False,
     "jellyfin": None,
+    "ai": True,
     "notify": {"episode": True, "season": True, "rating": True},
 }
 
@@ -213,6 +214,7 @@ CLEAN = {
     "moods": _moods,
     "public": bool,
     "jellyfin": _jellyfin,
+    "ai": bool,
     "notify": lambda v: {k: bool(v[k]) for k in DEFAULTS["notify"]},
 }
 

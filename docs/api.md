@@ -64,6 +64,7 @@ type Settings = {             // per person
   moods: { emoji: string; label: string }[];  // the person's own set, 1 to 24
   public: boolean;            // others in the household may read my diary
   jellyfin: string | null;    // the person's Jellyfin account; what they finish there is logged from then on
+  ai: boolean;                // let the household's LLM pick for Tonight; off: rules only
   notify: { episode: boolean; season: boolean; rating: boolean }; // new episode today, new season announced,
                               // something Jellyfin logged still has no rating
 };
@@ -111,11 +112,14 @@ loaded season and `Title.seasons` whether to ask. Never show a separate "up to h
 | Route | Returns |
 |---|---|
 | `GET /api/home` | `{next: {title: Card, season, episode, episode_title, left: number}[], tonight: {title: Card, reason: Reason}[], recent: Entry[]}`; `left`: aired unseen episodes |
+| `GET /api/tonight?wish=<text>` | `{title, reason}[]`, up to 6: an LLM picks for a wish like "something funny under 100 minutes". Takes 5 to 60 seconds. Offer it only when `meta.llm` and `settings.ai` are true |
 | `GET /api/watchlist` | `{title: Card, mine: boolean, shared: boolean, added: string}[]`, newest first |
 | `POST /api/watchlist` `{title, on, shared?}` | adds or removes; `shared: true` is the household list |
 
 `Reason` is `{"type": "liked", "title": "Arrival"}` (because you liked that), `{"type": "shared"}` (on your shared
-list), `{"type": "listed"}` (on your watchlist).
+list), `{"type": "listed"}` (on your watchlist), or `{"type": "text", "text": "..."}`: a sentence by the LLM in the
+user's language, show it as it is. `tonight` starts with picks by rule; with `settings.ai` the LLM's picks replace them
+from the next load on, once a day.
 
 ## Settings
 
@@ -133,7 +137,8 @@ list), `{"type": "listed"}` (on your watchlist).
 | `POST /api/users` `{name, password}` | admin: adds a person |
 | `DELETE /api/users/<id>` | admin: deletes a person and their diary; not yourself |
 
-`GET /api/meta` also has `notifier: boolean`: whether an admin set up a way to send notifications. Without one, show
+`GET /api/meta` also has `llm: boolean`: whether an admin set up a language model; without one hide everything about it
+except the disabled `settings.ai` switch with an explanation. And `notifier: boolean`: whether an admin set up a way to send notifications. Without one, show
 the notification switches disabled with a short explanation.
 
 An access token only works at `/mcp`, where Claude can read, log, rate and save titles, but never delete.

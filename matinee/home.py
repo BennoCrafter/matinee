@@ -3,9 +3,11 @@
 import random
 from datetime import UTC, date, datetime
 
-from matinee import app, diary
+from matinee import advisor, app, diary
 from matinee.library import View
 from matinee.plugins.services import tmdb
+
+SHOWN = 6  # suggestions on the start page
 
 
 def up_next(view: View) -> list[dict]:
@@ -18,7 +20,7 @@ def up_next(view: View) -> list[dict]:
     return out[:20]
 
 
-def tonight(view: View, today: date | None = None) -> list[dict]:
+def ranked(view: View, today: date) -> list[dict]:
     """What to start: from the lists and from what TMDB finds similar to titles rated 8 or better. Things that can
     be watched right away come first; a daily shuffle keeps it from showing the same six every evening."""
     found: dict[str, tuple[dict, dict, float]] = {}
@@ -39,32 +41,38 @@ def tonight(view: View, today: date | None = None) -> list[dict]:
             {"type": reason},
             2 if reason == "shared" else 1.5,
         )
-    luck = random.Random(f"{today or date.today()} {view.me['id']}")
-    ranked, used = [], {}
+    luck = random.Random(f"{today} {view.me['id']}")
+    scored, used = [], {}
     for title_id, (data, reason, score) in sorted(found.items()):
         started = title_id in view.logged or view.episodes.get(title_id)
         chance = luck.random() * 2
         if not started:
             card = view.card(data)
-            ranked.append(
+            scored.append(
                 (score + chance + (3 if card["watch"] and card["watch"]["mine"] else 0), card, reason)
             )
     out = []
-    for _, card, reason in sorted(ranked, key=lambda x: -x[0]):
+    for _, card, reason in sorted(scored, key=lambda x: -x[0]):
         because = reason.get("title")
         used[because] = used.get(because, 0) + 1
         if because is None or used[because] <= 2:
             out.append({"title": card, "reason": reason})
-    return out[:6]
+    return out
 
 
 def home(me: dict) -> dict:
     view = View(me)
+    options = ranked(view, date.today())
     return {
         "next": up_next(view),
-        "tonight": tonight(view),
+        "tonight": advisor.picked(view, options) or options[:SHOWN],
         "recent": diary.page(me, me["id"], limit=12)["entries"],
     }
+
+
+def wish(me: dict, text: str) -> list[dict]:
+    view = View(me)
+    return advisor.ask(view, ranked(view, date.today()), text)
 
 
 def watchlist(me: dict) -> list[dict]:

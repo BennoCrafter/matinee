@@ -11,6 +11,7 @@ from matinee import app
 BUILTINS = (
     "matinee.plugins.services.tmdb",
     "matinee.plugins.services.justwatch",
+    "matinee.plugins.services.llm",
     "matinee.plugins.sources.jellyfin",
     "matinee.plugins.sources.streaming",
     "matinee.plugins.sources.magpie",

@@ -169,6 +169,14 @@ def start(r: Request):
     return home.home(r.me)
 
 
+@route("GET", "/api/tonight")
+def tonight(r: Request):
+    text = r.query.get("wish", "").strip()[:200]
+    if not text:
+        raise ValueError("Say what you feel like")
+    return home.wish(r.me, text)
+
+
 @route("GET", "/api/watchlist")
 def watchlist(r: Request):
     return home.watchlist(r.me)
@@ -190,6 +198,7 @@ def meta(r: Request):
         "sources": [{"source": s.name, "label": s.label, "description": s.description, "ready": s.ready()} for s in plugins.active("source")],
         "providers": streaming.services() if plugins.get("service", "tmdb").ready() else [],
         "region": tmdb.region(),
+        "llm": plugins.get("service", "llm").usable(),
         "notifier": any(n.ready() for n in plugins.active("notifier")),
     }  # fmt: skip
 
