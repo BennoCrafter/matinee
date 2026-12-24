@@ -38,6 +38,23 @@
   text-align: right;
 }
 
+.finished {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 12px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--fg) 6%, transparent);
+}
+.finished span {
+  padding: 4px 0;
+}
+.finished .button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .moods {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));

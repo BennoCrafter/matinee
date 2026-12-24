@@ -47,7 +47,7 @@ test("the badge on a poster opens the title, its offers lead out of the app safe
   // the search in magpie is in sight although other places are folded away
   await expect(page.getByRole("link", { name: "Search in magpie" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Nordlicht+" })).toBeHidden();
-  await page.locator("details.more summary").click();
+  await page.locator("details.more summary").first().click();
   const offers = page.locator("a.offer"); // never followed: they open real apps
   await expect(offers).toHaveCount(7);
   for (const offer of await offers.all()) {

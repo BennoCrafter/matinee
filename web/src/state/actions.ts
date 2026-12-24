@@ -2,11 +2,11 @@
 import { createSignal, snapshot } from "solid-js";
 import { ApiError, api, type LogInput } from "../lib/api";
 import { createAutosave } from "../lib/autosave";
-import { hasDetails, hasEarlierUnseen } from "../lib/diary";
+import { finishedParts, hasDetails, hasEarlierUnseen, hasUnseen } from "../lib/diary";
 import { today } from "../lib/format";
 import { t } from "../lib/i18n";
 import { createLoad, reloadShown } from "../lib/load";
-import type { Card, Entry, EntryEdit, Episode, Season } from "../lib/types";
+import type { Card, Entry, EntryEdit, Episode, Season, Title } from "../lib/types";
 import { ask } from "../ui/Ask";
 import { notify } from "../ui/Capsule";
 import { meta } from "./session";
@@ -21,6 +21,8 @@ const complain = (e: unknown) => notify((e as Error).message);
 type Open = { entry: Entry; fresh: boolean };
 export const [openEntry, setOpenEntry] = createSignal<Open | null>(null);
 export const [sheetOpen, setSheetOpen] = createSignal(false);
+/** Seasons, or null for the show, that the episode in the sheet has just finished. */
+export const [finished, setFinished] = createSignal<(number | null)[]>([]);
 
 let edited = false;
 export const entrySave = createAutosave<EntryEdit>(async (patch) => {
@@ -32,6 +34,7 @@ export function editEntry(entry: Entry, fresh = false) {
   entrySave.reset();
   edited = false;
   meta.reload(); // earlier values of the custom fields
+  setFinished([]);
   setOpenEntry({ entry: snapshot(entry), fresh });
   setSheetOpen(true);
 }
@@ -75,7 +78,7 @@ async function restore(entry: Entry) {
 
 /* Logging */
 
-const place = (season: number | null, episode: number | null) => (season === null || episode === null ? {} : { season, episode });
+const place = (season: number | null, episode: number | null = null) => ({ season: season ?? undefined, episode: episode ?? undefined });
 
 async function log(input: LogInput) {
   try {
@@ -83,9 +86,43 @@ async function log(input: LogInput) {
     navigator.vibrate?.(12);
     editEntry(entry, true);
     reloadShown();
+    if (entry.episode !== null) offerFinished(entry);
   } catch (e) {
     complain(e);
   }
+}
+
+async function offerFinished(entry: Entry) {
+  const title = await api.title(entry.title.id).catch(() => null); // only an offer, so no complaint
+  if (title && openEntry()?.entry.id === entry.id) setFinished(finishedParts(title, entry));
+}
+
+/** From the sheet of the last episode on to an entry for its season or show. */
+export async function logFinished(season: number | null) {
+  (document.activeElement as HTMLElement | null)?.blur(); // a tag that is still being typed counts
+  await entrySave.flush();
+  const open = openEntry();
+  if (!open || entrySave.status() === "error") return; // the sheet says so and offers to try again
+  const rest = finished().filter((part) => part !== season);
+  await log({ title: open.entry.title.id, ...place(season) });
+  if (openEntry()?.entry.id !== open.entry.id) setFinished(rest);
+}
+
+/** A whole season, or the whole show without one. */
+export async function logWhole(title: Title, season: number | null = null) {
+  let previous = false;
+  if (hasUnseen(title.seasons, season)) {
+    const answer = await ask({
+      title: t("Mark all episodes as seen too?"),
+      actions: [
+        { label: t("Mark all"), value: "all" },
+        { label: t("Only the entry"), value: "one" },
+      ],
+    });
+    if (!answer) return;
+    previous = answer === "all";
+  }
+  await log({ title: title.id, ...place(season), ...(previous ? { previous } : {}) });
 }
 
 export const logFilm = (id: string) => log({ title: id });
@@ -154,11 +191,23 @@ export async function setListed(id: string, on: boolean, shared: boolean) {
   }
 }
 
-export async function rate(id: string, rating: number | null, season?: number) {
-  try {
-    await api.rate(id, rating, season);
-  } catch (e) {
-    complain(e);
-  }
-  reloadShown();
+const wanted = new Map<string, number | null>();
+let rating: Promise<unknown> = Promise.resolve();
+
+/** Rates a show or a season. One request at a time, or two could both start an entry; only the newest value counts. */
+export function rate(id: string, value: number | null, season?: number) {
+  const key = `${id} ${season}`;
+  wanted.set(key, value);
+  rating = rating.then(async () => {
+    const next = wanted.get(key);
+    if (next === undefined) return; // went out with an earlier one
+    wanted.delete(key);
+    try {
+      const { entry } = await api.rate(id, next, season);
+      notify(next ? t("Rating saved") : t("Rating removed"), { label: t("Add a note"), run: () => editEntry(entry) });
+    } catch (e) {
+      complain(e);
+    }
+    if (!wanted.size) await reloadShown();
+  });
 }

@@ -352,6 +352,14 @@ span.logo {
 }
 
 @media (max-width: 559px) {
+  /* the plus beside the name, above the circles of the episodes */
+  .season header > div:first-child {
+    order: -2;
+    flex-basis: calc(100% - 64px);
+  }
+  .season header > .tick {
+    order: -1;
+  }
   .hero-compact h1 {
     font-size: 1.5rem;
   }

@@ -28,10 +28,10 @@ export function AskHost() {
       <h2>{question()?.title}</h2>
       <Show when={question()?.text}>{(text) => <p class="muted">{text()}</p>}</Show>
       <div class="ask-actions">
-        <For each={question()?.actions}>
+        <For each={question()?.actions} keyed={(a) => a.value}>
           {(action) => (
-            <button type="button" class={["button", { danger: !!action.danger }]} onClick={() => answer(action.value)}>
-              {action.label}
+            <button type="button" class={["button", { danger: !!action().danger }]} onClick={() => answer(action().value)}>
+              {action().label}
             </button>
           )}
         </For>

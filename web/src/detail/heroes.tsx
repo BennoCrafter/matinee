@@ -1,8 +1,9 @@
 import { Show } from "solid-js";
-import { cardLine, episodeCode, formatDate } from "../lib/format";
+import { hasUnseen } from "../lib/diary";
+import { cardLine, episodeCode, formatDate, partName } from "../lib/format";
 import { t } from "../lib/i18n";
 import type { Card, Title } from "../lib/types";
-import { logFilm, logNext, rate } from "../state/actions";
+import { logFilm, logNext, logWhole } from "../state/actions";
 import { createBusy, ListButton } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { imageUrl, Poster } from "../ui/Poster";
@@ -67,9 +68,13 @@ function SeenLine(props: Props) {
   const text = () => {
     const last = entries()[0];
     const date = last?.date && formatDate(last.date, { day: "numeric", month: "short", year: "numeric" });
-    if (props.card.seen) return date ? t("Seen on {date}", { date }) : t("Seen");
-    if (film() || !last || last.season === null) return "";
-    const what = last.episode === null ? t("Season {n}", { n: last.season }) : episodeCode(last.season, last.episode);
+    const unseen = (season: number | null) => hasUnseen(props.title?.seasons ?? [], season);
+    if (props.card.seen && !unseen(null)) return date ? t("Seen on {date}", { date }) : t("Seen");
+    if (film() || !last) return "";
+    const episode = last.season !== null && last.episode !== null;
+    const what = episode ? episodeCode(last.season as number, last.episode as number) : partName(last.season);
+    // rated halfway through: in the diary, but not all of it seen
+    if (!episode && unseen(last.season)) return date ? t("{what} logged on {date}", { what, date }) : t("{what} logged", { what });
     return date ? t("{what} seen on {date}", { what, date }) : t("{what} seen", { what });
   };
   const rating = () => (film() ? entries().find((e) => e.rating)?.rating : null); // a show has its stars below
@@ -98,10 +103,7 @@ function Actions(props: Props) {
     if (film()) await logFilm(props.card.id);
     else if (n) await logNext(props.card.id, n.season, n.episode);
   };
-  const rateShow = (rating: number | null) => {
-    props.onRate(rating);
-    rate(props.card.id, rating);
-  };
+  const whole = createBusy();
   return (
     <div class="hero-actions">
       <div class="actions">
@@ -121,7 +123,11 @@ function Actions(props: Props) {
         {(title) => (
           <div class="hero-rating">
             <span class="muted small">{t("Your rating of the show")}</span>
-            <RatingInput value={title().rating} onRate={rateShow} label={t("Your rating of the show")} />
+            <RatingInput value={title().rating} onRate={(rating) => props.onRate(rating)} label={t("Your rating of the show")} />
+            <button type="button" class={["button", "text", { busy: whole.busy() }]} onClick={() => whole.run(() => logWhole(title()))}>
+              <Icon name="plus" />
+              {t("Log the whole show")}
+            </button>
           </div>
         )}
       </Show>

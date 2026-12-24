@@ -4,13 +4,14 @@ import { formatDate, runtimeText, today } from "../lib/format";
 import { t } from "../lib/i18n";
 import { createLoad, useLoad } from "../lib/load";
 import type { Episode, Season, Title } from "../lib/types";
-import { logEpisode, rate, setSeen } from "../state/actions";
+import { logEpisode, logWhole, setSeen } from "../state/actions";
 import { createBusy, Tick } from "../ui/buttons";
+import type { Rate } from "./DetailPage";
 import { Icon } from "../ui/Icon";
 import { Loaded } from "../ui/Loaded";
 import { RatingInput } from "../ui/Rating";
 
-export function Seasons(props: { title: Title }) {
+export function Seasons(props: { title: Title; onRate: Rate }) {
   // specials are season 0 and come last
   const seasons = () => [...props.title.seasons].sort((a, b) => (a.n || Infinity) - (b.n || Infinity));
   // the season to go on with, or the newest one; seen episodes move it, so a tap pins it (see pin)
@@ -37,7 +38,7 @@ export function Seasons(props: { title: Title }) {
           </div>
         </Show>
         <Show keyed when={current()}>
-          {(season) => <SeasonPanel title={props.title} season={season} pin={() => setPicked(season.n)} />}
+          {(season) => <SeasonPanel title={props.title} season={season} onRate={props.onRate} pin={() => setPicked(season.n)} />}
         </Show>
       </section>
     </Show>
@@ -45,7 +46,7 @@ export function Seasons(props: { title: Title }) {
 }
 
 /** pin: keeps this season open although its last episode was just logged */
-function SeasonPanel(props: { title: Title; season: Season; pin: () => void }) {
+function SeasonPanel(props: { title: Title; season: Season; onRate: Rate; pin: () => void }) {
   const load = useLoad(createLoad(() => api.season(props.title.id, props.season.n)));
   const { busy, run } = createBusy();
   const complete = () => props.season.seen >= props.season.aired;
@@ -69,13 +70,20 @@ function SeasonPanel(props: { title: Title; season: Season; pin: () => void }) {
         </div>
         <RatingInput
           value={props.season.rating}
-          onRate={(rating) => rate(props.title.id, rating, props.season.n)}
+          onRate={(rating) => props.onRate(rating, props.season.n)}
           label={t("Your rating of {season}", { season: props.season.name })}
         />
         <Show when={props.season.aired}>
           <button type="button" class={["button", "quiet", { busy: busy() }]} onClick={() => run(tapAll)}>
             {complete() ? t("Mark all as unseen") : t("Mark all as seen")}
           </button>
+          <Tick
+            label={props.season.n ? t("Log season {n}", { n: props.season.n }) : t("Log the specials")}
+            onTap={() => {
+              props.pin();
+              return logWhole(props.title, props.season.n);
+            }}
+          />
         </Show>
       </header>
       <Loaded from={load} waiting={<div class="skeleton rows" />}>

@@ -81,7 +81,7 @@ export const api = {
   search: (q: string) => get<Card[]>("search", { q }),
   title: (id: string) => get<Title>(`titles/${id}`),
   season: (id: string, n: number) => get<Episode[]>(`titles/${id}/season/${n}`),
-  rate: (id: string, rating: number | null, season?: number) => post(`titles/${id}/rating`, { rating, season }),
+  rate: (id: string, rating: number | null, season?: number) => post<{ entry: Entry }>(`titles/${id}/rating`, { rating, season }),
 
   diary: (query: { before?: string; user?: number; month?: string }) => get<DiaryPage>("diary", query),
   log: (input: LogInput) => post<{ entry: Entry; missed: number }>("log", input),

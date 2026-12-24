@@ -80,7 +80,6 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const seen = new Set(options.empty ? [] : ["tv-1/1/1", "tv-1/1/2", "tv-1/1/3", "tv-1/1/4", "tv-1/1/5", "tv-1/2/1", "tv-2/1/1"]);
   const listed = new Map<string, string>(options.empty ? [] : [["movie-10", day(1)], ["movie-13", day(5)], ["tv-3", day(9)]]);
   const shared = new Map<string, string>(options.empty ? [] : [["movie-14", day(2)], ["movie-10", day(3)]]);
-  const ratings = new Map<string, number | null>([["tv-1/1", 8]]);
   type Row = Omit<Entry, "title"> & { title_id: string; user: number };
   const entry = (title_id: string, date: string | null, more: Partial<Row> = {}): Row => ({
     id: nextId++, title_id, user: 1, season: null, episode: null, episode_title: null, date, rating: null, moods: [], note: "", tags: [], fields: {}, source: "manual", ...more,
@@ -88,6 +87,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   let entries: Row[] = options.empty ? [] : [
     entry("movie-12", null, { source: "letterboxd", rating: 7 }),
     ...Array.from({ length: 60 }, (_, i) => entry(i % 2 ? "movie-11" : "movie-14", day(400 - i * 4), { rating: (i % 10) + 1 })),
+    entry("tv-1", day(9), { season: 1, rating: 8 }),
     entry("tv-1", day(9), { season: 1, episode: 4 }),
     entry("tv-1", day(9), { season: 1, episode: 5, rating: 9, moods: ["🤯"] }),
     entry("movie-12", day(6), { rating: 9, moods: ["🥰", "😌"], note: "The last reel broke my heart, in a good way.", tags: ["cinema"], fields: { who: "Joba", where: "Cinema" } }),
@@ -117,8 +117,10 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   let learned = 0;
 
   const seedOf = (id: string) => TITLES.find((x) => x.id === id);
+  const whole = (id: string, season: number | null) => sorted(1).filter((e) => e.title_id === id && e.season === season && e.episode === null);
+  const rated = (id: string, season: number | null) => whole(id, season).find((e) => e.rating)?.rating ?? null;
   const seasonsOf = (s: Seed): Season[] =>
-    (s.seasons ?? []).map((x) => ({ n: x.n, name: x.name, episodes: x.titles.length, aired: x.aired, seen: x.titles.filter((_, i) => seen.has(`${s.id}/${x.n}/${i + 1}`)).length, rating: ratings.get(`${s.id}/${x.n}`) ?? null }));
+    (s.seasons ?? []).map((x) => ({ n: x.n, name: x.name, episodes: x.titles.length, aired: x.aired, seen: x.titles.filter((_, i) => seen.has(`${s.id}/${x.n}/${i + 1}`)).length, rating: rated(s.id, x.n) }));
   const unseen = (s: Seed) => (s.seasons ?? []).filter((x) => x.n > 0).flatMap((x) => x.titles.slice(0, x.aired).map((title, i) => ({ season: x.n, episode: i + 1, title }))).filter((e) => !seen.has(`${s.id}/${e.season}/${e.episode}`));
   const card = (s: Seed): Card => ({
     id: s.id, kind: s.id.startsWith("tv") ? "tv" : "movie", title: s.title, year: s.year, runtime: s.runtime, genres: s.genres,
@@ -133,7 +135,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const title = (s: Seed): Title => ({
     ...card(s), original: s.title, tagline: s.id === "tv-1" ? "Someone has to stay awake." : "", overview: s.overview, trailer: s.poster === null ? null : { youtube: "abc_DEF-123", name: `${s.title} | Official Trailer`, lang: "en" }, backdrop: s.poster === null ? null : `/${s.id}-wide.svg`,
     cast: [{ name: "Mira Falk", role: "Ada", photo: null }, { name: "Jonas Reet", role: "The Keeper", photo: null }, { name: "Ilse Brandt", role: "Harbour Master", photo: null }],
-    rating: ratings.get(s.id) ?? null, seasons: seasonsOf(s), next: unseen(s)[0] ?? null, offers: s.offers, entries: sorted(1).filter((e) => e.title_id === s.id).map(full),
+    rating: s.seasons ? rated(s.id, null) : null, seasons: seasonsOf(s), next: unseen(s)[0] ?? null, offers: s.offers, entries: sorted(1).filter((e) => e.title_id === s.id).map(full),
   });
   const touched = (e: Row) => e.rating !== null || e.moods.length || e.note || e.tags.length || Object.values(e.fields).some(Boolean);
 
@@ -215,8 +217,10 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       const s = seedOf(id);
       if (!s) return fail(404, "Unknown title");
       if (sub === "rating") {
-        ratings.set(body.season === undefined ? id : `${id}/${body.season}`, body.rating);
-        return ok();
+        let row = whole(id, body.season ?? null)[0];
+        if (!row) entries.push((row = entry(id, day(0), { season: body.season ?? null })));
+        row.rating = body.rating;
+        return ok({ entry: full(row) });
       }
       if (sub === "season") {
         const season = s.seasons?.find((x) => x.n === Number(n));
@@ -233,7 +237,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
     }
     if (path === "log") {
       const s = seedOf(body.title) as Seed;
-      const earlier = body.episode === undefined ? [] : unseen(s).filter((e) => e.season < body.season || (e.season === body.season && e.episode < body.episode));
+      const earlier = unseen(s).filter((e) => body.episode === undefined ? body.season === undefined || e.season === body.season : e.season < body.season || (e.season === body.season && e.episode < body.episode));
       if (body.previous) for (const e of earlier) seen.add(`${s.id}/${e.season}/${e.episode}`);
       if (body.episode !== undefined) seen.add(`${s.id}/${body.season}/${body.episode}`);
       const row = entry(s.id, body.date ?? day(0), { season: body.season ?? null, episode: body.episode ?? null });

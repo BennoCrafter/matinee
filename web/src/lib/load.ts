@@ -30,6 +30,7 @@ export function createLoad<T>(fetcher: () => Promise<T>) {
     if (mine === latest) setState((s) => reconcile(next, keyOf as (row: unknown) => unknown)(s));
   }
 
+  const change = (fn: (data: T) => void) => setState((s) => void (s.data && fn(s.data as T)));
   const load = {
     get data() {
       return state.data;
@@ -38,7 +39,12 @@ export function createLoad<T>(fetcher: () => Promise<T>) {
       return state.error;
     },
     reload,
-    change: (fn: (data: T) => void) => setState((s) => void (s.data && fn(s.data as T))),
+    change,
+    /** A change that is about to be saved and reloaded: an answer already on its way doesn't know it and is dropped. */
+    foresee(fn: (data: T) => void) {
+      latest++;
+      change(fn);
+    },
   };
   return load;
 }

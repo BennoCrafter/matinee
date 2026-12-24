@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { episodeRange, groupDays, hasDetails, hasEarlierUnseen, monthDays, shiftMonth } from "./diary";
-import type { Card, Entry, Episode, Season } from "./types";
+import { episodeRange, finishedParts, groupDays, hasDetails, hasEarlierUnseen, hasUnseen, monthDays, shiftMonth } from "./diary";
+import type { Card, Entry, Episode, Season, Title } from "./types";
 
 let id = 1;
 const entry = (title: string, date: string | null, episode: number | null = null): Entry => ({
@@ -64,4 +64,21 @@ test("an entry has details once anything was typed or rated", () => {
   expect(hasDetails({ ...plain, fields: { who: "" } })).toBe(false);
   expect(hasDetails({ ...plain, fields: { who: "Joba" } })).toBe(true);
   expect(hasDetails({ ...plain, rating: 1 })).toBe(true);
+});
+
+test("unseen episodes of a season or a whole show, specials aside", () => {
+  const seasons = [{ n: 0, aired: 2, seen: 0 }, { n: 1, aired: 5, seen: 5 }, { n: 2, aired: 3, seen: 1 }] as Season[];
+  expect([0, 1, 2, null].map((n) => hasUnseen(seasons, n))).toEqual([false, false, true, true]);
+});
+
+test("the last episode finishes its season, and the show with its last season", () => {
+  const title = (seen: number, more: Partial<Season>[] = [], entries: Entry[] = []) =>
+    ({ seasons: [{ n: 0, episodes: 2, aired: 2, seen: 0 }, { n: 1, episodes: 3, aired: 3, seen }, ...more], entries }) as Title;
+  const whole = { ...entry("tv-1", "2026-12-01"), season: 1 };
+  expect(finishedParts(title(3), entry("tv-1", null, 3))).toEqual([1, null]);
+  expect(finishedParts(title(3, [{ n: 2, episodes: 4, aired: 0, seen: 0 }]), entry("tv-1", null, 3))).toEqual([1]);
+  expect(finishedParts(title(3, [], [whole]), entry("tv-1", null, 3))).toEqual([null]);
+  expect(finishedParts(title(2), entry("tv-1", null, 3))).toEqual([]); // an earlier one is missing
+  expect(finishedParts(title(3), entry("tv-1", null, 2))).toEqual([]);
+  expect(finishedParts(title(3), whole)).toEqual([]);
 });

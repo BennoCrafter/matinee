@@ -1,6 +1,6 @@
 // Diary entries arranged by day and month.
 import { isoDate } from "./format";
-import type { Card, Entry, Episode, Season } from "./types";
+import type { Card, Entry, Episode, Season, Title } from "./types";
 
 /** One film, or every episode of one show watched on that day, newest first. */
 export type Group = { key: string; title: Card; entries: Entry[] };
@@ -53,6 +53,18 @@ export function hasEarlierUnseen(seasons: Season[], current: Episode[], season: 
     seasons.some((s) => s.n > 0 && s.n < season && s.seen < s.aired) ||
     current.some((e) => e.n < episode && e.aired && !e.seen)
   );
+}
+
+/** Whether aired episodes of a season, or of the whole show, are still unseen. Specials don't count, as on the server. */
+export const hasUnseen = (seasons: Season[], season: number | null = null) =>
+  seasons.some((s) => s.n > 0 && (season === null || s.n === season) && s.seen < s.aired);
+
+/** What the entry of a last episode has just finished and has no entry of its own yet: the season, and null for the show. */
+export function finishedParts(title: Title, entry: Entry): (number | null)[] {
+  const season = title.seasons.find((s) => s.n === entry.season);
+  if (!season?.n || entry.episode !== season.episodes || season.seen < season.episodes) return [];
+  const last = !hasUnseen(title.seasons) && title.seasons.every((s) => s.n <= season.n);
+  return [season.n, ...(last ? [null] : [])].filter((n) => !title.entries.some((e) => e.episode === null && e.season === n));
 }
 
 /** True when deleting the entry would lose something the person typed or rated. */

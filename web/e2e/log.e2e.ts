@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, rate, sheet, test } from "./app";
 
 test("log a film from the search on Start, rate it, find it in the diary", async ({ page, open }) => {
@@ -150,4 +151,94 @@ test("the title page keeps what is done apart from what can be done", async ({ p
   await expect(status).toContainText(/^S2 E2 seen on /);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Log S2 E3" })).toBeVisible();
+});
+
+const status = (page: Page) => page.locator(".seen-line");
+const question = (page: Page) => page.getByRole("dialog", { name: "Mark all episodes as seen too?" });
+
+test("a whole show is logged with everything seen, and the diary says so", async ({ page, open }) => {
+  await open("/title/tv-1");
+  await page.getByRole("button", { name: "Log the whole show" }).click();
+  await question(page).getByRole("button", { name: "Mark all" }).click();
+  await expect(sheet(page).getByText("Whole show · Watched today")).toBeVisible();
+  await rate(page, 9);
+  await sheet(page).getByLabel("Note").fill("What a run.");
+  await sheet(page).getByRole("button", { name: "Done" }).click();
+  await expect(status(page)).toContainText(/^Seen on /);
+  await expect(page.getByRole("slider", { name: "Your rating of the show" })).toHaveValue("9");
+  await expect(page.getByRole("button", { name: /^Log S/ })).toHaveCount(0);
+  await page.goto("/diary");
+  await expect(page.getByRole("button", { name: /The Lighthouse Shift Whole show/ })).toContainText("What a run.");
+  await expect(page.getByText("null")).toHaveCount(0);
+});
+
+test("a season is logged on its own, or not at all", async ({ page, open }) => {
+  await open("/title/tv-1");
+  const log = page.getByRole("button", { name: "Log season 2" });
+  await log.click();
+  await question(page).getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet(page)).toBeHidden();
+  await log.click();
+  await question(page).getByRole("button", { name: "Only the entry" }).click();
+  await expect(sheet(page).getByText("Season 2 · Watched today")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(status(page)).toContainText(/^Season 2 logged on /);
+  await expect(page.getByRole("button", { name: "Episode 2, A Visitor: seen" })).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Extras" }).click();
+  await page.getByRole("button", { name: "Log the specials" }).click(); // outside the order: no question
+  await expect(sheet(page).getByText("Specials · Watched today")).toBeVisible();
+});
+
+test("stars on a show and a season make one entry each and offer a note", async ({ page, open }) => {
+  await open("/title/tv-1");
+  const show = page.getByRole("slider", { name: "Your rating of the show" });
+  const own = page.locator(".own li");
+  const before = await own.count();
+  await show.focus();
+  for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowRight");
+  await expect(page.getByText("Rating saved")).toBeVisible();
+  await expect(own.filter({ hasText: "Whole show" })).toHaveCount(1);
+  await expect(own).toHaveCount(before + 1);
+  await expect(show).toHaveValue("6");
+  await page.getByRole("button", { name: "Add a note" }).click();
+  await expect(sheet(page).getByText("Whole show · Watched today")).toBeVisible();
+  await expect(sheet(page).getByRole("slider", { name: "Rating" })).toHaveValue("6");
+  await page.keyboard.press("Escape");
+
+  const season = page.locator(".season");
+  await page.getByRole("button", { name: "Season 1", exact: true }).click();
+  await expect(season.getByRole("slider")).toHaveValue("8");
+  await season.getByRole("button", { name: "Clear rating" }).click();
+  await expect(page.getByText("Rating removed")).toBeVisible();
+  await expect(season.getByRole("slider")).toHaveValue("0");
+  await expect(own.filter({ hasText: "Season 1" })).toHaveCount(1); // the entry stays
+});
+
+test("the last episode offers its season and the show, once", async ({ page, open }) => {
+  await open("/title/tv-2");
+  await page.getByRole("button", { name: /^Log S1 E2/ }).click();
+  await expect(sheet(page)).toBeVisible();
+  await expect(sheet(page).getByText("Season finished")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^Log S1 E3/ }).click();
+  await expect(sheet(page).getByText("Season finished: rate it too?")).toBeVisible();
+  await sheet(page).getByLabel("Note").fill("about the episode");
+  await sheet(page).getByRole("button", { name: "Season 1" }).click();
+  await expect(sheet(page).getByText("Season 1 · Watched today")).toBeVisible();
+  await expect(sheet(page).getByLabel("Note")).toHaveValue("");
+  await expect(sheet(page).getByRole("slider", { name: "Rating" })).toBeFocused();
+  await rate(page, 8);
+  await expect(sheet(page).getByRole("button", { name: "Whole show" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".season").getByRole("slider")).toHaveValue("8");
+  await expect(page.locator(".own").getByText("about the episode")).toBeAttached();
+});
+
+test("an undone deletion of a season's entry is still about that season", async ({ page, open }) => {
+  await open("/title/tv-1");
+  await page.getByRole("button", { name: "Extras" }).click();
+  await page.getByRole("button", { name: "Log the specials" }).click();
+  await sheet(page).getByRole("button", { name: "Delete entry" }).click();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".own").getByText("Specials")).toBeVisible();
 });

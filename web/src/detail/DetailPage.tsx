@@ -5,6 +5,7 @@ import { t } from "../lib/i18n";
 import { createLoad, type Load, useLoad } from "../lib/load";
 import { back } from "../lib/router";
 import type { Card, Title } from "../lib/types";
+import { rate } from "../state/actions";
 import { previews } from "../state/preview";
 import { meta, settings } from "../state/session";
 import { Icon } from "../ui/Icon";
@@ -16,9 +17,19 @@ import { Offers } from "./Offers";
 import { Seasons } from "./Seasons";
 import { Cast, Entries, Overview } from "./sections";
 
+export type Rate = (rating: number | null, season?: number) => void;
+
 export function DetailPage(props: { id: string }) {
   const load = useLoad(createLoad(() => api.title(props.id)));
   useLoad(meta); // names of the custom fields in the entries
+  // on screen at once; the server's answer follows
+  const onRate: Rate = (rating, season) => {
+    load.foresee((d) => {
+      const part = season === undefined ? d : d.seasons.find((s) => s.n === season);
+      if (part) part.rating = rating;
+    });
+    rate(props.id, rating, season);
+  };
   const card = (): Card | null => load.data ?? previews.get(props.id) ?? null;
 
   return (
@@ -30,35 +41,34 @@ export function DetailPage(props: { id: string }) {
         {(c) => (
           <>
             <Backdrop card={c()} />
-            <Hero card={c()} load={load} />
+            <Hero card={c()} load={load} onRate={onRate} />
           </>
         )}
       </Show>
       <Loaded from={load} waiting={<div class="skeleton rows" />}>
-        {(title) => <Sections title={title()} />}
+        {(title) => <Sections title={title()} onRate={onRate} />}
       </Loaded>
     </div>
   );
 }
 
-function Hero(props: { card: Card; load: Load<Title> }) {
-  const rated = (rating: number | null) => props.load.change((d) => void (d.rating = rating));
+function Hero(props: { card: Card; load: Load<Title>; onRate: Rate }) {
   return (
     <Switch>
       <Match when={settings().detail === "stage"}>
-        <StageHero card={props.card} title={props.load.data} onRate={rated} />
+        <StageHero card={props.card} title={props.load.data} onRate={props.onRate} />
       </Match>
       <Match when={settings().detail === "compact"}>
-        <CompactHero card={props.card} title={props.load.data} onRate={rated} />
+        <CompactHero card={props.card} title={props.load.data} onRate={props.onRate} />
       </Match>
       <Match when={true}>
-        <PosterHero card={props.card} title={props.load.data} onRate={rated} />
+        <PosterHero card={props.card} title={props.load.data} onRate={props.onRate} />
       </Match>
     </Switch>
   );
 }
 
-function Sections(props: { title: Title }) {
+function Sections(props: { title: Title; onRate: Rate }) {
   return (
     <Switch>
       <Match when={settings().detail === "stage"}>
@@ -66,7 +76,7 @@ function Sections(props: { title: Title }) {
         <Safe>
           <Offers title={props.title} />
         </Safe>
-        <Seasons title={props.title} />
+        <Seasons title={props.title} onRate={props.onRate} />
         <Entries title={props.title} />
         <Cast title={props.title} />
       </Match>
@@ -74,7 +84,7 @@ function Sections(props: { title: Title }) {
         <div class="columns">
           <div>
             <Entries title={props.title} />
-            <Seasons title={props.title} />
+            <Seasons title={props.title} onRate={props.onRate} />
             <Overview title={props.title} />
           </div>
           <div>
@@ -90,7 +100,7 @@ function Sections(props: { title: Title }) {
           <Offers title={props.title} />
         </Safe>
         <Entries title={props.title} />
-        <Seasons title={props.title} />
+        <Seasons title={props.title} onRate={props.onRate} />
         <Overview title={props.title} />
         <Cast title={props.title} />
       </Match>

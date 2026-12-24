@@ -1,9 +1,10 @@
 // Opens right after logging. Everything here is optional and saves itself.
 import { For, Show } from "solid-js";
-import { entryLine, longDate, today } from "../lib/format";
+import { entryLine, longDate, partName, today } from "../lib/format";
 import { known, t } from "../lib/i18n";
-import { changeEntry, closeEntry, deleteEntry, entrySave, openEntry, sheetOpen } from "../state/actions";
+import { changeEntry, closeEntry, deleteEntry, entrySave, finished, logFinished, openEntry, sheetOpen } from "../state/actions";
 import { meta, settings } from "../state/session";
+import { createBusy } from "../ui/buttons";
 import { Dialog } from "../ui/Dialog";
 import { Icon } from "../ui/Icon";
 import { Poster, TitleLink } from "../ui/Poster";
@@ -61,6 +62,8 @@ function Sheet(props: { entry: Entry; fresh: boolean }) {
       </header>
 
       <RatingInput value={props.entry.rating} onRate={(rating) => changeEntry({ rating })} label={t("Rating")} />
+
+      <Finished />
 
       <div class="moods" role="group" aria-label={t("Moods")}>
         <For each={moods()} keyed={(m) => m.emoji}>
@@ -121,6 +124,32 @@ function Sheet(props: { entry: Entry; fresh: boolean }) {
         </button>
       </footer>
     </>
+  );
+}
+
+/** Offered once, right after the last episode. */
+function Finished() {
+  const { busy, run } = createBusy();
+  return (
+    <Show when={finished().length}>
+      <div class="finished" role="status">
+        <span>{t("Season finished: rate it too?")}</span>
+        <For each={finished()}>
+          {(part) => (
+            <button
+              type="button"
+              class={["button", "text", { busy: busy() }]}
+              onClick={(e) => {
+                const sheet = e.currentTarget.closest("dialog"); // this button is gone afterwards, the stars are next
+                run(() => logFinished(part)).then(() => sheet?.querySelector<HTMLElement>(".rate input")?.focus());
+              }}
+            >
+              {partName(part)}
+            </button>
+          )}
+        </For>
+      </div>
+    </Show>
   );
 }
 

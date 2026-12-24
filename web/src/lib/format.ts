@@ -22,9 +22,15 @@ export function longDate(iso: string) {
 
 export const episodeCode = (season: number, episode: number) => t("S{s} E{e}", { s: season, e: episode });
 
+/** What an entry without an episode stands for: null is the whole show, 0 are the specials. */
+export function partName(season: number | null) {
+  if (season === null) return t("Whole show");
+  return season === 0 ? t("Specials") : t("Season {n}", { n: season });
+}
+
 export function entryLine(entry: Entry) {
-  if (entry.season === null) return "";
-  if (entry.episode === null) return t("Season {n}", { n: entry.season });
+  if (entry.title.kind === "movie") return "";
+  if (entry.season === null || entry.episode === null) return partName(entry.season);
   return [episodeCode(entry.season, entry.episode), entry.episode_title].filter(Boolean).join(" · ");
 }
 
