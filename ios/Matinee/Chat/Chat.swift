@@ -36,21 +36,21 @@ final class Chat {
         var id: Int
         var text: String
         var state: String
-        var detail: String?
+        var detail: String
         var found: Int?
-        var titles: [Found]?
+        var titles: [Found]
     }
 
     nonisolated struct Answer: Decodable, Sendable {
         var text: String
-        var titles: [Pick]?
-        var model: String?
-        var seconds: Double?
+        var titles: [Pick]
+        var model: String
+        var seconds: Double
     }
 
     /// One line of the stream.
     nonisolated enum Line: Decodable, Sendable {
-        case step(Step), answer(Answer), error(String), unknown
+        case step(Step), answer(Answer), error(String)
 
         private enum Key: CodingKey { case type, error }
 
@@ -60,7 +60,7 @@ final class Chat {
             case "step": self = .step(try Step(from: decoder))
             case "answer": self = .answer(try Answer(from: decoder))
             case "error": self = .error(try line.decode(String.self, forKey: .error))
-            default: self = .unknown
+            case let type: throw DecodingError.dataCorruptedError(forKey: .type, in: line, debugDescription: type)
             }
         }
     }
@@ -114,9 +114,8 @@ final class Chat {
                 if let i = steps.firstIndex(where: { $0.id == step.id }) { steps[i] = step } else { steps.append(step) }
             case .answer(let answer):
                 return Message(
-                    mine: false, text: answer.text, picks: answer.titles ?? [], steps: steps, model: answer.model, seconds: answer.seconds)
+                    mine: false, text: answer.text, picks: answer.titles, steps: steps, model: answer.model, seconds: answer.seconds)
             case .error(let error): throw APIError(status: 502, message: error)
-            case .unknown: break
             }
         }
         // The connection ended before the answer.

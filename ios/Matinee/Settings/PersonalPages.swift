@@ -24,7 +24,7 @@ struct AppearancePage: View {
 
     private var theme: Text {
         let theme = session.me?.settings.theme
-        if let name = theme?.name { return Text(verbatim: session.meta?.themes?.first { $0.name == name }?.label ?? name) }
+        if let name = theme?.name { return Text(verbatim: session.meta?.themes.first { $0.name == name }?.label ?? name) }
         return theme?.color == nil ? Text(verbatim: "matinee") : Text("Own colour")
     }
 }

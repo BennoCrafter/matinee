@@ -825,6 +825,16 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        }
+      }
+    },
     "Colour" : {
       "localizations" : {
         "de" : {
@@ -2453,6 +2463,16 @@
         }
       }
     },
+    "Open in YouTube" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In YouTube öffnen"
+          }
+        }
+      }
+    },
     "Opens a title directly at Netflix and others. Unofficial: without it matinee still knows where a title runs, but can't link to it." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4075,6 +4095,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heute Abend"
+          }
+        }
+      }
+    },
+    "Trailer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trailer"
           }
         }
       }

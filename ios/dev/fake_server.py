@@ -149,6 +149,7 @@ def detail(key):
     left = unseen(key) if seasons else []
     return card(key) | {
         "original": T[key]["title"], "tagline": "Some lights stay on for you.", "backdrop": None,
+        "trailer": {"youtube": "invented-id", "name": "Official trailer", "lang": "en"} if key != "movie-6" else None,
         "overview": "On the edge of a small town, somebody keeps a promise longer than anyone asked them to. When a stranger arrives with a suitcase full of maps, the winter gets a good deal louder.",
         "cast": [{"name": n, "role": r, "photo": None} for n, r in CAST], "rating": RATINGS.get((key, None)), "seasons": seasons,
         "next": {"season": left[0][0], "episode": left[0][1], "title": WORDS[(left[0][1] - 1) % len(WORDS)]} if left else None,

@@ -22,12 +22,7 @@ nonisolated struct Card: Codable, Hashable, Identifiable, Sendable {
 
 nonisolated struct Offer: Codable, Hashable, Sendable {
     enum Kind: String, Codable, Sendable {
-        case library, stream, free, rent, buy, search, unknown
-
-        // A newer server may add types; one of them must not make the whole title unreadable.
-        init(from decoder: any Decoder) throws {
-            self = Kind(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
-        }
+        case library, stream, free, rent, buy, search
     }
 
     var source: String
@@ -73,11 +68,26 @@ nonisolated struct Title: Decodable, Sendable {
         var title: String
     }
 
+    struct Trailer: Decodable, Hashable, Identifiable, Sendable {
+        var youtube: String
+        var name: String
+        var id: String { youtube }
+
+        /// The id ends up in a web page, so nothing but an id gets through.
+        var embed: URL? {
+            guard youtube.wholeMatch(of: /[\w-]+/.asciiOnlyWordCharacters()) != nil else { return nil }
+            return URL(string: "https://www.youtube-nocookie.com/embed/\(youtube)?autoplay=1&playsinline=1&rel=0")
+        }
+
+        var page: URL? { embed == nil ? nil : URL(string: "https://www.youtube.com/watch?v=\(youtube)") }
+    }
+
     var card: Card
     var original: String
     var tagline: String
     var overview: String
     var backdrop: String?
+    var trailer: Trailer?
     var cast: [Person]
     var rating: Int?
     var seasons: [Season]
@@ -86,7 +96,7 @@ nonisolated struct Title: Decodable, Sendable {
     var entries: [Entry]
 
     enum CodingKeys: String, CodingKey {
-        case original, tagline, overview, backdrop, cast, rating, seasons, next, offers, entries
+        case original, tagline, overview, backdrop, trailer, cast, rating, seasons, next, offers, entries
     }
 }
 
@@ -98,6 +108,7 @@ extension Title {
         tagline = try c.decode(String.self, forKey: .tagline)
         overview = try c.decode(String.self, forKey: .overview)
         backdrop = try c.decodeIfPresent(String.self, forKey: .backdrop)
+        trailer = try c.decodeIfPresent(Trailer.self, forKey: .trailer)
         cast = try c.decode([Person].self, forKey: .cast)
         rating = try c.decodeIfPresent(Int.self, forKey: .rating)
         seasons = try c.decode([Season].self, forKey: .seasons)
@@ -136,14 +147,14 @@ nonisolated struct Settings: Codable, Equatable, Sendable {
 
         /// One of `Meta.themes`; wins over the colour.
         var name: String?
-        var mode: Mode?
+        var mode = Mode.auto
         var color: String?
 
         // Swift leaves nil out, but the server needs the nulls to go back to neutral.
         func encode(to encoder: any Encoder) throws {
             var c = encoder.container(keyedBy: CodingKeys.self)
             try c.encode(name, forKey: .name)
-            try c.encodeIfPresent(mode, forKey: .mode)
+            try c.encode(mode, forKey: .mode)
             try c.encode(color, forKey: .color)
         }
     }
@@ -168,14 +179,13 @@ nonisolated struct Settings: Codable, Equatable, Sendable {
     var moods: [Mood]
     var `public`: Bool
     var jellyfin: String?
-    // Missing on older servers.
-    var ai: Bool?
-    var chat: Bool?
-    var chat_diary: Bool?
-    var chat_available: Bool?
-    var chat_seen: Bool?
-    var chat_count: Int?
-    var chat_note: String?
+    var ai: Bool
+    var chat: Bool
+    var chat_diary: Bool
+    var chat_available: Bool
+    var chat_seen: Bool
+    var chat_count: Int
+    var chat_note: String
     var notify: Notify
 
     struct Notify: Codable, Equatable, Sendable {
@@ -289,22 +299,21 @@ nonisolated struct Meta: Decodable, Sendable {
     }
 
     var fields: [Field]
-    var themes: [Theme]?
+    var themes: [Theme]
     var sources: [Source]
     var providers: [Provider]
     var region: String
     var notifier: Bool
-    var llm: Bool?
+    var llm: Bool
 }
 
 /// What answers in the chat, and how far its search by meaning is.
 nonisolated struct ChatStatus: Decodable, Sendable {
-    var model: String?
-    var models: [String]?
-    var embed_model: String?
-    var known: Int?
-    var total: Int?
-    var building: Bool?
+    var model: String
+    var models: [String]
+    var known: Int
+    var total: Int
+    var building: Bool
 }
 
 /// The household's language model, as an admin sets it up.

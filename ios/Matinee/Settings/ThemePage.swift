@@ -10,7 +10,7 @@ struct ThemePage: View {
         let theme = session.me?.settings.theme ?? .init()
         Form {
             Section {
-                Picker("Brightness", selection: Binding { theme.mode ?? .auto } set: { mode in session.save { $0.theme.mode = mode } }) {
+                Picker("Brightness", selection: Binding { theme.mode } set: { mode in session.save { $0.theme.mode = mode } }) {
                     Text("Automatic").tag(Settings.Theme.Mode.auto)
                     Text("Light").tag(Settings.Theme.Mode.light)
                     Text("Dark").tag(Settings.Theme.Mode.dark)

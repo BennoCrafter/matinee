@@ -100,7 +100,7 @@ final class Tour: XCTestCase {
         let poster = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The Quiet Harbour'")).firstMatch
         let small = poster.frame.width
         // On a poster: two fingers over the whole page would start on the bars.
-        poster.pinch(withScale: 2, velocity: 2)
+        poster.pinch(withScale: 1.5, velocity: 1)
         Thread.sleep(forTimeInterval: 1)
         let large = poster.frame.width
         XCTAssertGreaterThan(large, small)
@@ -355,6 +355,29 @@ final class Tour: XCTestCase {
         done.tap()
         shot("17-twice")
         XCTAssert(seen.label.contains("2"))
+    }
+
+    /// Never plays anything: the page shows the address it would load, see LinkGuard.
+    func testTrailer() {
+        tab(3).tap()
+        app.searchFields.firstMatch.typeText("The Quiet Harbour\n")
+        app.cells.firstMatch.staticTexts.firstMatch.tap()
+        app.buttons["Trailer"].firstMatch.tap()
+        let address = app.staticTexts["trailer"]
+        XCTAssert(address.waitForExistence(timeout: 5))
+        XCTAssertEqual(address.label, "https://www.youtube-nocookie.com/embed/invented-id?autoplay=1&playsinline=1&rel=0")
+        shot("18-trailer")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertGreaterThan(app.frame.width, app.frame.height)
+        shot("19-trailer-landscape")
+        app.buttons.matching(starts("Open in YouTube", "In YouTube")).firstMatch.tap()
+        app.buttons.matching(starts("Close", "Schließen")).firstMatch.tap()
+        Thread.sleep(forTimeInterval: 1.5)
+        XCTAssertGreaterThan(app.frame.height, app.frame.width)
+        XCUIDevice.shared.orientation = .portrait
+        XCTAssertEqual(app.staticTexts["link"].label, "https://www.youtube.com/watch?v=invented-id")
+        shot("19-trailer-closed")
     }
 
     /// Flips every source and the first services on and off again and opens every plugin. Leaves everything as it was.

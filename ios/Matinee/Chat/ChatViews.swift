@@ -208,12 +208,12 @@ private struct StepRow: View {
             .frame(width: icon, height: icon)
             VStack(alignment: .leading, spacing: 3) {
                 Text(step.text).font(.subheadline.weight(.medium))
-                if let detail = step.detail, !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(.muted) }
+                if !step.detail.isEmpty { Text(step.detail).font(.footnote).foregroundStyle(.muted) }
                 if let found = step.found { Text("\(found) found").font(.footnote).foregroundStyle(.muted) }
-                if let titles = step.titles, !titles.isEmpty {
+                if !step.titles.isEmpty {
                     ScrollView(.horizontal) {
                         HStack(spacing: 6) {
-                            ForEach(titles) { Poster(path: $0.poster, title: $0.title, radius: 5).frame(width: 34) }
+                            ForEach(step.titles) { Poster(path: $0.poster, title: $0.title, radius: 5).frame(width: 34) }
                         }
                     }
                     .scrollIndicators(.hidden).padding(.top, 3)
@@ -222,7 +222,7 @@ private struct StepRow: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(Text(verbatim: (step.titles ?? []).map(\.title).formatted()))
+        .accessibilityValue(Text(verbatim: step.titles.map(\.title).formatted()))
     }
 }
 

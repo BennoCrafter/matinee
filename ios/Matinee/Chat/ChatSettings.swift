@@ -13,7 +13,7 @@ struct ChatSettingsPage: View {
         Form {
             Group {
                 Section {
-                    Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai != false } set: { on in session.save { $0.ai = on } })
+                    Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai == true } set: { on in session.save { $0.ai = on } })
                 } header: {
                     Text("Suggestions on the start page")
                 } footer: {
@@ -21,7 +21,7 @@ struct ChatSettingsPage: View {
                     else { Text("Your server has no language model yet. An admin can set one up in the settings.").foregroundStyle(.muted) }
                 }
                 Section {
-                    Toggle("Show the chat button", isOn: Binding { llm && session.me?.settings.chat != false } set: { on in session.save { $0.chat = on } })
+                    Toggle("Show the chat button", isOn: Binding { llm && session.me?.settings.chat == true } set: { on in session.save { $0.chat = on } })
                 } header: {
                     Text("Chat")
                 }
@@ -71,8 +71,8 @@ struct ChatSettingsPage: View {
 
     private func model(_ status: ChatStatus) -> some View {
         Section {
-            let current = status.model ?? ""
-            let models = status.models ?? []
+            let current = status.model
+            let models = status.models
             if session.me?.admin == true, !models.isEmpty {
                 Picker("Model", selection: Binding { current } set: { choose($0) }) {
                     ForEach(models.contains(current) ? models : [current] + models, id: \.self) { Text(verbatim: $0).tag($0) }
@@ -80,23 +80,23 @@ struct ChatSettingsPage: View {
             } else {
                 LabeledContent("Model") { Text(verbatim: current) }
             }
-            if let known = status.known, let total = status.total, total > 0 {
-                LabeledContent("Knows by meaning") { Text("\(known) of \(total) titles") }
-                if status.building == true {
-                    ProgressView(value: Double(min(known, total)), total: Double(total)).accessibilityLabel("Knows by meaning")
+            if status.total > 0 {
+                LabeledContent("Knows by meaning") { Text("\(status.known) of \(status.total) titles") }
+                if status.building {
+                    ProgressView(value: Double(min(status.known, status.total)), total: Double(status.total)).accessibilityLabel("Knows by meaning")
                 }
             }
         } header: {
             Text("Language model")
         } footer: {
-            if session.me?.admin == true, status.models?.isEmpty == false {
+            if session.me?.admin == true, !status.models.isEmpty {
                 Text("The model answers everyone in your household.").foregroundStyle(.muted)
             }
         }
     }
 
     private func choose(_ model: String) {
-        let before = status?.model
+        guard let before = status?.model else { return }
         status?.model = model
         Task {
             do { try await session.post("plugins", ["ref": "service.llm", "options": ["model": model]]) } catch {

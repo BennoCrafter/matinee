@@ -8,6 +8,7 @@ struct TitleHeader: View {
     var layout: Settings.Detail
     /// The poster then stands beside the whole page, so the poster layout leaves it out here.
     var wide = false
+    var play: (Title.Trailer) -> Void
     @Environment(Session.self) private var session
     @Environment(\.locale) private var locale
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -17,7 +18,7 @@ struct TitleHeader: View {
         case .poster where wide:
             VStack(alignment: .leading, spacing: 18) {
                 words(.largeTitle, .leading)
-                TitleActions(card: card, title: title)
+                TitleActions(card: card, title: title, play: play)
             }
         case .poster:
             VStack(spacing: 18) {
@@ -25,7 +26,7 @@ struct TitleHeader: View {
                     .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.62, 340) }
                     .shadow(color: .black.opacity(0.28), radius: 22, y: 12)
                 words(.largeTitle, .center)
-                TitleActions(card: card, title: title)
+                TitleActions(card: card, title: title, play: play)
             }
             .frame(maxWidth: .infinity).padding(.horizontal, 20).padding(.top, 8)
         case .stage:
@@ -33,7 +34,7 @@ struct TitleHeader: View {
                 picture
                 VStack(alignment: .leading, spacing: 16) {
                     words(.largeTitle, .leading)
-                    TitleActions(card: card, title: title)
+                    TitleActions(card: card, title: title, play: play)
                 }
                 .padding(.horizontal, 20).padding(.top, -28)
                 .frame(maxWidth: wide ? 760 : .infinity, alignment: .leading).frame(maxWidth: .infinity)
@@ -45,7 +46,7 @@ struct TitleHeader: View {
                     Poster(card: card, radius: 12).frame(width: wide ? 170 : 112).shadow(color: .black.opacity(0.2), radius: 10, y: 5)
                     words(.title, .leading)
                 }
-                TitleActions(card: card, title: title)
+                TitleActions(card: card, title: title, play: play)
             }
             .padding(.horizontal, 20).padding(.top, 4)
             .frame(maxWidth: wide ? 760 : .infinity, alignment: .leading).frame(maxWidth: .infinity)
@@ -114,6 +115,7 @@ private struct SeenLine: View {
 private struct TitleActions: View {
     var card: Card
     var title: Title?
+    var play: (Title.Trailer) -> Void
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -123,15 +125,16 @@ private struct TitleActions: View {
     var body: some View {
         GlassEffectContainer(spacing: 10) {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) { buttons }
-                VStack(spacing: 10) { buttons }.buttonSizing(.flexible)
+                HStack(spacing: 10) { logButton; others }
+                VStack(spacing: 10) { logButton; HStack(spacing: 10) { others } }.buttonSizing(.flexible)
+                VStack(spacing: 10) { logButton; others }.buttonSizing(.flexible)
             }
         }
         .controlSize(.large)
         .font(.headline)
     }
 
-    @ViewBuilder private var buttons: some View {
+    @ViewBuilder private var logButton: some View {
         if card.kind == .movie || title?.next != nil {
             Button(action: logIt) {
                 Label { label } icon: {
@@ -144,6 +147,9 @@ private struct TitleActions: View {
             .disabled(title == nil)
             .logDialogs(log)
         }
+    }
+
+    @ViewBuilder private var others: some View {
         Button { list.setListed(card, !card.listed, shared: false, in: session) } label: {
             Label(card.listed ? "Saved" : "Save", systemImage: card.listed ? "bookmark.fill" : "bookmark")
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
@@ -151,6 +157,9 @@ private struct TitleActions: View {
         .buttonStyle(.glass)
         .accessibilityLabel(card.listed ? "Remove from my watchlist" : "Add to my watchlist")
         .logDialogs(list)
+        if let found = title?.trailer, found.embed != nil {
+            Button("Trailer", systemImage: "play.fill") { play(found) }.buttonStyle(.glass)
+        }
     }
 
     private var label: Text {

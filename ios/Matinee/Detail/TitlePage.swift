@@ -10,11 +10,13 @@ struct TitlePage: View {
     @State private var failure: Failure?
     @State private var flow = LogFlow()
     @State private var wide = false
+    /// Here and not at its button: turning the device rebuilds the header.
+    @State private var trailer: Title.Trailer?
 
     var body: some View {
         let layout = session.me?.settings.detail ?? .poster
         ScrollView {
-            TitleContent(card: current, title: title, layout: layout, failure: failure, wide: wide)
+            TitleContent(card: current, title: title, layout: layout, failure: failure, wide: wide) { trailer = $0 }
         }
         .onWide(740) { wide = $0 }
         .ignoresSafeArea(edges: layout == .stage ? .top : [])
@@ -30,6 +32,7 @@ struct TitlePage: View {
             }
         }
         .logDialogs(flow)
+        .fullScreenCover(item: $trailer) { TrailerPage(trailer: $0) }
         .refreshable { await load() }
         .task(id: session.revision) { await load() }
         .task {
@@ -60,13 +63,14 @@ struct TitleContent: View {
     /// Only the parts that differ between the layouts.
     var brief = false
     var wide = false
+    var play: (Title.Trailer) -> Void = { _ in }
 
     var body: some View {
         if wide, layout == .poster {
             HStack(alignment: .top, spacing: 40) {
                 Poster(card: card, radius: 20).frame(width: 290).shadow(color: .black.opacity(0.28), radius: 22, y: 12)
                 VStack(alignment: .leading, spacing: 32) {
-                    TitleHeader(card: card, title: title, layout: layout, wide: true).padding(.horizontal, 20)
+                    TitleHeader(card: card, title: title, layout: layout, wide: true, play: play).padding(.horizontal, 20)
                     parts
                 }
                 .frame(maxWidth: 680, alignment: .leading)
@@ -75,7 +79,7 @@ struct TitleContent: View {
             .frame(maxWidth: .infinity)
         } else {
             VStack(alignment: .leading, spacing: layout == .compact ? 24 : 32) {
-                TitleHeader(card: card, title: title, layout: layout, wide: wide)
+                TitleHeader(card: card, title: title, layout: layout, wide: wide, play: play)
                 parts.frame(maxWidth: wide ? 760 : .infinity).frame(maxWidth: .infinity)
             }
             .padding(.bottom, 32)

@@ -11,7 +11,7 @@ extension Offer {
         case .rent: Text("Rent at \(label)")
         case .buy: Text("Buy at \(label)")
         case .free: Text("Watch for free on \(label)")
-        case .library, .stream, .unknown: mine ? Text("Watch on \(label)") : Text(label)
+        case .library, .stream: mine ? Text("Watch on \(label)") : Text(label)
         }
     }
 
@@ -24,7 +24,6 @@ extension Offer {
         case .rent: Text("Costs extra, for a few days")
         case .buy: Text("Costs extra, to keep")
         case .search: Text("Not found anywhere else")
-        case .unknown: nil
         }
     }
 }

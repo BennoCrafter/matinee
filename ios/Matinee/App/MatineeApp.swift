@@ -18,6 +18,8 @@ struct MatineeApp: App {
         UINavigationBar.appearance().titleTextAttributes = rounded(.headline, .bold)
     }
 
+    @UIApplicationDelegateAdaptor private var orientations: Orientations
+
     var body: some Scene {
         WindowGroup {
             RootView()

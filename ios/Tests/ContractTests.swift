@@ -3,7 +3,7 @@ import Foundation
 import Testing
 
 private let cardJSON = """
-{"id":"tv-1","kind":"tv","title":"Undertow","year":null,"poster":null,"runtime":null,"genres":[],"watch":{"source":"x","label":"X","url":null,"logo":null,"mine":false,"type":"hologram"},"listed":false,"shared":false,"seen":false}
+{"id":"tv-1","kind":"tv","title":"Undertow","year":null,"poster":null,"runtime":null,"genres":[],"watch":{"source":"x","label":"X","url":null,"logo":null,"mine":false,"type":"stream"},"listed":false,"shared":false,"seen":false}
 """
 
 private func entry(_ id: Int, _ title: String, _ date: String?, episode: Int? = nil, rating: Int? = nil) throws -> Entry {
@@ -16,19 +16,21 @@ private func entry(_ id: Int, _ title: String, _ date: String?, episode: Int? = 
 }
 
 private let settingsJSON = """
-{"lang":"de","scale":"stars","detail":"poster","theme":{"color":"#a3243b"},"services":[8],"watch":[{"source":"jellyfin","on":true}],
- "moods":[{"emoji":"😂","label":"Funny"}],"public":false,"jellyfin":"a1","notify":{"episode":true,"season":true,"rating":false}}
+{"lang":"de","scale":"stars","detail":"poster","theme":{"name":null,"mode":"auto","color":"#a3243b"},"services":[8],"watch":[{"source":"jellyfin","on":true}],
+ "moods":[{"emoji":"😂","label":"Funny"}],"public":false,"jellyfin":"a1","ai":true,"chat":true,"chat_diary":true,"chat_available":false,"chat_seen":false,"chat_count":5,"chat_note":"","notify":{"episode":true,"season":true,"rating":false}}
 """
 
 struct Decoding {
     @Test func titleIsACardWithMore() throws {
         let extra = """
-        ,"original":"","tagline":"","overview":"","backdrop":null,"cast":[],"rating":7,"seasons":[{"n":0,"name":"Extras","episodes":2,"aired":2,"seen":0,"rating":null}],"next":null,"offers":[],"entries":[]}
+        ,"original":"","tagline":"","overview":"","backdrop":null,"trailer":{"youtube":"dQw4-_9","name":"Teaser","lang":"en"},"cast":[],"rating":7,"seasons":[{"n":0,"name":"Extras","episodes":2,"aired":2,"seen":0,"rating":null}],"next":null,"offers":[],"entries":[]}
         """
         let title = try JSONDecoder().decode(Title.self, from: Data((cardJSON.trimmingCharacters(in: .whitespacesAndNewlines).dropLast() + extra).utf8))
         #expect(title.card.title == "Undertow")
         #expect(title.rating == 7)
-        #expect(title.card.watch?.type == .unknown)
+        #expect(title.trailer?.embed?.absoluteString == "https://www.youtube-nocookie.com/embed/dQw4-_9?autoplay=1&playsinline=1&rel=0")
+        #expect(title.trailer?.page?.absoluteString == "https://www.youtube.com/watch?v=dQw4-_9")
+        #expect(Title.Trailer(youtube: "a\"><script>", name: "").embed == nil)
     }
 
     @Test func emptyFieldsAreNothingToLose() throws {
@@ -203,10 +205,9 @@ struct ChatLines {
     @Test func kinds() throws {
         guard case .step(let step) = try line(#"{"type": "step", "id": 2, "tool": "search", "text": "Looks", "state": "done", "detail": "", "found": 3, "titles": [{"id": "tv-1", "title": "A", "year": null, "poster": null}], "seconds": 1.5}"#)
         else { Issue.record("not a step"); return }
-        #expect(step.id == 2 && step.found == 3 && step.titles?.count == 1)
-        guard case .answer(let answer) = try line(#"{"type": "answer", "text": "Hi", "titles": []}"#) else { Issue.record("not an answer"); return }
-        #expect(answer.text == "Hi" && answer.model == nil)
-        guard case .unknown = try line(#"{"type": "status", "text": "older"}"#) else { Issue.record("not unknown"); return }
+        #expect(step.id == 2 && step.found == 3 && step.titles.count == 1)
+        guard case .answer(let answer) = try line(#"{"type": "answer", "text": "Hi", "titles": [], "model": "m", "seconds": 2}"#) else { Issue.record("not an answer"); return }
+        #expect(answer.text == "Hi" && answer.model == "m")
     }
 }
 

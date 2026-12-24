@@ -16,15 +16,15 @@ final class Session {
     private(set) var meta: Meta?
     var look: Look {
         guard let theme = me?.settings.theme else { return Look.stored ?? Look() }
-        var look = Look(palette: Palette(hex: theme.color), mode: theme.mode ?? .auto)
+        var look = Look(palette: Palette(hex: theme.color), mode: theme.mode)
         if let name = theme.name {
             // Until the themes have arrived, the last one stays.
-            look.palette = meta?.themes?.first { $0.name == name }.map(Palette.init) ?? Look.stored?.palette ?? .neutral
+            look.palette = meta?.themes.first { $0.name == name }.map(Palette.init) ?? Look.stored?.palette ?? .neutral
         }
         return look
     }
 
-    var canChat: Bool { meta?.llm == true && me?.settings.chat != false }
+    var canChat: Bool { meta?.llm == true && me?.settings.chat == true }
 
     /// The last request didn't reach the server; pages then show what was loaded last.
     private(set) var offline = false
@@ -159,11 +159,6 @@ final class Session {
     }
 
     func setting<Value>(_ key: WritableKeyPath<Settings, Value>, or fallback: Value) -> Binding<Value> {
-        Binding { self.me?.settings[keyPath: key] ?? fallback } set: { value in self.save { $0[keyPath: key] = value } }
-    }
-
-    /// The same for settings an older server doesn't have.
-    func setting<Value>(_ key: WritableKeyPath<Settings, Value?>, or fallback: Value) -> Binding<Value> {
         Binding { self.me?.settings[keyPath: key] ?? fallback } set: { value in self.save { $0[keyPath: key] = value } }
     }
 
