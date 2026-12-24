@@ -1,5 +1,6 @@
 from conftest import FILM, OTHER
 
+from matinee.api import images
 from matinee.net import ServiceError
 from matinee.plugins.services import justwatch
 from matinee.plugins.sources.jellyfin import Jellyfin
@@ -17,6 +18,7 @@ def test_the_order_in_settings_decides(me, monkeypatch):
     ]
     me.post("/api/plugins", {"ref": "source.magpie", "options": {"url": "http://magpie/"}})
     assert watch(me)["url"] == "http://magpie/?q=Arrival+2016"
+    assert images.get("/img/w185" + watch(me)["logo"])[0][:4] == b"\x89PNG"
     me.post("/api/me/settings", {"services": [8]})  # the plan with ads counts as Netflix
     assert watch(me)["label"] == "Netflix"
     monkeypatch.setattr(Jellyfin, "_library", lambda self: {FILM: "abc"})

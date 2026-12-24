@@ -7,6 +7,7 @@ from pathlib import Path
 from matinee import app
 from matinee.net import request
 
+LOGOS = Path(__file__).parent.parent / "plugins" / "sources" / "logos"
 TYPES = {"jpg": "image/jpeg", "png": "image/png"}
 
 
@@ -15,6 +16,11 @@ def get(path: str) -> tuple[bytes, str]:
     if not m:
         raise LookupError("Not found")
     size, name, ext = m.groups()
+    if name.startswith("source_"):  # sources without a logo at TMDB bring their own
+        own = LOGOS / f"{name}.{ext}"
+        if not own.exists():
+            raise LookupError("Not found")
+        return own.read_bytes(), TYPES[ext]
     file: Path = app.data / "img" / size / f"{name}.{ext}"
     if not file.exists():
         content = request(f"https://image.tmdb.org/t/p/{size}/{name}.{ext}", raw=True)

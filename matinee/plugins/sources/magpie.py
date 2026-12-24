@@ -26,4 +26,4 @@ class Magpie(Source):
         if data["kind"] == "movie" and data["year"]:
             words += f" {data['year']}"
         url = f"{self.opt('url').rstrip('/')}/?{urllib.parse.urlencode({'q': words})}"
-        return [offer(self.name, "Search in magpie", "search", False, url)]
+        return [offer(self.name, "Search in magpie", "search", False, url, "/source_magpie.png")]
