@@ -9,7 +9,8 @@ const FEW = 3;
 
 export function Offers(props: { title: Title }) {
   const best = () => props.title.offers.find((o) => o.mine);
-  const others = () => props.title.offers.filter((o) => o !== best());
+  const search = () => props.title.offers.filter((o) => o.type === "search"); // always in sight, never folded away
+  const others = () => props.title.offers.filter((o) => o !== best() && o.type !== "search");
   return (
     <section>
       <h2>{t("Where to watch")}</h2>
@@ -17,6 +18,7 @@ export function Offers(props: { title: Title }) {
         <div class="offers">
           <Show when={best()}>{(offer) => <OfferRow offer={offer()} best />}</Show>
           <For each={others().slice(0, FEW)}>{(offer) => <OfferRow offer={offer} />}</For>
+          <For each={search()}>{(offer) => <OfferRow offer={offer} />}</For>
         </div>
         <Show when={others().length > FEW}>
           <details class="more">

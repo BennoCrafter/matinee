@@ -1,4 +1,4 @@
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 const url = "http://127.0.0.1:8473";
 
@@ -10,6 +10,8 @@ export default defineConfig({
   projects: [
     { name: "phone", use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } },
     { name: "desktop", use: { viewport: { width: 1280, height: 850 } } },
+    // Safari's own ideas about focus and clicks
+    { name: "webkit", use: { ...devices["Desktop Safari"], viewport: { width: 1280, height: 850 } } },
   ],
   // the development build: Solid's warnings then fail the tests, see app.ts
   webServer: { command: "pnpm exec vite --port 8473 --strictPort --host 127.0.0.1", url, env: { FAKE: "" } },

@@ -8,10 +8,28 @@ type FakeOptions = Parameters<typeof createFake>[0];
 /** Opens a page of the app with its own server state. `image` replaces every picture. */
 type Open = (path: string, options?: FakeOptions & { image?: string }) => Promise<void>;
 
-export const test = base.extend<{ open: Open; phone: boolean }>({
+const LOCAL = ["127.0.0.1", "localhost"];
+
+export const test = base.extend<{ open: Open; phone: boolean; problems: string[] }>({
+  // A test never leaves this computer: links to streaming services open real apps on it.
+  context: async ({ context }, use) => {
+    await context.route((url) => !LOCAL.includes(url.hostname), (route) => route.abort());
+    await context.addInitScript((local) => {
+      const stop = (e: Event) => {
+        const link = (e.target as Element).closest?.<HTMLAnchorElement>("a[href]");
+        if (!link || local.includes(link.hostname)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      };
+      window.addEventListener("click", stop, true);
+      window.addEventListener("auxclick", stop, true);
+      window.open = () => null;
+    }, LOCAL);
+    await use(context);
+  },
   phone: async ({ viewport }, use) => use((viewport?.width ?? 0) < 860),
-  open: async ({ page }, use) => {
-    const problems: string[] = [];
+  problems: async ({}, use) => use([]),
+  open: async ({ page, problems }, use) => {
     page.on("pageerror", (e) => problems.push(e.message));
     page.on("console", (m) => {
       if (["error", "warning"].includes(m.type()) && !m.text().includes("status of 4")) problems.push(m.text());

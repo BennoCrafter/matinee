@@ -180,6 +180,7 @@ export const de: Record<string, string> = {
   "1 to 10": "1 bis 10",
   Language: "Sprache",
   "Streaming and suggestions": "Streaming und Vorschläge",
+  "Made by": "Gemacht von",
   "Suggestions for tonight": "Vorschläge für heute Abend",
   "Let a language model choose": "Ein Sprachmodell aussuchen lassen",
   "It sees your titles, ratings and moods, never notes or names.": "Es sieht deine Titel, Bewertungen und Moods, aber nie Notizen oder Namen.",

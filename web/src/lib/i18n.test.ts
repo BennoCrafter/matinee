@@ -16,7 +16,7 @@ function read(folder: string, ending: RegExp) {
 }
 
 const source = read("web/src", /\.tsx?$/).filter((f) => !/i18n|de(-server)?\.ts$/.test(f.name));
-const python = read("matinee", /\.py$/).filter((f) => !f.name.endsWith("mcp.py")); // mcp.py talks to Claude
+const python = read("matinee", /\.py$/).filter((f) => !/(mcp|tools|catalog)\.py$/.test(f.name)); // these talk to a language model
 
 const all = (files: { text: string }[], pattern: RegExp) => files.flatMap((f) => [...f.text.matchAll(pattern)].map((m) => m[1]));
 /** f-string holes hold Python code, our keys hold names: only their place matters. */

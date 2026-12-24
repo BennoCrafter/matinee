@@ -1,9 +1,10 @@
 // Settings in sections. A phone shows the list first, a wide screen shows it next to the chosen section.
 import { Dynamic } from "@solidjs/web";
-import { type Component, For, Match, Switch } from "solid-js";
+import { type Component, For, Match, Show, Switch } from "solid-js";
 import { known, t } from "../lib/i18n";
 import { me, settingsSave } from "../state/session";
 import { Icon } from "../ui/Icon";
+import { Safe } from "../ui/Safe";
 import { About } from "./About";
 import { Account } from "./Account";
 import { Appearance } from "./Appearance";
@@ -56,7 +57,13 @@ export function SettingsPage(props: { section: string }) {
           <h1>{current().label()}</h1>
           <SaveState />
         </header>
-        <Dynamic component={current().view} />
+        <Show keyed when={current()}>
+          {(section) => (
+            <Safe>
+              <Dynamic component={section.view} />
+            </Safe>
+          )}
+        </Show>
       </div>
     </div>
   );

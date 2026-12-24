@@ -15,8 +15,11 @@ export function InlineSearch() {
   };
 
   onSettled(() => {
-    // not focusout: Safari doesn't focus a tapped button, so a tap inside would look like leaving
-    const outside = (e: Event) => !box.contains(e.target as Node) && setOpen(false);
+    // Safari doesn't focus a clicked link or button but the page around it: that is no leaving either
+    const outside = ({ target, type }: Event) => {
+      const inside = box.contains(target as Node) || (type === "focusin" && (target as Node).contains(box));
+      if (!inside) setOpen(false);
+    };
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
     return () => {

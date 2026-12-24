@@ -110,7 +110,7 @@
   position: relative;
   height: min(66dvh, 620px);
   margin: calc(-74px - env(safe-area-inset-top)) calc(var(--gutter) * -1) -84px;
-  mask: linear-gradient(#000 45%, transparent);
+  mask: linear-gradient(#000 35%, transparent calc(100% - 84px)); /* gone where the title starts */
 }
 .stage img {
   width: 100%;

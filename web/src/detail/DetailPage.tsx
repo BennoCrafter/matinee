@@ -9,6 +9,7 @@ import { previews } from "../state/preview";
 import { meta, settings } from "../state/session";
 import { Icon } from "../ui/Icon";
 import { Loaded } from "../ui/Loaded";
+import { Safe } from "../ui/Safe";
 import { Backdrop } from "./Backdrop";
 import { CompactHero, PosterHero, StageHero } from "./heroes";
 import { Offers } from "./Offers";
@@ -62,7 +63,9 @@ function Sections(props: { title: Title }) {
     <Switch>
       <Match when={settings().detail === "stage"}>
         <Overview title={props.title} />
-        <Offers title={props.title} />
+        <Safe>
+          <Offers title={props.title} />
+        </Safe>
         <Seasons title={props.title} />
         <Entries title={props.title} />
         <Cast title={props.title} />
@@ -75,13 +78,17 @@ function Sections(props: { title: Title }) {
             <Overview title={props.title} />
           </div>
           <div>
-            <Offers title={props.title} />
+            <Safe>
+              <Offers title={props.title} />
+            </Safe>
             <Cast title={props.title} />
           </div>
         </div>
       </Match>
       <Match when={true}>
-        <Offers title={props.title} />
+        <Safe>
+          <Offers title={props.title} />
+        </Safe>
         <Entries title={props.title} />
         <Seasons title={props.title} />
         <Overview title={props.title} />

@@ -10,7 +10,8 @@ import { SignIn } from "./shell/SignIn";
 import { StartPage } from "./start/StartPage";
 import { loadSession, session } from "./state/session";
 import { Capsule } from "./ui/Capsule";
-import { Failed } from "./ui/Loaded";
+import { Failed } from "./ui/Failed";
+import { Safe } from "./ui/Safe";
 import { WatchlistPage } from "./watchlist/WatchlistPage";
 
 export function App() {
@@ -46,16 +47,26 @@ function Pages() {
   return (
     <Switch fallback={<NotFound />}>
       <Match when={path() === "/"}>
-        <StartPage />
+        <Safe>
+          <StartPage />
+        </Safe>
       </Match>
       <Match when={path() === "/watchlist"}>
-        <WatchlistPage />
+        <Safe>
+          <WatchlistPage />
+        </Safe>
       </Match>
       <Match when={path() === "/diary"}>
-        <DiaryPage />
+        <Safe>
+          <DiaryPage />
+        </Safe>
       </Match>
       <Match keyed when={titleId(path())}>
-        {(id) => <DetailPage id={id} />}
+        {(id) => (
+          <Safe>
+            <DetailPage id={id} />
+          </Safe>
+        )}
       </Match>
       <Match when={section()}>{(m) => <SettingsPage section={m()[1] ?? ""} />}</Match>
     </Switch>

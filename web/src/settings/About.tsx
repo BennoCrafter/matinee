@@ -7,6 +7,16 @@ export function About() {
       <p>
         <strong>matinee {session().version}</strong>
       </p>
+      <p>
+        <a href="https://matinee.bennowo.de" target="_blank" rel="noreferrer">
+          matinee.bennowo.de
+        </a>
+        {" · "}
+        {t("Made by")}{" "}
+        <a href="https://github.com/BennoCrafter" target="_blank" rel="noreferrer">
+          BennoCrafter
+        </a>
+      </p>
       <p>{t("Data and images: TMDB. Streaming: JustWatch.")}</p>
       <p>{t("This product uses the TMDB API but is not endorsed or certified by TMDB.")}</p>
       <p>

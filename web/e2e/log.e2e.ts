@@ -77,7 +77,7 @@ test("a rated episode asks before it becomes unseen, and the button keeps the fo
   const question = page.getByRole("dialog", { name: "Mark the episode as unseen?" });
   await question.getByRole("button", { name: "Cancel" }).click();
   await expect(tick).toHaveAttribute("aria-pressed", "true");
-  await tick.click();
+  await tick.press("Enter"); // Safari doesn't focus what the mouse clicks
   await question.getByRole("button", { name: "Mark as unseen" }).click();
   await expect(tick).toHaveAttribute("aria-pressed", "false");
   await expect(tick).toBeFocused();

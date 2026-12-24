@@ -126,4 +126,11 @@ export const deServer: Record<string, string> = {
   Fun: "Spaß",
   Boring: "Zäh",
   Annoying: "Nervig",
+  "Write something first": "Schreib zuerst etwas",
+  "Powers the chat and picks better suggestions. For suggestions it gets titles, ratings and moods; in the chat it can read the whole diary, with notes, of whoever is asking. A model on your own server keeps that at home.":
+    "Macht den Chat möglich und sucht bessere Vorschläge aus. Für Vorschläge bekommt es Titel, Bewertungen und Stimmungen; im Chat kann es das ganze Tagebuch der fragenden Person lesen, mit Notizen. Mit einem Modell auf deinem eigenen Server bleibt das zu Hause.",
+  "Model for search by meaning": "Modell für die Suche nach Bedeutung",
+  "Lets the chat find titles by what they are about, like embeddinggemma. Empty: it only searches by facts and names.":
+    "Damit findet der Chat Titel nach ihrem Inhalt, zum Beispiel embeddinggemma. Leer: Er sucht nur nach Fakten und Namen.",
+  "{model} and {search} answered": "{model} und {search} haben geantwortet",
 };

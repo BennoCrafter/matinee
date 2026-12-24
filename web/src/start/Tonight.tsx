@@ -6,7 +6,7 @@ import { known, t } from "../lib/i18n";
 import type { Suggestion, Reason } from "../lib/types";
 import { meta, settings } from "../state/session";
 import { Icon } from "../ui/Icon";
-import { Failed } from "../ui/Loaded";
+import { Failed } from "../ui/Failed";
 import { OfferBadge } from "../ui/OfferBadge";
 import { Poster, TitleLink } from "../ui/Poster";
 

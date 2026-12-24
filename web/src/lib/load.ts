@@ -4,9 +4,9 @@ import { createStore, onSettled, reconcile } from "solid-js";
 import type { ApiError } from "./api";
 
 type State<T> = { data: T | null; error: string };
-type Row = { id?: string | number; n?: number; key?: string; source?: string; label?: string; title?: { id: string } };
+type Row = { id?: string | number; n?: number; key?: string; source?: string; label?: string; type?: string; title?: { id: string } };
 
-const keyOf = (row: Row) => row.id ?? row.n ?? row.key ?? (typeof row.title === "object" ? row.title.id : row.label && `${row.source} ${row.label}`);
+const keyOf = (row: Row) => row.id ?? row.n ?? row.key ?? (typeof row.title === "object" ? row.title.id : row.label && `${row.source} ${row.label} ${row.type}`);
 
 const shown = new Set<{ reload: () => Promise<void> }>();
 

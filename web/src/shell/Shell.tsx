@@ -9,6 +9,7 @@ import { shortcut } from "../search/SearchField";
 import { SearchOverlay } from "../search/SearchOverlay";
 import { AskHost } from "../ui/Ask";
 import { Icon, type IconName } from "../ui/Icon";
+import { Safe } from "../ui/Safe";
 
 const PAGES: { href: string; icon: IconName; label: () => string }[] = [
   { href: "/", icon: "home", label: () => t("Start") },
@@ -68,8 +69,12 @@ export function Shell(props: { children: JSX.Element }) {
           </button>
         </div>
       </div>
-      <SearchOverlay />
-      <EntrySheet />
+      <Safe>
+        <SearchOverlay />
+      </Safe>
+      <Safe>
+        <EntrySheet />
+      </Safe>
       <AskHost />
     </>
   );

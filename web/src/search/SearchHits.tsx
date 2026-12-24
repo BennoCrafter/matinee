@@ -5,7 +5,7 @@ import { t } from "../lib/i18n";
 import type { Card, UpNext } from "../lib/types";
 import { home, logCard, logNext } from "../state/actions";
 import { SaveTick, Tick } from "../ui/buttons";
-import { Failed } from "../ui/Loaded";
+import { Failed } from "../ui/Failed";
 import { Poster, TitleLink } from "../ui/Poster";
 import type { Search } from "./search";
 
