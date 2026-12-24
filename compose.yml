@@ -1,0 +1,11 @@
+services:
+  matinee:
+    image: ghcr.io/bennocrafter/matinee:latest
+    build: .
+    restart: unless-stopped
+    ports: ["8017:8017"]
+    env_file: .env
+    environment:
+      TZ: Europe/Berlin # decides what "today" is for new episodes
+    volumes: ["./data:/app/data"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
