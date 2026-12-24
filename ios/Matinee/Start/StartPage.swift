@@ -8,6 +8,8 @@ struct StartPage: View {
     @State private var failure: Failure?
     @State private var settings = false
     @State private var wide = false
+    @State private var choosing = false
+    @State private var chooseFailure: Failure?
 
     var body: some View {
         TitleStack {
@@ -66,13 +68,39 @@ struct StartPage: View {
         }
         if !home.tonight.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
-                SectionTitle("Tonight")
+                HStack(spacing: 4) {
+                    SectionTitle("Tonight")
+                    if home.can_choose { chooseAgain }
+                }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 20, alignment: .top)], alignment: .leading, spacing: 14) {
                     ForEach(home.tonight) { TonightRow(pick: $0) }
                 }
+                .opacity(choosing ? 0.45 : 1)
             }
             .padding(.horizontal, 20)
         }
+    }
+
+    private var chooseAgain: some View {
+        Button {
+            withAnimation { choosing = true }
+            Task {
+                do {
+                    let fresh: Home = try await session.post("home/tonight", timeout: 240)
+                    withAnimation { home = fresh }
+                } catch { if !error.isCancellation { chooseFailure = Failure(error) } }
+                withAnimation { choosing = false }
+            }
+        } label: {
+            ZStack {
+                Image(systemName: "arrow.clockwise").fontWeight(.semibold).opacity(choosing ? 0 : 1)
+                if choosing { ProgressView() }
+            }
+            .frame(width: 44, height: 44).contentShape(.rect)
+        }
+        .buttonStyle(.plain).foregroundStyle(.tint).disabled(choosing)
+        .accessibilityLabel(choosing ? Text("Choosing, this can take a minute") : Text("Choose again"))
+        .failureAlert($chooseFailure)
     }
 
     private func lately(_ home: Home) -> some View {

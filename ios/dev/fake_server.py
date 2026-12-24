@@ -66,7 +66,7 @@ MOODS = [("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", 
 ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
     "lang": "en", "scale": "stars", "detail": "poster", "theme": {"name": None, "mode": "auto", "color": None}, "services": [1],
     "watch": [{"source": s, "on": True} for s in ("jellyfin", "streaming", "magpie")],
-    "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None, "ai": True, "chat": True, "chat_diary": True, "chat_available": False, "chat_seen": False, "chat_count": 5, "chat_note": "",
+    "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None, "ai": True, "ai_at": "17:00", "chat": True, "chat_diary": True, "chat_available": False, "chat_seen": False, "chat_count": 5, "chat_note": "",
     "notify": {"episode": True, "season": True, "rating": False}}}
 ME["settings"] |= json.loads(os.environ.get("SETTINGS", "{}"))
 USERS = [{"id": 1, "name": "Mia", "admin": True, "public": False}, {"id": 2, "name": "Ben", "admin": False, "public": True}]
@@ -310,11 +310,15 @@ class Handler(BaseHTTPRequestHandler):
                     ENTRIES.remove(e)
                 SEEN.difference_update((key, s, e) for e in numbers)
                 return {}
-            case ("GET", "home"):
+            case ("GET", "home") | ("POST", "home", "tonight"):
+                if method == "POST":
+                    time.sleep(2)
                 shows = [(k, unseen(k)) for k in EPISODES if any(t == k for t, *_ in SEEN)]
                 picks = [("movie-1", {"type": "shared"}), ("movie-5", {"type": "liked", "title": MOVIES[3][0]}), ("movie-3", {"type": "listed"})]
+                if method == "POST":
+                    picks = [("movie-3", {"type": "text", "text": "Something calm for once"})]
                 return {"next": [{"title": card(k), "season": u[0][0], "episode": u[0][1], "episode_title": WORDS[(u[0][1] - 1) % len(WORDS)], "left": len(u)} for k, u in shows if u],
-                        "tonight": [{"title": card(k), "reason": r} for k, r in picks if not card(k)["seen"]], "recent": [entry_json(e) for e in mine()[:4]]}
+                        "can_choose": True, "tonight": [{"title": card(k), "reason": r} for k, r in picks if not card(k)["seen"]], "recent": [entry_json(e) for e in mine()[:4]]}
             case ("GET", "chat", "status"):
                 return {"model": "popcorn:9b", "models": ["popcorn:9b", "caramel:4b"], "embed_model": "salt", "known": 640, "total": 2000, "building": True}
             case ("GET", "watchlist"):

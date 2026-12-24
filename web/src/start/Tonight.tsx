@@ -2,15 +2,31 @@ import { For, Show } from "solid-js";
 import { runtimeText } from "../lib/format";
 import { known, t } from "../lib/i18n";
 import type { Reason, Suggestion } from "../lib/types";
+import { chooseTonight } from "../state/actions";
+import { createBusy } from "../ui/buttons";
+import { Icon } from "../ui/Icon";
 import { OfferBadge } from "../ui/OfferBadge";
 import { Poster, TitleLink } from "../ui/Poster";
 
-export function Tonight(props: { picks: Suggestion[] }) {
+export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
+  const { busy, run } = createBusy();
   return (
     <Show when={props.picks.length}>
       <section>
-        <h2>{t("Tonight")}</h2>
-        <ul class="tonight">
+        <div class="tonight-top">
+          <h2>{t("Tonight")}</h2>
+          <Show when={props.canChoose}>
+            <button type="button" class="round" title={t("Choose again")} aria-label={t("Choose again")} aria-disabled={busy() ? "true" : undefined} onClick={() => run(chooseTonight)}>
+              <Show when={busy()} fallback={<Icon name="refresh" />}>
+                <span class="spinner" />
+              </Show>
+            </button>
+            <span class="muted small" role="status">
+              {busy() ? t("Choosing, this can take a minute") : ""}
+            </span>
+          </Show>
+        </div>
+        <ul class={["tonight", { choosing: busy() }]}>
           <For each={props.picks}>{(pick) => <PickRow pick={pick} />}</For>
         </ul>
       </section>

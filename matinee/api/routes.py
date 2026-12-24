@@ -176,6 +176,11 @@ def start(r: Request):
     return home.home(r.me)
 
 
+@route("POST", "/api/home/tonight")
+def choose_again(r: Request):
+    return home.choose_again(r.me)
+
+
 @route("GET", "/api/chat/status")
 def chat_status(r: Request):
     llm, models = plugins.get("service", "llm"), []

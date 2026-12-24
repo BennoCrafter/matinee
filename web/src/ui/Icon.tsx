@@ -18,6 +18,7 @@ const PATHS = {
   send: () => <path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" />,
   stop: () => <path d="M7 7h10v10H7z" fill="currentColor" />,
   play: () => <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
+  refresh: () => <path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5L19.5 9M19.5 4v5h-5" />,
   minus: () => <path d="M6 12h12" />,
   open: () => <path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" />,
   gear: () => <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v2.7M12 18.5v2.7M2.8 12h2.7M18.5 12h2.7M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" /><circle cx="12" cy="12" r="6.8" /></>,

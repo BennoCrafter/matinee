@@ -87,6 +87,7 @@ export type Settings = {
   public: boolean;
   jellyfin: string | null;
   ai: boolean;
+  ai_at: string;
   chat: boolean;
   chat_diary: boolean;
   chat_available: boolean;
@@ -126,7 +127,7 @@ export type AiChange = { url: string; model: string; key?: string };
 export type AiModel = { name: string; size: string | null; chat: boolean; embed: boolean };
 export type Ai = { enabled: boolean; presets: AiPreset[]; chat: AiPart; embed: AiPart; search: { known: number; total: number; building: boolean } };
 export type UpNext = { title: Card; season: number; episode: number; episode_title: string; left: number };
-export type Home = { next: UpNext[]; tonight: Suggestion[]; recent: Entry[] };
+export type Home = { next: UpNext[]; tonight: Suggestion[]; can_choose: boolean; recent: Entry[] };
 export type Listed = { title: Card; mine: boolean; shared: boolean; added: string };
 export type DiaryPage = { entries: Entry[]; next: string | null };
 

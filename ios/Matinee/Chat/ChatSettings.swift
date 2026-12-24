@@ -14,6 +14,9 @@ struct ChatSettingsPage: View {
             Group {
                 Section {
                     Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai == true } set: { on in session.save { $0.ai = on } })
+                    if llm, session.me?.settings.ai == true {
+                        DatePicker("Choose anew every day at", selection: chooseAt, displayedComponents: .hourAndMinute)
+                    }
                 } header: {
                     Text("Suggestions on the start page")
                 } footer: {
@@ -62,6 +65,17 @@ struct ChatSettingsPage: View {
         .onDisappear(perform: saveNote)
         .failureAlert($failure)
         .failureAlert($session.settingsFailure)
+    }
+
+    /// Only hours and minutes count; the day is any.
+    private var chooseAt: Binding<Date> {
+        Binding {
+            let time = (session.me?.settings.ai_at ?? "17:00").split(separator: ":").compactMap { Int($0) }
+            return Calendar.current.date(bySettingHour: time.first ?? 17, minute: time.last ?? 0, second: 0, of: .now) ?? .now
+        } set: { date in
+            let time = Calendar.current.dateComponents([.hour, .minute], from: date)
+            session.save { $0.ai_at = String(format: "%02d:%02d", time.hour ?? 17, time.minute ?? 0) }
+        }
     }
 
     private func saveNote() {

@@ -26,6 +26,7 @@ DEFAULTS = {
     "public": False,
     "jellyfin": None,
     "ai": True,
+    "ai_at": "17:00",
     "chat": True,
     "chat_diary": True,
     "chat_available": False,
@@ -216,6 +217,12 @@ def _jellyfin(value: Any) -> str | None:
     return value
 
 
+def _clock(value: Any) -> str:
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", value):
+        raise ValueError("is not a time like 17:00")
+    return value
+
+
 CLEAN = {
     "lang": _choice("en", "de"),
     "scale": _choice("stars", "ten"),
@@ -227,6 +234,7 @@ CLEAN = {
     "public": bool,
     "jellyfin": _jellyfin,
     "ai": bool,
+    "ai_at": _clock,
     "chat": bool,
     "chat_diary": bool,
     "chat_available": bool,

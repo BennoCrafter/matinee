@@ -93,6 +93,21 @@
   right: 0;
   top: calc(min(64vw, 250px) * 1.5 + 14px);
 }
+.tonight-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.tonight-top .spinner {
+  margin: 0;
+}
+.tonight {
+  transition: opacity 0.2s;
+}
+.tonight.choosing {
+  opacity: 0.45;
+}
 .tonight li + li {
   margin-top: 14px;
 }

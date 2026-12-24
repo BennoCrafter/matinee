@@ -1,11 +1,13 @@
 """The start page and the watchlists."""
 
 import random
+import threading
 from datetime import UTC, date, datetime
 
 from matinee import advisor, app, diary
 from matinee.library import View
 from matinee.plugins.services import tmdb
+from matinee.store import users
 
 SHOWN = 6  # suggestions on the start page
 
@@ -20,9 +22,9 @@ def up_next(view: View) -> list[dict]:
     return out[:20]
 
 
-def ranked(view: View, today: date) -> list[dict]:
+def ranked(view: View, seed: object) -> list[dict]:
     """What to start: from the lists and from what TMDB finds similar to titles rated 8 or better. Things that can
-    be watched right away come first; a daily shuffle keeps it from showing the same six every evening."""
+    be watched right away come first; a shuffle keeps it from showing the same six every evening."""
     found: dict[str, tuple[dict, dict, float]] = {}
     liked = app.db.all(
         "SELECT title, MAX(id) AS n FROM entries WHERE user_id = ? AND rating >= 8 AND episode IS NULL GROUP BY title ORDER BY n DESC LIMIT 12",
@@ -40,12 +42,11 @@ def ranked(view: View, today: date) -> list[dict]:
             {"type": reason},
             2 if reason == "shared" else 1.5,
         )
-    luck = random.Random(f"{today} {view.me['id']}")
+    luck = random.Random(f"{seed} {view.me['id']}")
     scored, used = [], {}
     for title_id, (data, reason, score) in sorted(found.items()):
-        started = title_id in view.logged or view.episodes.get(title_id)
         chance = luck.random() * 2
-        if not started:
+        if not view.started(title_id):
             card = view.card(data)
             scored.append(
                 (score + chance + (3 if card["watch"] and card["watch"]["mine"] else 0), card, reason)
@@ -62,11 +63,40 @@ def ranked(view: View, today: date) -> list[dict]:
 def home(me: dict) -> dict:
     view = View(me)
     options = ranked(view, date.today())
+    if options and advisor.usable(view) and advisor.due(view, datetime.now()):
+        # the clock may have been missed, or these are the first ones
+        threading.Thread(target=advisor.choose_if_due, args=(view, options), daemon=True).start()
     return {
         "next": up_next(view),
-        "tonight": advisor.picked(view, options) or options[:SHOWN],
+        "tonight": advisor.picked(view) or options[:SHOWN],
+        "can_choose": advisor.usable(view),
         "recent": diary.page(me, me["id"], limit=12)["entries"],
     }
+
+
+def choose_on_time() -> None:
+    """Has the model pick for everyone whose time has come."""
+    for person in users.listing():
+        view = View(users.get(person["id"]))
+        if advisor.usable(view) and advisor.due(view, datetime.now()):
+            advisor.choose_if_due(view, ranked(view, date.today()))
+
+
+def choose_again(me: dict) -> dict:
+    """New picks right now, if possible others than the ones on the page."""
+    view = View(me)
+    if not advisor.usable(view):
+        raise ValueError("The language model is switched off")
+    asked = datetime.now()
+    with advisor.locks[me["id"]]:
+        if not advisor.chosen_since(view, asked):
+            shown = {p["title"]["id"] for p in advisor.picked(view)}
+            options = ranked(view, asked)
+            fresh = [o for o in options if o["title"]["id"] not in shown]
+            if not options:
+                raise ValueError("Put something on your watchlist or rate a few titles first")
+            advisor.choose(view, fresh if len(fresh) >= SHOWN else options)
+    return home(me)
 
 
 def watchlist(me: dict) -> list[dict]:

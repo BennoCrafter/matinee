@@ -69,6 +69,10 @@
   min-height: 52px;
   font-weight: 700;
 }
+.switch .clock {
+  width: auto;
+  flex: none;
+}
 .switch small {
   display: block;
   font-weight: 500;

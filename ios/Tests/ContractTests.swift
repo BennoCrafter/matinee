@@ -17,7 +17,7 @@ private func entry(_ id: Int, _ title: String, _ date: String?, episode: Int? = 
 
 private let settingsJSON = """
 {"lang":"de","scale":"stars","detail":"poster","theme":{"name":null,"mode":"auto","color":"#a3243b"},"services":[8],"watch":[{"source":"jellyfin","on":true}],
- "moods":[{"emoji":"😂","label":"Funny"}],"public":false,"jellyfin":"a1","ai":true,"chat":true,"chat_diary":true,"chat_available":false,"chat_seen":false,"chat_count":5,"chat_note":"","notify":{"episode":true,"season":true,"rating":false}}
+ "moods":[{"emoji":"😂","label":"Funny"}],"public":false,"jellyfin":"a1","ai":true,"ai_at":"17:00","chat":true,"chat_diary":true,"chat_available":false,"chat_seen":false,"chat_count":5,"chat_note":"","notify":{"episode":true,"season":true,"rating":false}}
 """
 
 struct Decoding {

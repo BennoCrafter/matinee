@@ -15,6 +15,8 @@ export const deServer: Record<string, string> = {
   "Only an admin can do this": "Das kann nur ein Admin",
   "You can't delete yourself": "Du kannst dich nicht selbst löschen",
   "This diary is private": "Dieses Tagebuch ist privat",
+  "Put something on your watchlist or rate a few titles first": "Merk dir zuerst etwas auf der Watchlist oder bewerte ein paar Titel",
+  "The language model is switched off": "Das Sprachmodell ist ausgeschaltet",
   "Someone else uses this Jellyfin account": "Dieses Jellyfin-Konto benutzt schon jemand anderes",
   "This needs an access token from matinee's settings": "Dafür brauchst du einen Token aus den matinee-Einstellungen",
 

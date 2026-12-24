@@ -178,8 +178,8 @@ final class Session {
         return value
     }
 
-    func post<T: Decodable>(_ path: String, _ body: [String: Any] = [:]) async throws -> T {
-        try JSONDecoder().decode(T.self, from: await call("POST", path, body: JSONSerialization.data(withJSONObject: body)))
+    func post<T: Decodable>(_ path: String, _ body: [String: Any] = [:], timeout: TimeInterval = 20) async throws -> T {
+        try JSONDecoder().decode(T.self, from: await call("POST", path, body: JSONSerialization.data(withJSONObject: body), timeout: timeout))
     }
 
     func post(_ path: String, _ body: [String: Any] = [:]) async throws {
@@ -195,9 +195,9 @@ final class Session {
     }
 
     private func call(
-        _ method: String, _ path: String, _ query: [String: String] = [:], body: Data? = nil, type: String = "application/json"
+        _ method: String, _ path: String, _ query: [String: String] = [:], body: Data? = nil, type: String = "application/json", timeout: TimeInterval = 20
     ) async throws -> Data {
-        let request = try request(method, path, query, body: body, type: type)
+        let request = try request(method, path, query, body: body, type: type, timeout: timeout)
         let data: Data, response: URLResponse
         do {
             (data, response) = try await URLSession.shared.data(for: request)

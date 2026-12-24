@@ -3,7 +3,8 @@
 import json
 import logging
 import threading
-from datetime import date
+from collections import defaultdict
+from datetime import datetime, timedelta
 
 from matinee import app, plugins
 from matinee.library import View, complete
@@ -12,8 +13,7 @@ from matinee.plugins.services import tmdb
 
 log = logging.getLogger(__name__)
 OPTIONS, PICKS = 24, 6
-_busy: set[int] = set()
-_lock = threading.Lock()
+locks: defaultdict[int, threading.Lock] = defaultdict(threading.Lock)  # by person
 
 PROMPT = """You help one person choose what to watch tonight.
 
@@ -81,36 +81,65 @@ def ask(view: View, options: list[dict]) -> list[dict]:
     return list(out.values())[:PICKS]
 
 
-def picked(view: View, options: list[dict]) -> list[dict]:
-    """Today's picks for the start page. The first visit of the day starts the model and gets [] meanwhile."""
-    if not (view.settings["ai"] and options and plugins.get("service", "llm").usable()):
-        return []
-    user, key = view.me["id"], f"tonight:{view.me['id']}"
-    saved = app.cache.peek(key) or {}
-    if (saved.get("day"), saved.get("lang")) == (date.today().isoformat(), view.lang):
-        now = {o["title"]["id"]: o["title"] for o in options}  # without what was started since
-        return [{"title": now[p["id"]], "reason": p["reason"]} for p in saved["picks"] if p["id"] in now]
-    with _lock:
-        if user in _busy:
-            return []
-        _busy.add(user)
+def usable(view: View) -> bool:
+    return bool(view.settings["ai"] and plugins.get("service", "llm").usable())
 
-    def work() -> None:
-        picks = []
-        try:
-            picks = [{"id": p["title"]["id"], "reason": p["reason"]} for p in ask(view, options)]
-        except (ServiceError, LookupError) as e:
-            log.warning(
-                "suggestions: %s", e
-            )  # an empty answer is kept too: rules for today, no retry on every visit
-        except Exception:
+
+def _saved(view: View) -> dict:
+    return app.cache.peek(f"tonight:{view.me['id']}") or {}
+
+
+def due(view: View, now: datetime) -> bool:
+    """Whether the time the person set for new picks has passed since the last ones."""
+    hour, minute = map(int, view.settings["ai_at"].split(":"))
+    last = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+    if last > now:
+        last -= timedelta(days=1)
+    saved = _saved(view)
+    return saved.get("lang") != view.lang or saved.get("at", "") < last.isoformat()
+
+
+def chosen_since(view: View, moment: datetime) -> bool:
+    return _saved(view).get("at", "") > moment.isoformat()
+
+
+def choose(view: View, options: list[dict]) -> None:
+    """Asks the model and keeps its picks until the next time. Raises when it can't answer."""
+    picks = [{"id": p["title"]["id"], "reason": p["reason"]} for p in ask(view, options)]
+    _save(view, picks)
+
+
+def _save(view: View, picks: list[dict]) -> None:
+    data = json.dumps(
+        {"at": datetime.now().isoformat(), "lang": view.lang, "picks": picks}, ensure_ascii=False
+    )
+    app.db.run("REPLACE INTO cache VALUES (?, ?, unixepoch())", f"tonight:{view.me['id']}", data)
+
+
+def choose_if_due(view: View, options: list[dict]) -> None:
+    if not (options and usable(view) and due(view, datetime.now())):
+        return
+    lock = locks[view.me["id"]]
+    if not lock.acquire(blocking=False):
+        return
+    try:
+        choose(view, options)
+    except Exception as e:
+        if isinstance(e, ServiceError | LookupError):
+            log.warning("suggestions: %s", e)
+        else:
             log.exception("suggestions failed")
-        finally:
-            data = json.dumps(
-                {"day": date.today().isoformat(), "lang": view.lang, "picks": picks}, ensure_ascii=False
-            )
-            app.db.run("REPLACE INTO cache VALUES (?, ?, unixepoch())", key, data)
-            _busy.discard(user)
+        _save(view, _saved(view).get("picks", []))  # the old ones stay, no retry on every visit
+    finally:
+        lock.release()
 
-    threading.Thread(target=work, daemon=True).start()
-    return []
+
+def picked(view: View) -> list[dict]:
+    """The model's last picks, without what was started since."""
+    if not usable(view) or _saved(view).get("lang") != view.lang:
+        return []
+    return [
+        {"title": view.card(tmdb.known(p["id"], view.lang)), "reason": p["reason"]}
+        for p in _saved(view)["picks"]
+        if not view.started(p["id"])
+    ]

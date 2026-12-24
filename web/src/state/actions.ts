@@ -16,6 +16,16 @@ export const watchlist = createLoad(api.watchlist);
 
 const complain = (e: unknown) => notify((e as Error).message);
 
+/** Has the language model pick for tonight again. */
+export async function chooseTonight() {
+  try {
+    await api.chooseTonight();
+    await home.reload();
+  } catch (e) {
+    complain(e);
+  }
+}
+
 /* The entry sheet */
 
 type Open = { entry: Entry; fresh: boolean };

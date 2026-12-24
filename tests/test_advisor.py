@@ -1,9 +1,13 @@
 import time
+from datetime import datetime, timedelta
 
 from conftest import FILM, OTHER
 
+from matinee import advisor, app, home
+from matinee.library import View
 from matinee.net import ServiceError
 from matinee.plugins.services.llm import Llm
+from matinee.store import users
 
 
 def wait(me, done):
@@ -55,3 +59,36 @@ def test_a_broken_model_leaves_the_rules(me, monkeypatch):
         assert me.get("/api/home")["tonight"][0]["reason"] == {"type": "listed"}
         time.sleep(0)
     assert len(calls) == 1
+
+
+def test_new_picks_come_at_the_set_time_or_when_asked_for(me, monkeypatch):
+    prompts = []
+
+    def ask(self, prompt, schema, timeout=0):
+        prompts.append(prompt)
+        return {"picks": [{"title": "Perfect Days", "reason": f"Nr. {len(prompts)}"}]}
+
+    def text():
+        return me.get("/api/home")["tonight"][0]["reason"].get("text")
+
+    monkeypatch.setattr(Llm, "ask", ask)
+    me.post("/api/watchlist", {"title": OTHER, "on": True})
+    me.post("/api/home/tonight", {}, 400)
+    assert me.get("/api/home")["can_choose"] is False
+    me.post("/api/plugins", {"ref": "service.llm", "options": {"url": "http://llm", "model": "m"}})
+    wait(me, lambda t: t[0]["reason"].get("text") == "Nr. 1")
+    home.choose_on_time()
+    assert text() == "Nr. 1"
+    view = View(users.get(1))
+    now = datetime.now().replace(hour=12, minute=0)
+    me.post("/api/me/settings", {"ai_at": "17:00"})
+    app.db.run("UPDATE cache SET data = json_set(data, '$.at', ?) WHERE key = 'tonight:1'", now.isoformat())
+    view = View(users.get(1))
+    assert not advisor.due(view, now.replace(hour=16, minute=59)) and advisor.due(view, now.replace(hour=17))
+    assert not advisor.due(view, now + timedelta(minutes=1))
+    app.db.run("UPDATE cache SET data = json_set(data, '$.at', '2026-01-01') WHERE key = 'tonight:1'")
+    home.choose_on_time()
+    assert text() == "Nr. 2"
+    again = me.post("/api/home/tonight", {})
+    assert again["can_choose"] and again["tonight"][0]["reason"]["text"] == "Nr. 3" and len(prompts) == 3
+    me.post("/api/me/settings", {"ai_at": "25:00"}, 400)

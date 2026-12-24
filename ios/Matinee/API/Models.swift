@@ -182,6 +182,8 @@ nonisolated struct Settings: Codable, Equatable, Sendable {
     var `public`: Bool
     var jellyfin: String?
     var ai: Bool
+    /// When it picks for tonight every day, like "17:00" on the server's clock.
+    var ai_at: String
     var chat: Bool
     var chat_diary: Bool
     var chat_available: Bool
@@ -246,6 +248,7 @@ nonisolated struct Home: Decodable, Sendable {
 
     var next: [Next]
     var tonight: [Pick]
+    var can_choose: Bool
     var recent: [Entry]
 }
 

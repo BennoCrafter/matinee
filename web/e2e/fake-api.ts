@@ -69,7 +69,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   const me: Me = {
     id: 1, name: "Robin", admin: options.admin ?? true,
     settings: {
-      lang: "en", scale: "stars", detail: "poster", theme: { name: null, mode: "auto", color: null }, services: [8], public: false, ai: true, chat: true, chat_diary: true, chat_available: false, chat_seen: false, chat_count: 5, chat_note: "", jellyfin: null,
+      lang: "en", scale: "stars", detail: "poster", theme: { name: null, mode: "auto", color: null }, services: [8], public: false, ai: true, ai_at: "17:00", chat: true, chat_diary: true, chat_available: false, chat_seen: false, chat_count: 5, chat_note: "", jellyfin: null,
       watch: ["jellyfin", "streaming", "magpie"].map((source) => ({ source, on: true })),
       moods: [["😂", "Funny"], ["😭", "Sad"], ["🥰", "Heartwarming"], ["😱", "Thrilling"], ["🤯", "Mind-blowing"], ["🤔", "Thoughtful"], ["😌", "Calm"], ["🍿", "Fun"], ["😴", "Boring"], ["😡", "Annoying"]].map(([emoji, label]) => ({ emoji, label })),
       notify: { episode: true, season: true, rating: true },
@@ -104,6 +104,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   ];
   let tokens = [{ id: 1, name: "Laptop", created: day(20) }];
   let job: Import | null = null;
+  let chosen = 0;
   const ai: Omit<Ai, "presets" | "search"> = {
     enabled: !options.noModel,
     chat: { url: options.noModel ? "" : OLLAMA, has_key: false, model: options.noModel ? "" : "qwen3:8b" },
@@ -161,10 +162,12 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
     }
     if (path === "me/password") return body.old === "testtest1" ? ok() : fail(400, "The old password is wrong");
     if (path === "search") return ok(TITLES.filter((s) => s.title.toLowerCase().includes((q.get("q") ?? "").toLowerCase())).map(card));
-    if (path === "home")
+    if (path === "home/tonight") chosen++;
+    if (path === "home" || path === "home/tonight")
       return ok({
+        can_choose: true,
         next: TITLES.filter((s) => unseen(s).length && [...seen].some((k) => k.startsWith(`${s.id}/`))).map((s) => { const [e] = unseen(s); return { title: card(s), season: e.season, episode: e.episode, episode_title: e.title, left: unseen(s).length }; }),
-        tonight: options.empty ? [] : [{ title: card(seedOf("movie-10") as Seed), reason: { type: "liked", title: "The Last Projectionist" } }, { title: card(seedOf("movie-14") as Seed), reason: { type: "shared" } }, { title: card(seedOf("movie-13") as Seed), reason: { type: "listed" } }],
+        tonight: options.empty ? [] : chosen ? [{ title: card(seedOf("movie-13") as Seed), reason: { type: "text", text: "Something calm for once" } }] : [{ title: card(seedOf("movie-10") as Seed), reason: { type: "liked", title: "The Last Projectionist" } }, { title: card(seedOf("movie-14") as Seed), reason: { type: "shared" } }, { title: card(seedOf("movie-13") as Seed), reason: { type: "listed" } }],
         recent: sorted(1).slice(0, 6).map(full),
       });
     if (path === "chat/status") {

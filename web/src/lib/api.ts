@@ -90,6 +90,7 @@ export const api = {
   seen: (input: { title: string; season: number; episode?: number; seen: boolean; force?: boolean }) => post("seen", input),
 
   home: () => get<Home>("home"),
+  chooseTonight: () => post<Home>("home/tonight", {}),
   chat,
   chatStatus: () => get<ChatStatus>("chat/status"),
   ai: () => get<Ai>("ai"),

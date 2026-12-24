@@ -5029,6 +5029,56 @@
           }
         }
       }
+    },
+    "Choose anew every day at" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeden Tag neu auswählen um"
+          }
+        }
+      }
+    },
+    "Choose again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu auswählen"
+          }
+        }
+      }
+    },
+    "Choosing, this can take a minute" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wählt aus, das kann eine Minute dauern"
+          }
+        }
+      }
+    },
+    "Put something on your watchlist or rate a few titles first" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merk dir zuerst etwas auf der Watchlist oder bewerte ein paar Titel"
+          }
+        }
+      }
+    },
+    "The language model is switched off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Sprachmodell ist ausgeschaltet"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

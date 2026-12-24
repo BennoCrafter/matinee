@@ -241,3 +241,18 @@ test("a click counts while a page is still gliding in", async ({ page, open, pho
   await page.mouse.click((box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2);
   await expect(page).toHaveURL(/:\d+\/$/, { timeout: 1000 });
 });
+
+test("tonight is chosen again on request and at the time of the settings", async ({ page, open }) => {
+  await open("/");
+  await expect(page.getByText("On your shared list")).toBeVisible();
+  await page.getByRole("button", { name: "Choose again" }).click();
+  await expect(page.getByText("Something calm for once")).toBeVisible();
+  await expect(page.getByText("On your shared list")).toHaveCount(0);
+  await page.goto("/settings/streaming");
+  const clock = page.getByLabel("Choose anew every day at");
+  await expect(clock).toHaveValue("17:00");
+  const saved = page.waitForRequest((r) => r.url().endsWith("/me/settings") && r.postDataJSON().ai_at === "20:15");
+  await clock.fill("20:15");
+  await clock.blur();
+  await saved;
+});

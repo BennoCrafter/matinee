@@ -52,6 +52,9 @@ class View:
             max(0, aired(data, s) - self.count(data["id"], s["n"])) for s in data.get("seasons", []) if s["n"]
         )
 
+    def started(self, title_id: str) -> bool:
+        return title_id in self.logged or bool(self.episodes.get(title_id))
+
     def seen(self, data: dict) -> bool:
         if self.episodes.get(data["id"]):  # episodes know better than an entry for the whole show
             return "seasons" in data and self.left(data) == 0

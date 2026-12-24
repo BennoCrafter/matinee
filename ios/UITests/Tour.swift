@@ -20,8 +20,8 @@ final class Tour: XCTestCase {
             name.typeText((environment["NAME"] ?? "Mia") + "\n")
             app.typeText((environment["PASSWORD"] ?? "popcorn12") + "\n")
             // The system offers to save the password.
-            let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(starts("Not Now", "Nicht jetzt")).firstMatch
-            if later.waitForExistence(timeout: 3) { later.tap() }
+            let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons.matching(starts("Not Now", "Später")).firstMatch
+            if later.waitForExistence(timeout: 10) { later.tap() }
         }
         // On an iPad the tabs aren't a tab bar.
         XCTAssert(app.buttons["Start"].firstMatch.waitForExistence(timeout: 10))
@@ -77,6 +77,20 @@ final class Tour: XCTestCase {
         shot("86-wrong")
         app.typeText("popcorn12\n")
         XCTAssert(app.tabBars.buttons.firstMatch.waitForExistence(timeout: 15))
+    }
+
+    func testChooseAgain() {
+        let again = app.buttons.matching(starts("Choose again", "Neu auswählen")).firstMatch
+        app.swipeUp()
+        shot("16-tonight")
+        again.tap()
+        shot("16-tonight-choosing")
+        XCTAssert(app.staticTexts["Something calm for once"].waitForExistence(timeout: 10))
+        shot("16-tonight-chosen")
+        app.swipeDown()
+        app.buttons.matching(starts("Settings", "Einstellungen")).firstMatch.tap()
+        app.buttons.matching(starts("Chat and suggestions", "Chat und Vorschläge")).firstMatch.tap()
+        shot("16-tonight-settings")
     }
 
     /// The sheet of an entry leads to the page of its title.

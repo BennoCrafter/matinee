@@ -32,6 +32,15 @@ export function Streaming() {
               on={settings().ai !== false}
               onChange={(ai) => changeSettings({ ai })}
             />
+            <Show when={data().llm && settings().ai}>
+              <label class="switch">
+                <span>
+                  {t("Choose anew every day at")}
+                  <small class="muted">{t("Until then the last choice stays. You can also have it choose again on Start.")}</small>
+                </span>
+                <input class="input clock" type="time" required value={settings().ai_at} onChange={(e) => e.currentTarget.value && changeSettings({ ai_at: e.currentTarget.value })} />
+              </label>
+            </Show>
             <Show when={!data().llm}>
               <NoModel />
             </Show>

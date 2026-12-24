@@ -41,7 +41,7 @@ export function StartPage() {
                     <For each={data().next}>{(next) => <Next next={next} />}</For>
                   </ul>
                 </Show>
-                <Tonight picks={data().tonight} />
+                <Tonight picks={data().tonight} canChoose={data().can_choose} />
               </div>
               <section class="excerpt">
                 <h2>

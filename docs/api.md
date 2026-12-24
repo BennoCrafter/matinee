@@ -70,6 +70,7 @@ type Settings = {             // per person
   public: boolean;            // others in the household may read my diary
   jellyfin: string | null;    // the person's Jellyfin account; what they finish there is logged from then on
   ai: boolean;                // let the household's LLM pick for Tonight; off: rules only
+  ai_at: string;              // "17:00", when it picks anew every day, in the server's time zone
   chat: boolean;              // show the chat button
   chat_diary: boolean;        // the chat may read this person's diary and knows their taste, default true
   chat_available: boolean;    // suggest only what they can watch right now, default false
@@ -122,14 +123,15 @@ loaded season and `Title.seasons` whether to ask. For a whole season or show it 
 
 | Route | Returns |
 |---|---|
-| `GET /api/home` | `{next: {title: Card, season, episode, episode_title, left: number}[], tonight: {title: Card, reason: Reason}[], recent: Entry[]}`; `left`: aired unseen episodes |
+| `GET /api/home` | `{next: {title: Card, season, episode, episode_title, left: number}[], tonight: {title: Card, reason: Reason}[], can_choose: boolean, recent: Entry[]}`; `left`: aired unseen episodes |
+| `POST /api/home/tonight` | has the LLM pick anew right now, if possible other titles, and returns the same as `GET /api/home`. Takes up to a minute or two. Offer it next to "Tonight" when `can_choose` |
 | `GET /api/watchlist` | `{title: Card, mine: boolean, shared: boolean, added: string}[]`, newest first |
 | `POST /api/watchlist` `{title, on, shared?}` | adds or removes; `shared: true` is the household list |
 
 `Reason` is `{"type": "liked", "title": "Arrival"}` (because you liked that), `{"type": "shared"}` (on your shared
 list), `{"type": "listed"}` (on your watchlist), or `{"type": "text", "text": "..."}`: a sentence by the LLM in the
 user's language, show it as it is. `tonight` starts with picks by rule; with `settings.ai` the LLM's picks replace them
-from the next load on, once a day.
+as soon as they are there. It picks anew every day at `settings.ai_at`; until then the last picks stay.
 
 ## Chat
 
