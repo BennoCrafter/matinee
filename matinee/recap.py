@@ -11,7 +11,7 @@ from matinee.library import View
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 
-MUSIC = Path(__file__).parent / "music" / "entertainer.m4a"
+MUSIC = Path(__file__).parent / "music" / "projector-screen.m4a"
 OWN_MUSIC = {"m4a": "audio/mp4", "mp3": "audio/mpeg"}
 QUOTE = range(15, 221)  # letters that fill a screen without crowding it
 

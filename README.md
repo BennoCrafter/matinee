@@ -31,7 +31,7 @@ Everything lives in `data/`; back up `data/matinee.db` with `sqlite3 data/matine
 matinee speaks plain HTTP and is meant for a home network or a VPN. Put a reverse proxy with HTTPS in front of it
 before it faces the internet.
 
-The yearly recap plays ragtime. To hear something else, put your own `recap.mp3` or `recap.m4a` into `data/`.
+The yearly recap plays a lo-fi track. To hear something else, put your own `recap.mp3` or `recap.m4a` into `data/`.
 
 ## Develop
 
@@ -51,7 +51,8 @@ The server has no dependencies beyond Python. The API is described in [docs/api.
 Data and images come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming
 availability comes from JustWatch. The direct links use an unofficial JustWatch endpoint and can be switched off.
 
-The music in the recap is "The Entertainer" by Scott Joplin (1902), played in 2007 by Wikipedia user IE, who gave the
-[recording](https://commons.wikimedia.org/wiki/File:The_Entertainer_-_Scott_Joplin.ogg) to the public domain.
+The music in the recap is "Projector Screen" by HoliznaCC0, who gave the
+[recording](https://freemusicarchive.org/music/holiznacc0/public-domain-lofi/projector-screen-lofi-happy-mp3/) to the
+public domain (CC0).
 
 MIT license.
