@@ -58,11 +58,12 @@ def talk(me, *messages, **more):
         return [json.loads(line) for line in r]
 
 
-def test_it_searches_by_meaning_and_only_shows_what_it_found(me, model):
+def test_it_searches_shows_its_steps_and_only_names_what_it_found(me, model):
     script, heard = model
     catalog.build()
+    assert me.get("/api/chat/status")["known"] == 2
     script += [
-        ("find_by_description", {"description": "aliens"}),
+        ("find_titles", {"ideas": [], "description": "aliens"}),
         "found some",
         {
             "picks": [
@@ -73,37 +74,56 @@ def test_it_searches_by_meaning_and_only_shows_what_it_found(me, model):
         },
     ]
     lines = talk(me, "a film with aliens")
-    assert [x["type"] for x in lines] == ["status", "status", "status", "answer"] and "aliens" in lines[1][
-        "text"
-    ]
+    search = [x for x in lines if x["type"] == "step" and x["tool"] == "find_titles"]
+    assert [x["state"] for x in search] == ["running", "done"] and "aliens" in search[0]["text"]
+    assert search[1]["found"] == 2 and search[1]["titles"][0]["title"] == "Contact"
     assert [(t["title"]["title"], t["reason"]) for t in lines[-1]["titles"]] == [("Contact", "Aliens")]
-    found = json.loads(_last(heard[1][0])["content"])
-    assert [f["title"] for f in found] == ["Contact", "Perfect Days"]  # best match first
+    assert [f["title"] for f in json.loads(_last(heard[1][0])["content"])] == ["Contact", "Perfect Days"]
+
+
+def test_ideas_count_once_tmdb_knows_them(me, model):
+    script, heard = model
+    script += [
+        ("find_titles", {"ideas": ["Contact", "A Film That Never Was"]}),
+        "ok",
+        {"picks": [], "text": "x"},
+    ]
+    talk(me, "something about aliens")
+    assert [f["title"] for f in json.loads(_last(heard[1][0])["content"])] == ["Contact"]
 
 
 def test_limits_and_seen_titles_are_enforced_by_code(me, model):
     script, heard = model
     me.post("/api/log", {"title": "movie-3"})
-    script += [("discover", {"kind": "movie", "keywords": ["space"]}), "ok", {"picks": [], "text": "x"}]
+    search = ("find_titles", {"ideas": [], "kind": "movie", "keywords": ["space"]})
+    script += [search, "ok", {"picks": [], "text": "x"}]
     talk(me, "something in space")
     assert [f["title"] for f in json.loads(_last(heard[1][0])["content"])] == ["Perfect Days"]
-    script += [("discover", {"kind": "movie", "max_minutes": 300}), "nothing fits"]
+    script += [("find_titles", {"ideas": ["Contact"], "max_minutes": 300}), "nothing fits"]
     lines = talk(me, "etwas unter 90 Minuten")  # every film in the tests takes 100
-    assert lines[-1] == {"type": "answer", "text": "nothing fits", "titles": []}
+    assert lines[-1] | {"seconds": 0} == {
+        "type": "answer",
+        "text": "nothing fits",
+        "titles": [],
+        "model": "m",
+        "seconds": 0,
+    }
+    me.post("/api/me/settings", {"chat_seen": True})
+    script += [search, "ok", {"picks": [], "text": "x"}]
+    talk(me, "something in space")
+    assert len(json.loads(_last(heard[-1][0])["content"])) == 2
 
 
-def test_a_good_first_hit_needs_one_round(me, model):
+def test_the_diary_and_the_note_follow_the_settings(me, model):
     script, heard = model
-    catalog.build()
-    script += [("answer", {"titles": [{"title": "contact", "reason": "Aliens"}], "text": "Schau das."})]
-    lines = talk(me, "a film with aliens")
-    assert [t["title"]["title"] for t in lines[-1]["titles"]] == ["Contact"] and len(heard) == 1
-    script += [
-        ("answer", {"titles": [{"title": "Alien", "reason": "x"}], "text": "y"}),
-        "hm",
-        {"picks": [], "text": "Nichts gefunden."},
+    script += ["hi", "hi"]
+    talk(me, "hi")
+    me.post("/api/me/settings", {"chat_diary": False, "chat_note": "no horror"})
+    talk(me, "hi")
+    assert "read_diary" in [t["name"] for t in heard[0][1]] and "read_diary" not in [
+        t["name"] for t in heard[1][1]
     ]
-    assert talk(me, "a film with aliens")[-1]["text"] == "Nichts gefunden."
+    assert "What they thought" not in heard[1][0][0]["content"] and "no horror" in heard[1][0][0]["content"]
 
 
 def test_it_never_changes_anything(me, model):

@@ -5,7 +5,8 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from matinee import chat, diary, home, letterboxd, library, plugins
+from matinee import catalog, chat, diary, home, letterboxd, library, plugins, themes
+from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 from matinee.plugins.sources import streaming
 from matinee.store import users
@@ -176,6 +177,22 @@ def start(r: Request):
     return home.home(r.me)
 
 
+@route("GET", "/api/chat/status")
+def chat_status(r: Request):
+    llm = plugins.get("service", "llm")
+    models = []
+    if r.me["admin"] and llm.usable():
+        try:
+            models = llm.models()
+        except (ServiceError, LookupError, KeyError, TypeError):
+            pass  # the picker falls back to a text field
+    return {
+        "model": llm.opt("model"),
+        "models": models,
+        "embed_model": llm.opt("embed_model"),
+    } | catalog.progress()
+
+
 @route("POST", "/api/chat")
 def talk(r: Request):
     return Lines(chat.answer(r.me, chat.checked(r.me, r.body.get("messages"))))
@@ -203,6 +220,7 @@ def meta(r: Request):
         "providers": streaming.services() if plugins.get("service", "tmdb").ready() else [],
         "region": tmdb.region(),
         "llm": plugins.get("service", "llm").usable(),
+        "themes": themes.THEMES,
         "notifier": any(n.ready() for n in plugins.active("notifier")),
     }  # fmt: skip
 
@@ -233,7 +251,7 @@ def revoke_token(r: Request):
 
 
 @route("GET", "/api/plugins", ADMIN)
-def catalog(r: Request):
+def plugin_catalog(r: Request):
     return plugins.catalog()
 
 

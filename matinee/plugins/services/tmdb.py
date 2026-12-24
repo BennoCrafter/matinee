@@ -57,6 +57,8 @@ def _brief(r: dict, kind: str, genres: dict[str, str]) -> dict:
         "genres": [genres[str(g)] for g in r.get("genre_ids", []) if str(g) in genres],
         "original": r.get("original_title") or r.get("original_name") or "",
         "overview": r.get("overview") or "",
+        "score": r.get("vote_average") or 0,
+        "votes": r.get("vote_count") or 0,
     }
 
 
@@ -93,7 +95,7 @@ def _named(names: list[str], known: dict[str, str]) -> list[str]:
 
 def discover(lang: str, kind: str, keywords: list[str], genres: list[str], from_year: int | None = None, to_year: int | None = None, max_minutes: int | None = None) -> list[dict]:  # fmt: skip
     """Popular titles by facts. A keyword stands for every TMDB keyword that contains it."""
-    params: dict[str, object] = {"language": LANGS[lang], "sort_by": "popularity.desc", "vote_count.gte": 100, "include_adult": "false"}  # fmt: skip
+    params: dict[str, object] = {"language": LANGS[lang], "sort_by": "vote_count.desc", "vote_count.gte": 50, "include_adult": "false"}  # fmt: skip
     ids = []
     for word in keywords:
         hits = _ask("search/keyword", query=word)["results"]
@@ -117,6 +119,13 @@ def discover(lang: str, kind: str, keywords: list[str], genres: list[str], from_
         for page in (1, 2)
         for x in _ask(f"discover/{kind}", page=page, **params)["results"]
     ]
+
+
+def keywords(title_id: str) -> list[str]:
+    """What TMDB's users tagged it with, in English: themes, and often how it feels."""
+    kind, _, number = title_id.partition("-")
+    found = _ask(f"{kind}/{number}/keywords")
+    return [k["name"] for k in found.get("keywords") or found.get("results") or []]
 
 
 def popular(kind: str, page: int, lang: str) -> list[dict]:

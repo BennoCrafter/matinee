@@ -21,7 +21,7 @@ def _film(n: int, name: str, year: int, **more) -> dict:
     return {
         "id": n, "title": name, "original_title": name, "original_language": "en", "release_date": f"{year}-01-01",
         "poster_path": f"/poster{n:06}.jpg", "backdrop_path": None, "genres": [{"id": 1, "name": "Drama"}], "genre_ids": [1],
-        "runtime": 100, "overview": f"The plot of {name}", **more,
+        "runtime": 100, "vote_average": 7.5, "vote_count": 1000, "overview": f"The plot of {name}", **more,
     }  # fmt: skip
 
 
@@ -60,6 +60,8 @@ def fake_tmdb(path: str, key: str = "", **params) -> object:
             return {"results": [FILMS[2], FILMS[3]] if params.get("page", 1) == 1 else []}
         case ["discover", "tv"]:
             return {"results": []}
+        case ["movie", n, "keywords"]:
+            return {"keywords": [{"id": 7, "name": "space"}] if n == "2" else []}
         case ["movie", n] if int(n) in FILMS:
             return FILMS[int(n)]
         case ["tv", n] if int(n) in SHOWS:

@@ -41,7 +41,7 @@ def _schema(names: list[str]) -> dict:
     return {"type": "object", "properties": {"picks": {"type": "array", "items": pick}}, "required": ["picks"], "additionalProperties": False}  # fmt: skip
 
 
-def _taste(view: View) -> str:
+def taste(view: View) -> str:
     rows = app.db.all("SELECT title, rating, moods FROM entries WHERE user_id = ? AND episode IS NULL AND rating IS NOT NULL ORDER BY COALESCE(date, '') DESC, id DESC LIMIT 25", view.me["id"])  # fmt: skip
     rows += app.db.all("SELECT title, rating, '[]' AS moods FROM ratings WHERE user_id = ? AND season = -1 LIMIT 15", view.me["id"])  # fmt: skip
     labels = {m["emoji"]: m["label"] for m in view.settings["moods"]}
@@ -70,7 +70,7 @@ def ask(view: View, options: list[dict]) -> list[dict]:
     task = "Prefer what can be watched right now, and mix it up."
     language = {"en": "English", "de": "German (use \"du\")"}[view.lang]  # fmt: skip
     prompt = PROMPT.format(
-        taste=_taste(view), options="\n".join(lines), task=task, picks=PICKS, language=language
+        taste=taste(view), options="\n".join(lines), task=task, picks=PICKS, language=language
     )
     answer = llm.ask(prompt, _schema(list(by_name)))
     out: dict[str, dict] = {}

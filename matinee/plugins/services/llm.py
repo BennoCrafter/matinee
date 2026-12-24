@@ -89,6 +89,14 @@ class Llm(Plugin):
         except (KeyError, TypeError):
             raise ServiceError("The language model gave no usable answer") from None
 
+    def models(self) -> list[str]:
+        """What the server offers, for a list to pick from."""
+        headers = {"Authorization": f"Bearer {self.opt('key')}"} if self.opt("key") else {}
+        base = self.opt("url").rstrip("/")
+        if self._openai():
+            return sorted(m["id"] for m in request(f"{base}/models", headers=headers, timeout=10)["data"])
+        return sorted(m["name"] for m in request(f"{base}/api/tags", headers=headers, timeout=10)["models"])
+
     def test(self) -> str:
         if not self.ready():
             raise ValueError("The language model needs an address and a model")

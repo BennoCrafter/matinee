@@ -5,7 +5,7 @@ import logging
 from collections.abc import Callable
 from typing import Any
 
-from matinee import catalog, diary, home, library, plugins
+from matinee import diary, finder, home, library, plugins
 from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 
@@ -56,44 +56,23 @@ WORDS = {"type": "array", "items": TEXT}
 MINUTES = {"type": "integer", "description": "Longest running time in minutes"}
 
 
-def _suggest(me: dict, found: list[dict], max_minutes: int | None, include_seen: bool, only_available: bool) -> list:  # fmt: skip
-    """Loads length and services, which search results lack, then filters. A model can't be trusted to."""
-    view = library.View(me)
+@tool(
+    "Find films and shows for any wish: a mood, theme, genre, or something like another title. Fill in as much as you can, the results of all parts are combined. Always give `ideas`.",
+    ("ideas",),
+    ideas={"type": "array", "items": TEXT, "description": "6 to 10 titles you know that fit the wish best. They are checked, so be bold"},
+    description={"type": "string", "description": "One sentence about plot, theme and feeling, like \"a grieving father slowly finds hope, sad and moving\""},
+    keywords={"type": "array", "items": TEXT, "description": "1 to 4 short ENGLISH keywords as used on TMDB: christmas, time travel, tearjerker, plot twist, feel good, heist"},
+    genres={"type": "array", "items": TEXT, "description": "English genre names like Comedy, only when asked for"},
+    like={"type": "string", "description": "A title they want something similar to"},
+    kind=KIND, from_year=NUMBER, to_year=NUMBER, max_minutes=MINUTES, include_seen=FLAG,
+    only_available={"type": "boolean", "description": "Only what the person can watch right now with their services"},
+)  # fmt: skip
+def find_titles(me: dict, **wish) -> Any:
     out = []
-    for data in library.complete(found[:40], view.lang):
-        card = view.card(data)
-        if (
-            card["seen"]
-            and not include_seen
-            or (max_minutes and not 0 < (card["runtime"] or 0) <= max_minutes)
-        ):
-            continue
-        if only_available and not (card["watch"] and card["watch"]["mine"]):
-            continue
-        out.append(_brief(card) | {"plot": data.get("overview", "")[:130]})
-    return out[:10]
-
-
-@tool(
-    "Find films and shows by what they are about or feel like, in any language: \"a cosy film in the snow\", \"heist that goes wrong\". The best tool for a mood, a theme or a vague memory.",
-    ("description",), description=TEXT, kind=KIND, max_minutes=MINUTES, include_seen=FLAG,
-    only_available={"type": "boolean", "description": "Only what the person can watch right now with their services"},
-)  # fmt: skip
-def find_by_description(me: dict, description: str, kind: str = "", max_minutes: int | None = None, include_seen: bool = False, only_available: bool = False) -> Any:  # fmt: skip
-    return _suggest(me, catalog.search(description, me["settings"]["lang"], kind), max_minutes, include_seen, only_available)  # fmt: skip
-
-
-@tool(
-    "Find popular films or shows by facts: theme keywords, genres, years, length. Use short ENGLISH keywords, like [\"christmas\"] or [\"time travel\"].",
-    ("kind",), kind=KIND, keywords=WORDS, genres={"type": "array", "items": TEXT, "description": "English genre names, like Comedy"},
-    from_year=NUMBER, to_year=NUMBER, max_minutes=MINUTES, include_seen=FLAG,
-    only_available={"type": "boolean", "description": "Only what the person can watch right now with their services"},
-)  # fmt: skip
-def discover(me: dict, kind: str, keywords=(), genres=(), from_year=None, to_year=None, max_minutes=None, include_seen=False, only_available=False) -> Any:  # fmt: skip
-    if kind not in ("movie", "tv"):
-        raise ValueError("kind must be movie or tv")
-    found = tmdb.discover(me["settings"]["lang"], kind, list(keywords)[:4], list(genres)[:3], from_year, to_year, max_minutes)  # fmt: skip
-    return _suggest(me, found, max_minutes, include_seen, only_available)
+    for card, data in finder.find(library.View(me), **wish):
+        more = {"score": round(data.get("score") or 0, 1), "keywords": data.get("keywords", [])[:8]}
+        out.append(_brief(card) | more | {"plot": data["overview"][:160]})
+    return out
 
 
 @tool("Everything about one title: plot, where to watch it, progress and the person's own entries.", ("title",), title=ID)  # fmt: skip
