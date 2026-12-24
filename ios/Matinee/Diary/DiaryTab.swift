@@ -37,6 +37,7 @@ struct DiaryTab: View {
                 }
                 .pickerStyle(.segmented)
             }
+            .overlay(alignment: .bottomTrailing) { ChatButton() }
             .task(id: session.revision) {
                 guard let all: [Person] = try? await session.get("users") else { return }
                 people = all.filter { $0.public && $0.id != session.me?.id }

@@ -8,6 +8,14 @@ struct MatineeApp: App {
     init() {
         // Posters belong to the pages that stay readable offline.
         ImageCache.default.diskStorage.config.expiration = .days(90)
+        // SwiftUI has no way to give navigation titles the rounded font.
+        func rounded(_ style: UIFont.TextStyle, _ weight: UIFont.Weight) -> [NSAttributedString.Key: Any] {
+            let size = UIFont.preferredFont(forTextStyle: style).pointSize
+            let font = UIFont.systemFont(ofSize: size, weight: weight)
+            return [.font: UIFont(descriptor: font.fontDescriptor.withDesign(.rounded) ?? font.fontDescriptor, size: size)]
+        }
+        UINavigationBar.appearance().largeTitleTextAttributes = rounded(.largeTitle, .heavy)
+        UINavigationBar.appearance().titleTextAttributes = rounded(.headline, .bold)
     }
 
     var body: some Scene {
@@ -15,6 +23,9 @@ struct MatineeApp: App {
             RootView()
                 .environment(session)
                 .fontDesign(.rounded)
+            #if DEBUG
+                .modifier(LinkGuard())
+            #endif
         }
     }
 }
@@ -61,7 +72,6 @@ private struct Tabs: View {
     @Environment(Session.self) private var session
 
     var body: some View {
-        @Bindable var session = session
         TabView {
             Tab("Start", systemImage: "house") { StartPage() }
             Tab("Watchlist", systemImage: "bookmark") { WatchlistPage() }
@@ -70,11 +80,28 @@ private struct Tabs: View {
         }
         .tabViewSearchActivation(.searchTabSelection)
         .tabBarMinimizeBehavior(.onScrollDown)
-        .sheet(item: $session.editing) { EntrySheet(entry: $0) }
-        .alert("Your last changes to an entry weren't saved", item: $session.unsaved) { unsaved in
-            Button("Try again") { retry(unsaved) }
-            Button("Discard", role: .destructive) {}
-        } message: { Failure($0.error).text }
+        .entrySheet(active: !session.chat.isOpen)
+    }
+}
+
+extension View {
+    /// The details of an entry, over whatever is in front: the tabs or the chat.
+    func entrySheet(active: Bool) -> some View { modifier(EntrySheetHost(active: active)) }
+}
+
+private struct EntrySheetHost: ViewModifier {
+    var active: Bool
+    @Environment(Session.self) private var session
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: Binding { active ? session.editing : nil } set: { session.editing = $0 }) { EntrySheet(entry: $0) }
+            .alert(
+                "Your last changes to an entry weren't saved", item: Binding { active ? session.unsaved : nil } set: { session.unsaved = $0 }
+            ) { unsaved in
+                Button("Try again") { retry(unsaved) }
+                Button("Discard", role: .destructive) {}
+            } message: { Failure($0.error).text }
     }
 
     private func retry(_ unsaved: Session.Unsaved) {

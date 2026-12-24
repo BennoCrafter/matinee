@@ -129,7 +129,7 @@ struct EntrySheet: View {
             Poster(card: entry.title, size: .w185, radius: 8).frame(width: 52)
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.title.title).font(.title3.bold())
-                if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.secondary) }
+                if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.muted) }
             }
         }
         .accessibilityElement(children: .combine)
@@ -144,7 +144,7 @@ struct EntrySheet: View {
             .accessibilityHint(failure.text)
         } else {
             Label("In your diary", systemImage: "checkmark").labelStyle(.titleAndIcon)
-                .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                .font(.footnote.weight(.semibold)).foregroundStyle(.muted)
         }
     }
 

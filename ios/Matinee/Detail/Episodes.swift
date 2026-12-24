@@ -41,6 +41,7 @@ struct EpisodesSection: View {
                         Text("This season").font(.headline)
                         SavedRating(id: title.card.id, season: season.n, rating: season.rating).id(season.n)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16).padding(.vertical, 12).cardBackground(palette)
                 }
             }
@@ -74,7 +75,7 @@ struct EpisodesSection: View {
                 Text(season.name).font(.title2.bold()).accessibilityAddTraits(.isHeader)
             }
             Spacer()
-            Text("\(season.seen) of \(season.aired)").font(.subheadline).foregroundStyle(.secondary).accessibilityHidden(true)
+            Text("\(season.seen) of \(season.aired)").font(.subheadline).foregroundStyle(.muted).accessibilityHidden(true)
             Menu("Whole season", systemImage: "ellipsis") {
                 let target = LogFlow.Target(card: title.card, season: season.n)
                 if season.seen < season.aired {
@@ -94,6 +95,8 @@ struct EpisodesSection: View {
         do {
             let fresh: [Episode] = try await session.get("titles/\(title.card.id)/season/\(season)")
             withAnimation(loaded == season ? .default : nil) { episodes = fresh; loaded = season }
+            // Seeing the last episode must not turn the page to the next season.
+            if picked == nil { picked = season }
             failure = nil
         } catch {
             if !error.isCancellation { failure = Failure(error) { Task { await load(season) } } }
@@ -115,11 +118,11 @@ private struct EpisodeRow: View {
         HStack(alignment: .top, spacing: 10) {
             Button { withAnimation { open.toggle() } } label: {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(episode.n)").font(.headline).monospacedDigit().foregroundStyle(.secondary).frame(minWidth: 24, alignment: .leading)
+                    Text("\(episode.n)").font(.headline).monospacedDigit().foregroundStyle(.muted).frame(minWidth: 24, alignment: .leading)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(episode.title).font(.body.weight(.medium)).multilineTextAlignment(.leading)
                         if let air = episode.air.flatMap(Day.date) {
-                            Text(air, format: .dateTime.day().month().year()).font(.footnote).foregroundStyle(.secondary)
+                            Text(air, format: .dateTime.day().month().year()).font(.footnote).foregroundStyle(.muted)
                         }
                         if open, !episode.overview.isEmpty {
                             Text(episode.overview).font(.subheadline).multilineTextAlignment(.leading).padding(.top, 4)

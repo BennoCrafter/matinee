@@ -55,6 +55,7 @@ final class LogFlow {
         withAnimation { justDone = true }
         let logged: Logged = try await session.post("log", body)
         successes += 1
+        session.chat.replace(logged.entry.title)
         session.revision += 1
         // Leaves the check mark its moment before the sheet covers it.
         try? await Task.sleep(for: .milliseconds(350))
@@ -81,6 +82,9 @@ final class LogFlow {
         run { [self] in
             try await session.post("watchlist", shared ? ["title": card.id, "on": on, "shared": true] : ["title": card.id, "on": on])
             successes += 1
+            var changed = card
+            if shared { changed.shared = on } else { changed.listed = on }
+            session.chat.replace(changed)
             session.revision += 1
         } retry: { [self] in setListed(card, on, shared: shared, in: session) }
     }

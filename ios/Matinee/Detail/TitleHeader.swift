@@ -43,7 +43,7 @@ struct TitleHeader: View {
     private func words(_ font: Font, _ alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 6) {
             Text(card.title).font(font.weight(.heavy)).accessibilityAddTraits(.isHeader)
-            Text(card.facts(locale)).font(.subheadline).foregroundStyle(.secondary)
+            Text(card.facts(locale)).font(.subheadline).foregroundStyle(.muted)
         }
         .multilineTextAlignment(alignment == .center ? .center : .leading)
     }

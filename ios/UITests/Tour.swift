@@ -11,22 +11,26 @@ final class Tour: XCTestCase {
 
     override func setUp() async throws {
         continueAfterFailure = true
-        app.launchArguments = ["-server", environment["SERVER"] ?? "http://127.0.0.1:8019"]
+        app.launchArguments = ["-server", environment["SERVER"] ?? "http://127.0.0.1:8019", "-stayInApp", "YES"]
         app.launch()
-        let name = app.textFields.firstMatch
-        if name.waitForExistence(timeout: 4) {
+        if app.secureTextFields.firstMatch.waitForExistence(timeout: 4) {
+            let name = app.textFields.firstMatch
             shot("00-sign-in")
             name.tap()
             name.typeText((environment["NAME"] ?? "Mia") + "\n")
             app.typeText((environment["PASSWORD"] ?? "popcorn12") + "\n")
+            // The system offers to save the password.
+            let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]
+            if later.waitForExistence(timeout: 3) { later.tap() }
         }
-        // The system offers to save the password.
-        let later = XCUIApplication(bundleIdentifier: "com.apple.springboard").buttons["Not Now"]
-        if later.waitForExistence(timeout: 3) { later.tap() }
-        XCTAssert(tab(0).waitForExistence(timeout: 10))
+        XCTAssert(app.tabBars.buttons.firstMatch.waitForExistence(timeout: 10))
     }
 
-    private func tab(_ i: Int) -> XCUIElement { app.tabBars.buttons.element(boundBy: i) }
+    private func tab(_ i: Int) -> XCUIElement {
+        // Scrolled down, the bar shrinks to the current tab and the search.
+        if app.tabBars.buttons.count < 4 { app.tabBars.buttons.firstMatch.tap(); Thread.sleep(forTimeInterval: 1) }
+        return app.tabBars.buttons.element(boundBy: i)
+    }
 
     private func shot(_ name: String) {
         Thread.sleep(forTimeInterval: 1.2)
@@ -49,6 +53,7 @@ final class Tour: XCTestCase {
         shot("05-show-bottom")
         app.navigationBars.buttons.firstMatch.tap()
 
+        app.swipeDown()
         tab(1).tap()
         shot("06-watchlist")
         tab(2).tap()
@@ -57,8 +62,56 @@ final class Tour: XCTestCase {
         shot("08-calendar")
 
         tab(3).tap()
-        app.typeText("the")
+        app.searchFields.firstMatch.typeText("the")
         shot("09-search")
+    }
+
+    func testChat() {
+        app.buttons["Ask matinee"].firstMatch.tap()
+        shot("10-chat-empty")
+        let question = app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue == 'Your question'")).firstMatch
+        question.tap()
+        question.typeText("Something odd")
+        app.buttons["Send"].tap()
+        shot("11-chat-asking")
+        let other = app.buttons["Log Eleven Minutes to Midnight"]
+        XCTAssert(other.waitForExistence(timeout: 15))
+        shot("12-chat-answer")
+        other.tap()
+        XCTAssert(app.otherElements["Rating"].firstMatch.waitForExistence(timeout: 5))
+        shot("13-chat-entry")
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssert(app.buttons["Eleven Minutes to Midnight: seen"].waitForExistence(timeout: 5))
+        question.tap()
+        question.typeText("fail")
+        app.buttons["Send"].tap()
+        XCTAssert(app.buttons["Try again"].waitForExistence(timeout: 15))
+        shot("14-chat-failed")
+        app.buttons["New chat"].tap()
+        XCTAssert(app.buttons["Try again"].waitForNonExistence(timeout: 3))
+    }
+
+    /// Taps every offer of a title. The app only records the links, see LinkGuard.
+    func testOffers() {
+        tab(3).tap()
+        app.searchFields.firstMatch.typeText((environment["TITLE"] ?? "The Quiet Harbour") + "\n")
+        app.cells.firstMatch.staticTexts.firstMatch.tap()
+        let heading = app.staticTexts["Where to watch"]
+        XCTAssert(heading.waitForExistence(timeout: 20))
+        let more = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' more'")).firstMatch
+        for _ in 0 ..< 3 where !more.isHittable { app.swipeUp(velocity: .slow) }
+        shot("60-offers")
+        if more.exists { more.tap() }
+        shot("61-offers-all")
+        let offers = app.buttons.matching(NSPredicate(format: "label CONTAINS ' at ' OR label CONTAINS ' on ' OR label CONTAINS 'subscribe' OR label CONTAINS 'magpie'"))
+        for i in 0 ..< offers.count {
+            let offer = offers.element(boundBy: i)
+            for _ in 0 ..< 3 where !offer.isHittable { app.swipeUp(velocity: .slow) }
+            guard offer.isHittable else { continue }
+            offer.tap()
+            print("OFFER", offer.label.replacing("\n", with: " "), "->", app.staticTexts["link"].label)
+        }
+        XCTAssertEqual(app.state, .runningForeground)
     }
 
     func testLogging() {
@@ -80,7 +133,7 @@ final class Tour: XCTestCase {
 
     func testEpisodeQuestions() {
         tab(3).tap()
-        app.typeText("undertow\n")
+        app.searchFields.firstMatch.typeText("undertow\n")
         app.staticTexts["Undertow"].firstMatch.tap()
         let later = app.buttons["Log episode 6"]
         for _ in 0 ..< 4 where !(later.exists && later.isHittable) { app.swipeUp(velocity: .slow) }

@@ -14,7 +14,7 @@ struct StartPage: View {
                     StaleNote(failure: home == nil ? nil : failure).padding(.horizontal, 20)
                     if let home { sections(home) } else { LoadingOrFailed(failure: failure) }
                 }
-                .padding(.bottom, 24)
+                .padding(.bottom, ChatButton.room)
             }
             .background(palette.background.color, ignoresSafeAreaEdges: .all)
             .navigationTitle("Up next")
@@ -23,6 +23,7 @@ struct StartPage: View {
                 Button("Settings", systemImage: "person.crop.circle") { settings = true }
             }
             .refreshable { await load() }
+            .overlay(alignment: .bottomTrailing) { ChatButton() }
             .task(id: session.revision) { await load() }
         }
         .sheet(isPresented: $settings) { SettingsPage() }
@@ -95,9 +96,9 @@ private struct UpNextCard: View {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(next.title.title).font(.headline).lineLimit(2)
-                    episodeLine(next.season, next.episode, next.episode_title).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+                    episodeLine(next.season, next.episode, next.episode_title).font(.subheadline).foregroundStyle(.muted).lineLimit(2)
                     if next.left > 1 {
-                        Text("\(next.left) episodes left").font(.footnote).foregroundStyle(.secondary)
+                        Text("\(next.left) episodes left").font(.footnote).foregroundStyle(.muted)
                     }
                 }
                 Spacer(minLength: 0)
@@ -108,29 +109,5 @@ private struct UpNextCard: View {
         }
         .containerRelativeFrame(.horizontal) { width, _ in min(width * 0.68, 320) }
         .padding(.vertical, 8)
-    }
-}
-
-private struct TonightRow: View {
-    var pick: Home.Pick
-    @Environment(\.zoom) private var zoom
-
-    var body: some View {
-        let route = Route(pick.title, from: "tonight")
-        NavigationLink(value: route) {
-            HStack(spacing: 14) {
-                Poster(card: pick.title, radius: 10).frame(width: 74).zoomSource(route, zoom, radius: 10)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(pick.title.title).font(.headline)
-                    pick.reason.text.font(.subheadline).foregroundStyle(.secondary)
-                    if let watch = pick.title.watch, watch.mine {
-                        OfferLine(offer: watch).font(.footnote).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer(minLength: 0)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
     }
 }

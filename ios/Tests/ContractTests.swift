@@ -138,3 +138,17 @@ struct Themes {
         }
     }
 }
+
+struct Offers {
+    private func offer(_ label: String, _ type: Offer.Kind) -> Offer {
+        Offer(source: "", label: label, url: nil, logo: nil, mine: false, type: type)
+    }
+
+    @Test func searchIsNeverFolded() {
+        let all = [offer("A", .stream), offer("B", .rent), offer("C", .buy), offer("D", .buy), offer("magpie", .search)]
+        #expect(foldedOffers(all, all: false).shown.map(\.label) == ["B", "C", "magpie"])
+        #expect(foldedOffers(all, all: false).folded == 1)
+        #expect(foldedOffers(all, all: true).folded == 0)
+        #expect(foldedOffers([all[4]], all: false).shown.isEmpty)
+    }
+}

@@ -29,7 +29,7 @@ struct DiaryCalendar: View {
                     .padding(.top, 8)
                 }
             }
-            .padding(.horizontal, 20).padding(.bottom, 24)
+            .padding(.horizontal, 20).padding(.bottom, ChatButton.room)
         }
         .swipeActionsContainer()
         .task(id: Load(month: month, revision: session.revision)) { await load() }
@@ -58,7 +58,7 @@ struct DiaryCalendar: View {
             ForEach(0 ..< 7, id: \.self) { i in
                 // 4 January 1970 was a Sunday, weekday 1.
                 Text(Date(timeIntervalSince1970: Double(2 + first + i) * 86400 + 43200), format: Date.FormatStyle(timeZone: .gmt).weekday(.narrow))
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
+                    .font(.caption.weight(.semibold)).foregroundStyle(.muted).accessibilityHidden(true)
             }
             ForEach(-month.leading(firstWeekday: first) ..< 0, id: \.self) { _ in Color.clear }
             ForEach(Array(1 ... month.days), id: \.self) { n in
@@ -110,7 +110,7 @@ private struct DayCell: View {
             } else {
                 RoundedRectangle(cornerRadius: 8).fill(palette.line.color.opacity(0.4)).aspectRatio(2 / 3, contentMode: .fit)
                     .overlay(alignment: .topLeading) {
-                        Text(verbatim: "\(number)").font(.caption2.bold()).foregroundStyle(.secondary).padding(6)
+                        Text(verbatim: "\(number)").font(.caption2.bold()).foregroundStyle(.muted).padding(6)
                     }
                     .overlay { ring(today) }
                     .accessibilityHidden(true)

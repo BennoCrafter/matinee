@@ -27,11 +27,13 @@ extension Entry {
 }
 
 extension Home.Reason {
-    var text: Text {
+    /// Nil for a kind this version doesn't know.
+    var line: Text? {
         switch type {
         case "liked": Text("Because you liked \(title ?? "")")
         case "shared": Text("On your shared list")
-        default: Text("On your watchlist")
+        case "listed": Text("On your watchlist")
+        default: text.map { Text(verbatim: $0) }
         }
     }
 }

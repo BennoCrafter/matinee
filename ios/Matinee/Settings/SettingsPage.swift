@@ -18,9 +18,10 @@ struct SettingsPage: View {
                     } header: {
                         Text(session.me?.name ?? "")
                     } footer: {
-                        Text("Everyone in your household, never anyone outside.")
+                        Text("Everyone in your household, never anyone outside.").foregroundStyle(.muted)
                     }
                     watching
+                    languageModel
                     look
                     jellyfinAndNotifications
                     Section {
@@ -58,10 +59,30 @@ struct SettingsPage: View {
         }
     }
 
+    private var languageModel: some View {
+        let llm = session.meta?.llm == true
+        return Section {
+            Group {
+                Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai != false } set: { on in session.save { $0.ai = on } })
+                Toggle("Chat", isOn: Binding { llm && session.me?.settings.chat != false } set: { on in session.save { $0.chat = on } })
+            }
+            .disabled(!llm)
+        } header: {
+            Text("Language model")
+        } footer: {
+            if llm { Text("For tonight it gets titles, ratings and moods. In the chat it can also read your diary with its notes.").foregroundStyle(.muted) }
+            else { Text("Your server has none yet. An admin can set one up under Plugins.").foregroundStyle(.muted) }
+        }
+    }
+
     private var look: some View {
         Section("Look") {
             NavigationLink { ThemePage() } label: {
-                LabeledContent("Colour") { Circle().fill(palette.accent.color).frame(width: 22, height: 22).accessibilityHidden(true) }
+                HStack {
+                    Text("Colour")
+                    Spacer()
+                    Circle().fill(palette.accent.color).frame(width: 22, height: 22).accessibilityHidden(true)
+                }
             }
             Picker("Title page", selection: session.setting(\.detail, or: .poster)) {
                 Text("Large poster").tag(Settings.Detail.poster)
@@ -95,7 +116,7 @@ struct SettingsPage: View {
         } header: {
             Text("Notifications")
         } footer: {
-            if off { Text("Your server has no way to send notifications yet. An admin can set one up under Plugins.") }
+            if off { Text("Your server has no way to send notifications yet. An admin can set one up under Plugins.").foregroundStyle(.muted) }
         }
     }
 
@@ -131,12 +152,18 @@ struct SettingsPage: View {
             LabeledContent("Version") {
                 Text(verbatim: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
             }
+            Link(destination: URL(string: "https://matinee.bennowo.de")!) {
+                LabeledContent("Website") { Text(verbatim: "matinee.bennowo.de") }
+            }
+            Link(destination: URL(string: "https://github.com/BennoCrafter")!) {
+                LabeledContent("Made by") { Text(verbatim: "BennoCrafter") }
+            }
         } header: {
             Text("About")
         } footer: {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Data and images: TMDB. Streaming: JustWatch.")
-                Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
+                Text("Data and images: TMDB. Streaming: JustWatch.").foregroundStyle(.muted)
+                Text("This product uses the TMDB API but is not endorsed or certified by TMDB.").foregroundStyle(.muted)
             }
         }
     }
@@ -162,7 +189,7 @@ private struct JellyfinSection: View {
             Text(verbatim: "Jellyfin")
         } footer: {
             if accounts?.isEmpty == true, chosen == nil {
-                Text("Jellyfin isn't set up on your server, or all its accounts are taken.")
+                Text("Jellyfin isn't set up on your server, or all its accounts are taken.").foregroundStyle(.muted)
             } else {
                 Text("What you finish watching there is logged by itself.")
             }
@@ -187,7 +214,7 @@ private struct PasswordPage: View {
                 SecureField("New password", text: $new).textContentType(.newPassword)
             } footer: {
                 if let failure { failure.text.foregroundStyle(.red) } else {
-                    Text("At least 8 characters. Your other devices have to sign in again.")
+                    Text("At least 8 characters. Your other devices have to sign in again.").foregroundStyle(.muted)
                 }
             }
             .listRowBackground(palette.card.color)

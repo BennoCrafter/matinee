@@ -92,7 +92,7 @@ struct Photo: View {
                 Color.clear.overlay(alignment: .top) { KFImage(url).fade(duration: 0.2).resizable().scaledToFill() }
             } else {
                 Text(name.split(separator: " ").compactMap(\.first).prefix(2).map(String.init).joined()).font(.title2.bold())
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.muted)
             }
         }
         .clipShape(.rect(cornerRadius: 14))

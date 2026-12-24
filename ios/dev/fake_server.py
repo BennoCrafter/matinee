@@ -11,6 +11,7 @@ import os
 import re
 import struct
 import sys
+import time
 import zlib
 from colorsys import hls_to_rgb
 from datetime import date, timedelta
@@ -34,7 +35,7 @@ def offer(label, kind="stream", mine=False, source="streaming", url="https://exa
 
 ORBIT, SOFA = offer("Orbit+", mine=True), offer("Jellyfin", "library", True, "jellyfin")
 MAGPIE = offer("Search in magpie", "search", False, "magpie", "http://minibob:8014/?q=x")
-PAID = [offer("Kinokiste", "rent"), offer("Kinokiste", "buy"), offer("Lumen"), offer("Filmbude", "free"), offer("Flimmer", "rent")]
+PAID = [offer("Kinokiste 100% %@", "rent", url="https://example.com/a b/ü?q=100%&x=[1]"), offer("Kinokiste", "buy"), offer("Lumen"), offer("Filmbude", "free"), offer("Flimmer", "rent")]
 MOVIES = [
     ("The Quiet Harbour", 2021, 104, ["Drama", "Mystery"], [ORBIT, *PAID]),
     ("Paper Moons Over Lisbon", 2018, 96, ["Comedy", "Romance"], [SOFA]),
@@ -64,7 +65,7 @@ MOODS = [("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", 
 ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
     "lang": "en", "scale": "stars", "detail": "poster", "theme": {"color": None}, "services": [1],
     "watch": [{"source": s, "on": True} for s in ("jellyfin", "streaming", "magpie")],
-    "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None,
+    "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None, "ai": True, "chat": True,
     "notify": {"episode": True, "season": True, "rating": False}}}
 USERS = [{"id": 1, "name": "Mia", "admin": True, "public": False}, {"id": 2, "name": "Ben", "admin": False, "public": True}]
 PLUGINS = [
@@ -185,9 +186,27 @@ class Handler(BaseHTTPRequestHandler):
             n = int(m[1])
             return self.answer(POSTERS[n % len(POSTERS)].read_bytes() if POSTERS else png(m[1]), kind="image/jpeg" if POSTERS else "image/png")
         body = json.loads(raw) if raw and self.headers.get("Content-Type") == "application/json" else {}
+        if url.path == "/api/chat":
+            return self.chat(body["messages"][-1]["text"])
         with LOCK:
             result = self.route(self.command, url.path.removeprefix("/api/"), dict(parse_qsl(url.query)), body)
         self.answer(*(result if isinstance(result, tuple) else (result,)))
+
+    def chat(self, question):
+        """Ask for "fail" to see an error."""
+        self.send_response(200)
+        self.send_header("Content-Type", "application/x-ndjson")
+        self.end_headers()
+        picks = [{"title": card(k), "reason": "Short, warm and a little odd, like the ones you rated highest."} for k in ("movie-2", "movie-3", "tv-2")]
+        last = {"type": "error", "error": "The language model gave no usable answer"} if "fail" in question else {
+            "type": "answer", "text": "You liked Grandmother's Submarine a lot, so here are three with the same warm oddness. The first is the shortest.", "titles": picks}
+        try:
+            for line in ({"type": "status", "tool": "diary", "text": "Reading your diary"}, {"type": "status", "tool": "search", "text": "Searching for something odd"}, last):
+                self.wfile.write(json.dumps(line).encode() + b"\n")
+                self.wfile.flush()
+                time.sleep(2)
+        except OSError:
+            pass  # stopped
 
     def route(self, method, path, query, b):
         signed_in = self.headers.get("Authorization") == "Bearer fake"
@@ -276,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
                                     {"source": "streaming", "label": "Streaming services", "description": "The services you ticked, then free ones, then renting and buying.", "ready": True},
                                     {"source": "magpie", "label": "magpie", "description": "Search for the title in magpie when it runs nowhere else.", "ready": False}],
                         "providers": [{"id": i + 1, "name": n, "logo": None} for i, n in enumerate(["Orbit+", "Lumen", "Kinokiste", "Filmbude", "Flimmer"])],
-                        "region": "DE", "notifier": False}
+                        "region": "DE", "notifier": False, "llm": True}
             case ("GET", "plugins"):
                 return PLUGINS
             case ("POST", "plugins"):

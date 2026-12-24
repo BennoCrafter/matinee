@@ -60,6 +60,7 @@ targets:
     settings:
       GENERATE_INFOPLIST_FILE: YES
       PRODUCT_BUNDLE_IDENTIFIER: bennowo.matinee.uitests
+      SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
 schemes:
   Matinee:
     build:

@@ -17,7 +17,7 @@ struct ImportPage: View {
                     Button("Choose the export", systemImage: "square.and.arrow.down") { picking = true }
                         .disabled(uploading || state?.running == true)
                 } footer: {
-                    Text("On letterboxd.com: Settings, Data, Export your data. Pick the zip file here. Importing it twice adds nothing twice.")
+                    Text("On letterboxd.com: Settings, Data, Export your data. Pick the zip file here. Importing it twice adds nothing twice.").foregroundStyle(.muted)
                 }
                 if uploading {
                     Section { HStack(spacing: 12) { ProgressView(); Text("Sending the file") } }
@@ -61,7 +61,7 @@ struct ImportPage: View {
                     ForEach(state.missing, id: \.self) { Text($0) }
                 }
             } footer: {
-                Text("TMDB doesn't know these titles under this name. You can search for them and log them by hand.")
+                Text("TMDB doesn't know these titles under this name. You can search for them and log them by hand.").foregroundStyle(.muted)
             }
         }
     }

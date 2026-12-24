@@ -17,7 +17,7 @@ struct ThemePage: View {
                 .padding(.vertical, 8)
                 ColorPicker("Your own colour", selection: Binding { custom ?? color(current) } set: { custom = $0 }, supportsOpacity: false)
             } footer: {
-                Text("One colour tints background, cards and buttons. Text stays readable on all of them.")
+                Text("One colour tints background, cards and buttons. Text stays readable on all of them.").foregroundStyle(.muted)
             }
             .listRowBackground(palette.card.color)
         }
@@ -91,7 +91,7 @@ struct MoodsPage: View {
                 }
             } footer: {
                 if let problem { problem.foregroundStyle(.red) } else {
-                    Text("The moods you can pick after watching. Entries keep the ones they have.")
+                    Text("The moods you can pick after watching. Entries keep the ones they have.").foregroundStyle(.muted)
                 }
             }
             .listRowBackground(palette.card.color)

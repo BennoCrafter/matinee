@@ -16,7 +16,7 @@ struct PluginsPage: View {
                             Group {
                                 if plugin.enabled { Text(LocalizedStringKey(plugin.description)) } else { Text("Switched off") }
                             }
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(.footnote).foregroundStyle(.muted)
                         }
                     }
                     .listRowBackground(palette.card.color)
@@ -61,17 +61,17 @@ private struct PluginPage: View {
             Group {
                 Section {
                     if plugin.switchable { Toggle("Switched on", isOn: $enabled) }
-                } footer: { Text(LocalizedStringKey(plugin.description)) }
+                } footer: { Text(LocalizedStringKey(plugin.description)).foregroundStyle(.muted) }
                 ForEach(plugin.options) { option in
                     Section {
                         field(option)
-                    } header: { Text(LocalizedStringKey(option.label)) } footer: { Text(LocalizedStringKey(option.hint)) }
+                    } header: { Text(LocalizedStringKey(option.label)) } footer: { Text(LocalizedStringKey(option.hint)).foregroundStyle(.muted) }
                 }
                 if !plugin.options.isEmpty {
                     Section {
                         Button("Test it", systemImage: "bolt", action: test).disabled(testing)
                     } footer: {
-                        if let problem { problem.text.foregroundStyle(.red) } else if let answer { serverText(answer) }
+                        if let problem { problem.text.foregroundStyle(.red) } else if let answer { serverText(answer).foregroundStyle(.muted) }
                     }
                 }
             }
@@ -139,7 +139,7 @@ struct PeoplePage: View {
                         .contextMenu { if !mine { Button("Delete", systemImage: "trash", role: .destructive) { deleting = person } } }
                 }
                 Button("Add a person", systemImage: "plus") { adding = true }
-            } footer: { Text("Everyone has their own diary, watchlist and settings.") }
+            } footer: { Text("Everyone has their own diary, watchlist and settings.").foregroundStyle(.muted) }
             .listRowBackground(palette.card.color)
         }
         .modifier(ThemedForm())
@@ -185,7 +185,7 @@ private struct NewPersonSheet: View {
                     TextField("Name", text: $name).autocorrectionDisabled()
                     SecureField("Password", text: $password).textContentType(.newPassword)
                 } footer: {
-                    if let failure { failure.text.foregroundStyle(.red) } else { Text("At least 8 characters. They can change it later.") }
+                    if let failure { failure.text.foregroundStyle(.red) } else { Text("At least 8 characters. They can change it later.").foregroundStyle(.muted) }
                 }
                 .listRowBackground(palette.card.color)
             }

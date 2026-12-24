@@ -14,7 +14,7 @@ struct ServerPage: View {
                     .keyboardType(.URL).textContentType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .submitLabel(.continue).onSubmit(connect)
             } footer: {
-                if let failure { failure.text.foregroundStyle(.red) } else { Text("The address matinee has in your home network.") }
+                if let failure { failure.text.foregroundStyle(.red) } else { Text("The address matinee has in your home network.").foregroundStyle(.muted) }
             }
             BigButton(title: "Continue", busy: busy, action: connect).disabled(text.isEmpty)
         }
@@ -54,7 +54,7 @@ struct SignInPage: View {
                         .textContentType(creating ? .newPassword : .password)
                         .focused($inPassword).submitLabel(.go).onSubmit(signIn)
                 } footer: {
-                    if let failure { failure.text.foregroundStyle(.red) } else if creating { Text("At least 8 characters.") }
+                    if let failure { failure.text.foregroundStyle(.red) } else if creating { Text("At least 8 characters.").foregroundStyle(.muted) }
                 }
                 BigButton(title: creating ? "Create account" : "Sign in", busy: busy, action: signIn)
                     .disabled(name.isEmpty || password.count < (creating ? 8 : 1))
@@ -107,7 +107,7 @@ private struct Welcome<Content: View>: View {
         Form {
             VStack(spacing: 6) {
                 Text(verbatim: "matinee").font(.largeTitle.weight(.heavy))
-                Text(text).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(text).foregroundStyle(.muted).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity).padding(.top, 48)
             .listRowBackground(Color.clear)

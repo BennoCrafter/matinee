@@ -77,7 +77,7 @@ nonisolated struct Palette: Equatable, Sendable {
         }
     }
 
-    var background, card, line, text, muted, accent, onAccent: Shade
+    var background, card, line, text, muted, accent, onAccent, control: Shade
 
     init(seed: OKLCH) {
         func shade(_ light: Double, _ lightC: Double, _ dark: Double, _ darkC: Double) -> Shade {
@@ -90,6 +90,7 @@ nonisolated struct Palette: Equatable, Sendable {
         muted = shade(0.44, 0.035, 0.78, 0.03)
         accent = shade(0.42, 0.13, 0.85, 0.11)
         onAccent = shade(1, 0, 0.2, 0.02)
+        control = shade(0.42, 0.13, 0.6, 0.13)
     }
 
     private init() {
@@ -109,15 +110,26 @@ nonisolated struct Palette: Equatable, Sendable {
     static let presets = ["#E07A4F", "#D9A441", "#7A9A7E", "#2F8F83", "#3D5A80", "#5B7CD6", "#8E6BB8", "#A85566"]
 }
 
-extension EnvironmentValues {
+nonisolated extension EnvironmentValues {
     @Entry var palette = Palette.neutral
 }
 
+/// Quiet text. The system's `.secondary` is too pale for small text on tinted backgrounds.
+nonisolated struct Muted: ShapeStyle {
+    func resolve(in environment: EnvironmentValues) -> Color.Resolved {
+        environment.palette.muted.color.resolve(in: environment)
+    }
+}
+
+extension ShapeStyle where Self == Muted {
+    static var muted: Muted { Muted() }
+}
+
 extension View {
-    /// Once per screen or sheet. `.secondary` text then uses the palette's muted colour too.
+    /// Once per screen or sheet.
     func themed(_ palette: Palette) -> some View {
         environment(\.palette, palette)
-            .foregroundStyle(palette.text.color, palette.muted.color)
+            .foregroundStyle(palette.text.color)
             .tint(palette.accent.color)
     }
 
@@ -134,6 +146,24 @@ struct ThemedForm: ViewModifier {
         content
             .scrollContentBackground(.hidden)
             .background(palette.background.color)
+            .labeledContentStyle(QuietValue())
+            .toggleStyle(Switch())
             .themed(palette)
+    }
+
+    private struct QuietValue: LabeledContentStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            LabeledContent { configuration.content.foregroundStyle(.muted) } label: { configuration.label }
+                .labeledContentStyle(.automatic)
+        }
+    }
+
+    /// The accent is nearly white in dark mode, and so is the switch's knob.
+    private struct Switch: ToggleStyle {
+        @Environment(\.palette) private var palette
+
+        func makeBody(configuration: Configuration) -> some View {
+            Toggle(configuration).toggleStyle(.switch).tint(palette.control.color)
+        }
     }
 }

@@ -80,7 +80,7 @@ private struct SearchRow: View {
                             .accessibilityLabel(card.kind == .tv ? "Show" : "Film")
                         Text(card.facts(locale, genres: 1))
                     }
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(.subheadline).foregroundStyle(.muted)
                 }
                 Spacer(minLength: 0)
             }

@@ -83,7 +83,7 @@ struct RatingControl: View {
             }
 
             Button("Remove rating", systemImage: "xmark.circle.fill") { rating = nil }
-                .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.secondary)
+                .labelStyle(.iconOnly).buttonStyle(.plain).foregroundStyle(.muted)
                 .frame(minWidth: 32, minHeight: 44)
                 .opacity(rating == nil ? 0 : 1)
                 .disabled(rating == nil)
@@ -97,7 +97,7 @@ struct RatingControl: View {
             ForEach(1 ... 5, id: \.self) { star in
                 Image(systemName: starSymbol(star, rating ?? 0))
                     .font(.system(size: 34))
-                    .foregroundStyle((rating ?? 0) >= star * 2 - 1 ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    .foregroundStyle((rating ?? 0) >= star * 2 - 1 ? AnyShapeStyle(.tint) : AnyShapeStyle(.muted))
                     .frame(maxWidth: .infinity, minHeight: 48)
             }
         }

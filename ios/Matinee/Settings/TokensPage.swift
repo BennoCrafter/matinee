@@ -17,7 +17,7 @@ struct TokensPage: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(token.name)
                         if let date = Day.date(String(token.created.prefix(10))) {
-                            Text("Created \(date, format: .dateTime.day().month(.wide).year())").font(.footnote).foregroundStyle(.secondary)
+                            Text("Created \(date, format: .dateTime.day().month(.wide).year())").font(.footnote).foregroundStyle(.muted)
                         }
                     }
                     .swipeActions { Button("Revoke", systemImage: "trash") { revoking = token }.tint(.red) }
@@ -25,7 +25,7 @@ struct TokensPage: View {
                 }
                 Button("Create a token", systemImage: "plus") { name = "Claude"; naming = true }
             } footer: {
-                Text("With a token, Claude can read your diary, log, rate and save titles. It can never delete anything.")
+                Text("With a token, Claude can read your diary, log, rate and save titles. It can never delete anything.").foregroundStyle(.muted)
             }
             .listRowBackground(palette.card.color)
         }
@@ -87,7 +87,7 @@ private struct NewTokenSheet: View {
                     Section {
                         SecretText(text: token.token)
                     } header: { Text("Token") } footer: {
-                        Text("You see this only now. If you lose it, revoke it and create another one.")
+                        Text("You see this only now. If you lose it, revoke it and create another one.").foregroundStyle(.muted)
                     }
                 }
                 .listRowBackground(palette.card.color)

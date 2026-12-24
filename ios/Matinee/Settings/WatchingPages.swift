@@ -24,7 +24,7 @@ struct ServicesPage: View {
                     }
                 }
             } footer: {
-                if all.isEmpty { Text("Your server doesn't know any services yet. It needs a TMDB key, which an admin sets up under Plugins.") }
+                if all.isEmpty { Text("Your server doesn't know any services yet. It needs a TMDB key, which an admin sets up under Plugins.").foregroundStyle(.muted) }
             }
             .listRowBackground(palette.card.color)
         }
@@ -58,7 +58,7 @@ struct SourcesPage: View {
                                     if source.ready { Text(LocalizedStringKey(source.description)) }
                                     else { Text("Not set up yet. An admin can do that under Plugins.") }
                                 }
-                                .font(.footnote).foregroundStyle(.secondary)
+                                .font(.footnote).foregroundStyle(.muted)
                             }
                         }
                         .disabled(!source.ready)
@@ -72,7 +72,7 @@ struct SourcesPage: View {
                     }
                 }
             } footer: {
-                Text("The first one that has a title becomes its watch button. Drag to change the order.")
+                Text("The first one that has a title becomes its watch button. Drag to change the order.").foregroundStyle(.muted)
             }
             .listRowBackground(palette.card.color)
         }

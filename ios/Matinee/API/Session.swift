@@ -16,6 +16,7 @@ final class Session {
     private(set) var meta: Meta?
     /// The last request didn't reach the server; pages then show what was loaded last.
     private(set) var offline = false
+    let chat = Chat()
     /// Goes up with every write, so that all pages load again.
     var revision = 0
     /// The entry whose details are open.
@@ -63,15 +64,18 @@ final class Session {
 
     func connect(to address: String) async throws {
         guard let url = serverURL(from: address) else { throw APIError(status: 400, message: "That is not a server address") }
-        let old = server
+        let old = (server, token)
         server = url
+        // One server's token is nobody else's business.
+        if url != old.0 { token = nil }
         do {
-            let status: Status = try await get("status", cacheAs: "status")
+            let status: Status = try await get("status")
+            if token == nil { forget() }
             UserDefaults.standard.set(url.absoluteString, forKey: "server")
             apply(status)
             if case .ready = phase { await loadMeta() }
         } catch {
-            server = old
+            (server, token) = old
             throw error
         }
     }
@@ -102,6 +106,7 @@ final class Session {
         me = nil
         editing = nil
         unsaved = nil
+        chat.reset()
         DiskCache.clear()
         phase = .signIn
     }
@@ -178,17 +183,7 @@ final class Session {
     private func call(
         _ method: String, _ path: String, _ query: [String: String] = [:], body: Data? = nil, type: String = "application/json"
     ) async throws -> Data {
-        guard let server else { throw URLError(.badURL) }
-        var url = server.appending(path: "api/" + path)
-        if !query.isEmpty { url.append(queryItems: query.map { URLQueryItem(name: $0.key, value: $0.value) }) }
-        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
-        request.httpMethod = method
-        request.httpBody = body
-        // The token is the only way in: a leftover session cookie would survive signing out.
-        request.httpShouldHandleCookies = false
-        if body != nil { request.setValue(type, forHTTPHeaderField: "Content-Type") }
-        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
-
+        let request = try request(method, path, query, body: body, type: type)
         let data: Data, response: URLResponse
         do {
             (data, response) = try await URLSession.shared.data(for: request)
@@ -198,11 +193,43 @@ final class Session {
         }
         offline = false
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200 ..< 300).contains(status) else {
-            if status == 401, path != "me/password", case .ready = phase { forget() }
-            throw APIError(status: status, data: data)
-        }
+        guard (200 ..< 300).contains(status) else { throw refused(status, path, data) }
         return data
+    }
+
+    /// An answer that arrives line by line. Cancelling the task closes the connection.
+    func lines(_ path: String, _ body: [String: Any]) async throws -> AsyncLineSequence<URLSession.AsyncBytes> {
+        let request = try request(
+            "POST", path, [:], body: JSONSerialization.data(withJSONObject: body), type: "application/json", timeout: 150)
+        let (bytes, response) = try await URLSession.shared.bytes(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200 ..< 300).contains(status) else {
+            var data = Data()
+            for try await byte in bytes { data.append(byte) }
+            throw refused(status, path, data)
+        }
+        return bytes.lines
+    }
+
+    private func refused(_ status: Int, _ path: String, _ data: Data) -> APIError {
+        if status == 401, path != "me/password", case .ready = phase { forget() }
+        return APIError(status: status, data: data)
+    }
+
+    private func request(
+        _ method: String, _ path: String, _ query: [String: String], body: Data?, type: String, timeout: TimeInterval = 20
+    ) throws -> URLRequest {
+        guard let server else { throw URLError(.badURL) }
+        var url = server.appending(path: "api/" + path)
+        if !query.isEmpty { url.append(queryItems: query.map { URLQueryItem(name: $0.key, value: $0.value) }) }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
+        request.httpMethod = method
+        request.httpBody = body
+        // The token is the only way in: a leftover session cookie would survive signing out.
+        request.httpShouldHandleCookies = false
+        if body != nil { request.setValue(type, forHTTPHeaderField: "Content-Type") }
+        if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        return request
     }
 }
 

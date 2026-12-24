@@ -9,10 +9,10 @@ struct EntryLine: View {
             Poster(card: entry.title, size: .w185, radius: 8).frame(width: 54)
             VStack(alignment: .leading, spacing: 3) {
                 Text(entry.title.title).font(.headline)
-                if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.secondary) }
+                if let episode = entry.episodeText { episode.font(.subheadline).foregroundStyle(.muted) }
                 EntryNotes(entry: entry)
                 if showsDate, let date = entry.date.flatMap(Day.date) {
-                    Text(date, format: .dateTime.weekday(.wide).day().month(.wide)).font(.footnote).foregroundStyle(.secondary)
+                    Text(date, format: .dateTime.weekday(.wide).day().month(.wide)).font(.footnote).foregroundStyle(.muted)
                 }
             }
             Spacer(minLength: 0)
@@ -34,6 +34,6 @@ struct EntryNotes: View {
         }
         if !entry.note.isEmpty { Text(entry.note).font(.subheadline) }
         let extra = entry.fields.sorted { $0.key < $1.key }.map(\.value).filter { !$0.isEmpty } + entry.tags.map { "#" + $0 }
-        if !extra.isEmpty { Text(extra.joined(separator: " · ")).font(.footnote).foregroundStyle(.secondary) }
+        if !extra.isEmpty { Text(extra.joined(separator: " · ")).font(.footnote).foregroundStyle(.muted) }
     }
 }

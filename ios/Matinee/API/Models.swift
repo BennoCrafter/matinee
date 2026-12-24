@@ -159,6 +159,9 @@ nonisolated struct Settings: Codable, Equatable, Sendable {
     var moods: [Mood]
     var `public`: Bool
     var jellyfin: String?
+    /// Missing on older servers, which means yes.
+    var ai: Bool?
+    var chat: Bool?
     var notify: Notify
 
     struct Notify: Codable, Equatable, Sendable {
@@ -206,6 +209,7 @@ nonisolated struct Home: Decodable, Sendable {
     struct Reason: Decodable, Sendable {
         var type: String
         var title: String?
+        var text: String?
     }
 
     struct Pick: Decodable, Identifiable, Sendable {
@@ -263,6 +267,7 @@ nonisolated struct Meta: Decodable, Sendable {
     var providers: [Provider]
     var region: String
     var notifier: Bool
+    var llm: Bool?
 }
 
 nonisolated struct Plugin: Decodable, Identifiable, Sendable {

@@ -20,12 +20,13 @@ struct WatchlistPage: View {
                         LoadingOrFailed(failure: failure)
                     }
                 }
-                .padding(.bottom, 24)
+                .padding(.bottom, ChatButton.room)
             }
             .background(palette.background.color, ignoresSafeAreaEdges: .all)
             .navigationTitle("Watchlist")
             .toolbarTitleDisplayMode(.inlineLarge)
             .refreshable { await load() }
+            .overlay(alignment: .bottomTrailing) { ChatButton() }
             .task(id: session.revision) { await load() }
         }
     }
@@ -120,8 +121,8 @@ private struct SavedCell: View {
                 Poster(card: card).zoomSource(route, zoom)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.title).font(.headline).lineLimit(2)
-                    if let watch = card.watch, watch.mine { OfferLine(offer: watch).font(.subheadline).foregroundStyle(.secondary) }
-                    if saved.shared { Label("Shared", systemImage: "person.2").font(.footnote).foregroundStyle(.secondary) }
+                    if let watch = card.watch, watch.mine { OfferLine(offer: watch).font(.subheadline).foregroundStyle(.muted) }
+                    if saved.shared { Label("Shared", systemImage: "person.2").font(.footnote).foregroundStyle(.muted) }
                 }
             }
             .contentShape(.rect)

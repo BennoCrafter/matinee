@@ -46,6 +46,7 @@ struct DiaryTimeline: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .contentMargins(.bottom, ChatButton.room, for: .scrollContent)
         .refreshable { await load() }
         .task(id: session.revision) { await load() }
     }
@@ -90,9 +91,9 @@ private struct DayLabel: View {
         VStack(spacing: 0) {
             if let day = date.flatMap(Day.date) {
                 Text(Day.calendar.component(.day, from: day), format: .number).font(.title2.bold())
-                Text(day, format: .dateTime.month(.abbreviated)).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                Text(day, format: .dateTime.month(.abbreviated)).font(.footnote.weight(.semibold)).foregroundStyle(.muted)
             } else {
-                Text("No date").font(.caption.weight(.semibold)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text("No date").font(.caption.weight(.semibold)).foregroundStyle(.muted).multilineTextAlignment(.center)
             }
         }
         .minimumScaleFactor(0.6)
@@ -166,15 +167,15 @@ private struct EpisodeGroup: View {
                     Poster(card: item.first.title, size: .w185, radius: 8).frame(width: 54)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.first.title.title).font(.headline)
-                        Text("\(item.entries.count) episodes").font(.subheadline).foregroundStyle(.secondary)
+                        Text("\(item.entries.count) episodes").font(.subheadline).foregroundStyle(.muted)
                         if !open {
                             ForEach(item.entries.reversed()) { entry in
-                                entry.episodeText?.font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                                entry.episodeText?.font(.footnote).foregroundStyle(.muted).lineLimit(1)
                             }
                         }
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down").font(.footnote.bold()).foregroundStyle(.muted)
                         .rotationEffect(.degrees(open ? 180 : 0)).padding(.top, 4)
                 }
                 .contentShape(.rect)

@@ -34,8 +34,8 @@ struct TitlePage: View {
                     Link(destination: url) { Label("Open at TMDB", systemImage: "safari") }
                 }
             }
-            .logDialogs(flow)
         }
+        .logDialogs(flow)
         .refreshable { await load() }
         .task(id: session.revision) { await load() }
         .task {
@@ -76,10 +76,10 @@ private struct Overview: View {
         if !title.overview.isEmpty || !title.tagline.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
                 SectionTitle("What it's about")
-                if !title.tagline.isEmpty { Text(title.tagline).font(.headline).foregroundStyle(.secondary) }
+                if !title.tagline.isEmpty { Text(title.tagline).font(.headline).foregroundStyle(.muted) }
                 if !title.overview.isEmpty { Text(title.overview) }
                 if title.original != title.card.title, !title.original.isEmpty {
-                    Text("Original title: \(title.original)").font(.footnote).foregroundStyle(.secondary)
+                    Text("Original title: \(title.original)").font(.footnote).foregroundStyle(.muted)
                 }
             }
         }
@@ -103,7 +103,7 @@ private struct EntriesSection: View {
                         } else {
                             Text("No date").font(.headline)
                         }
-                        entry.episodeText?.font(.subheadline).foregroundStyle(.secondary)
+                        entry.episodeText?.font(.subheadline).foregroundStyle(.muted)
                         EntryNotes(entry: entry)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -128,6 +128,7 @@ private struct ShowRating: View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle("The whole show")
             SavedRating(id: id, season: nil, rating: rating)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16).padding(.vertical, 10).cardBackground(palette)
         }
     }
@@ -192,7 +193,7 @@ private struct CastSection: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Photo(path: person.photo, name: person.name).frame(width: min(width, 170), height: min(width, 170) * 1.25)
                                 Text(person.name).font(.subheadline.weight(.semibold))
-                                Text(person.role).font(.footnote).foregroundStyle(.secondary)
+                                Text(person.role).font(.footnote).foregroundStyle(.muted)
                             }
                             .lineLimit(2)
                             .frame(width: min(width, 170), alignment: .leading)

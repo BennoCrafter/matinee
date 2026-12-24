@@ -21,6 +21,8 @@ func serverText(_ sentence: String) -> Text {
     if let m = sentence.wholeMatch(of: /JustWatch answered with (\d+) offers/) { return Text("JustWatch answered with \(String(m.1)) offers") }
     if let m = sentence.wholeMatch(of: /Jellyfin answered: (\d+) films and shows/) { return Text("Jellyfin answered: \(String(m.1)) films and shows") }
     if let m = sentence.wholeMatch(of: /magpie (\S+) answered/) { return Text("magpie \(String(m.1)) answered") }
+    if let m = sentence.wholeMatch(of: /(\S+) and (\S+) answered/) { return Text("\(String(m.1)) and \(String(m.2)) answered") }
+    if let m = sentence.wholeMatch(of: /(\S+) answered/) { return Text("\(String(m.1)) answered") }
     return Text(LocalizedStringKey(sentence))
 }
 
@@ -73,10 +75,10 @@ struct StaleNote: View {
     var body: some View {
         if session.offline {
             Label("Offline. This is how it looked last time.", systemImage: "wifi.slash")
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(.muted)
         } else if let failure {
             Label { failure.text } icon: { Image(systemName: "exclamationmark.triangle") }
-                .font(.footnote).foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(.muted)
         }
     }
 }
