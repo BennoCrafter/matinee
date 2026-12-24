@@ -42,4 +42,6 @@ class Jellyfin(Source):
     def find(self, data: dict, settings: dict, deep: bool) -> list[dict]:
         item = app.cache.get("jellyfin", 600, self._library).get(data["id"])
         base = (self.opt("public_url") or self.opt("url")).rstrip("/")
-        return [offer(self.name, self.label, "library", True, f"{base}/web/#/details?id={item}")] if item else []
+        return (
+            [offer(self.name, self.label, "library", True, f"{base}/web/#/details?id={item}")] if item else []
+        )

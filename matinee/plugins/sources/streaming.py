@@ -51,5 +51,7 @@ class Streaming(Source):
         for f in found:
             name = base_name(f["name"])
             yours = f["type"] == "free" or (f["type"] == "stream" and name in mine)
-            out.setdefault((name, f["type"]), offer(self.name, name, f["type"], yours, f["url"], logos.get(name)))
+            out.setdefault(
+                (name, f["type"]), offer(self.name, name, f["type"], yours, f["url"], logos.get(name))
+            )
         return sorted(out.values(), key=lambda o: (not o["mine"], ORDER.index(o["type"])))

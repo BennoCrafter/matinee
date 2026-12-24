@@ -36,7 +36,9 @@ def _ask(title: str, title_id: str) -> list[dict]:
     kind, _, number = title_id.partition("-")
     country = tmdb.region()
     variables = {"filter": {"searchQuery": title}, "country": country, "language": country.lower() if country == "DE" else "en"}  # fmt: skip
-    answer = request("https://apis.justwatch.com/graphql", {"query": QUERY, "variables": variables}, timeout=8)
+    answer = request(
+        "https://apis.justwatch.com/graphql", {"query": QUERY, "variables": variables}, timeout=8
+    )
     try:
         nodes = [e["node"] for e in answer["data"]["popularTitles"]["edges"]]
         wanted = "SHOW" if kind == "tv" else "MOVIE"

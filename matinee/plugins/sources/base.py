@@ -12,5 +12,7 @@ class Source(Plugin):
         raise NotImplementedError
 
 
-def offer(source: str, label: str, type: str, mine: bool, url: str | None = None, logo: str | None = None) -> dict:
+def offer(
+    source: str, label: str, type: str, mine: bool, url: str | None = None, logo: str | None = None
+) -> dict:
     return {"source": source, "label": label, "url": url, "logo": logo, "mine": mine, "type": type}

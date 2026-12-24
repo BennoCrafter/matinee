@@ -75,10 +75,13 @@ def register(cls: type[Plugin]) -> type[Plugin]:
 
 
 def registry() -> dict[str, dict[str, type[Plugin]]]:
-    """{kind: {name: class}}, in the order of BUILTINS."""
+    """{kind: {name: class}}, in the order of BUILTINS, whatever got imported first."""
     for module in BUILTINS:
         importlib.import_module(module)
-    return _registry
+    return {
+        kind: dict(sorted(group.items(), key=lambda kv: BUILTINS.index(kv[1].__module__)))
+        for kind, group in _registry.items()
+    }
 
 
 def get(kind: str, name: str, draft: dict | None = None) -> Any:
@@ -116,7 +119,9 @@ def _clean(p: Plugin, options: Any) -> dict:
     if not isinstance(options, dict) or not options.keys() <= keys.keys():
         raise ValueError("Unknown option")
     values = {k: str(v or "").strip() for k, v in options.items()}
-    return {k: v for k, v in values.items() if v or not keys[k].secret}  # an empty secret keeps the stored one
+    return {
+        k: v for k, v in values.items() if v or not keys[k].secret
+    }  # an empty secret keeps the stored one
 
 
 def save(ref: Any, enabled: Any = None, options: Any = None) -> list[dict]:

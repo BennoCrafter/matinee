@@ -82,7 +82,9 @@ def search(query: str, lang: str, kind: str = "multi", year: int | None = None) 
 
 def _fetch_title(title_id: str, lang: str) -> dict:
     kind, _, number = title_id.partition("-")
-    r = _ask(f"{kind}/{number}", language=LANGS[lang], append_to_response="credits,watch/providers,recommendations")
+    r = _ask(
+        f"{kind}/{number}", language=LANGS[lang], append_to_response="credits,watch/providers,recommendations"
+    )
     genres = _genres(lang)
     show = kind == "tv"
     last, coming = r.get("last_episode_to_air") or {}, r.get("next_episode_to_air") or {}
