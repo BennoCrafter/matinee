@@ -96,7 +96,7 @@ private struct NewTokenSheet: View {
             .navigationTitle("Your new token")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button("Done", systemImage: "checkmark", role: .confirm) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { ConfirmButton("Done") { dismiss() } }
             }
         }
         // It can't be shown again, so a stray swipe must not close it.

@@ -9,7 +9,7 @@ struct WatchlistPage: View {
     @State private var filter = WatchlistFilter()
     @AppStorage("posterSize") private var size = PosterSize.standard
     /// The size a pinch started from.
-    @State private var pinched: Int?
+    @GestureState private var pinched: Int?
 
     var body: some View {
         TitleStack {
@@ -51,13 +51,12 @@ struct WatchlistPage: View {
 
     private var pinch: some Gesture {
         MagnifyGesture()
+            .updating($pinched) { _, start, _ in start = start ?? size }
             .onChanged { value in
                 let start = pinched ?? size
-                pinched = start
                 let new = PosterSize.step(from: start, magnification: value.magnification)
                 if new != size { resize(new) }
             }
-            .onEnded { _ in pinched = nil }
     }
 
     private var filterBar: some View {
@@ -114,7 +113,7 @@ struct WatchlistPage: View {
 
 nonisolated enum PosterSize {
     /// The narrowest a poster gets in each step.
-    static let widths: [CGFloat] = [76, 104, 150, 200, 300]
+    static let widths: [CGFloat] = [76, 104, 150, 220]
     static let standard = 2
 
     static func step(from start: Int, magnification: CGFloat) -> Int {

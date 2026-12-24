@@ -76,7 +76,13 @@ THEMES = [{"name": n, "label": label, "light": dict(zip(COLORS, light.split())),
     ("gruvbox", "Gruvbox", "#fbf1c7 #fffbe6 #3c3836 #665c54 #e0d1a5 #857a6b #af3a03 #ffffff", "#282828 #3c3836 #ebdbb2 #bdae93 #504945 #928374 #fe8019 #1d2021"),
     ("nord", "Nord", "#eceff4 #ffffff #2e3440 #4c566a #d8dee9 #77839a #4a6c94 #ffffff", "#2e3440 #3b4252 #eceff4 #c3cbd9 #4c566a #8f9bb0 #88c0d0 #2e3440"),
 ]]
+AI = {"enabled": True, "presets": [
+    {"name": n, "label": label, "url": url, "needs_key": not local, "key_url": None if local else url, "local": local}
+    for n, label, url, local in (("kettle", "Kettle", "http://localhost:9", True), ("nimbus", "Nimbus AI", "https://nimbus.invalid/v1", False))],
+    "chat": {"url": "http://localhost:9", "has_key": False, "model": "popcorn:9b"}, "embed": {"url": "", "has_key": False, "model": "salt"},
+    "search": {"known": 640, "total": 2000, "building": True}}
 PLUGINS = [
+    {"ref": "service.llm", "label": "Language model", "description": "Has its own page.", "switchable": True, "enabled": True, "options": []},
     {"ref": "service.tmdb", "label": "TMDB", "description": "Titles, posters and episodes. matinee doesn't work without it.", "switchable": False, "enabled": True, "options": [
         {"key": "key", "label": "API key", "hint": "Free at themoviedb.org under Settings, API.", "secret": True, "value": "", "set": True},
         {"key": "region", "label": "Country", "hint": "Two letters, like DE or US: decides which streaming services are shown.", "secret": False, "value": "DE", "set": True}]},
@@ -315,6 +321,21 @@ class Handler(BaseHTTPRequestHandler):
                                     {"source": "magpie", "label": "magpie", "description": "Search for the title in magpie when it runs nowhere else.", "ready": False}],
                         "providers": [{"id": i + 1, "name": n, "logo": None} for i, n in enumerate(["Orbit+", "Lumen", "Kinokiste", "Filmbude", "Flimmer"])],
                         "region": "DE", "themes": THEMES, "notifier": False, "llm": True}
+            case ("GET", "ai"):
+                return AI
+            case ("POST", "ai"):
+                AI["enabled"] = b.get("enabled", AI["enabled"])
+                for part in ("chat", "embed"):
+                    if part in b:
+                        AI[part] = {"url": b[part]["url"], "has_key": bool(b[part].get("key")), "model": b[part]["model"]}
+                return AI
+            case ("POST", "ai", "models"):
+                if "nimbus" in b["url"] and b.get("key") != "right":
+                    return {"error": "The language model doesn't know this address or model"}, 502
+                return [{"name": n, "size": size, "chat": n != "salt", "embed": n == "salt"} for n, size in (("caramel:4b", "4.3B"), ("popcorn:9b", "9.7B"), ("salt", "307M"))]
+            case ("POST", "ai", "test"):
+                time.sleep(1)
+                return {"text": f"{AI['chat']['model']} answered"}
             case ("GET", "plugins"):
                 return PLUGINS
             case ("POST", "plugins"):

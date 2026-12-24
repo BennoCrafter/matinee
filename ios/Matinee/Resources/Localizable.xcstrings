@@ -286,7 +286,6 @@
       }
     },
     "API key" : {
-      "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -447,16 +446,6 @@
         }
       }
     },
-    "Administration" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwaltung"
-          }
-        }
-      }
-    },
     "All up to here" : {
       "localizations" : {
         "de" : {
@@ -560,6 +549,26 @@
         }
       }
     },
+    "Anything OpenAI-compatible" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles, was mit OpenAI kompatibel ist"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aussehen"
+          }
+        }
+      }
+    },
     "As the matinee server reaches it, like http://host.docker.internal:8015." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -578,6 +587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "So, wie der matinee-Server sie erreicht, etwa http://host.docker.internal:8096."
+          }
+        }
+      }
+    },
+    "As your matinee server reaches it, not this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So, wie dein matinee-Server sie erreicht, nicht dieses Gerät."
           }
         }
       }
@@ -756,12 +775,32 @@
         }
       }
     },
+    "Chat and suggestions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chat und Vorschläge"
+          }
+        }
+      }
+    },
     "Chat settings" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chat-Einstellungen"
+          }
+        }
+      }
+    },
+    "Choose a model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell aussuchen"
           }
         }
       }
@@ -812,6 +851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbinden"
+          }
+        }
+      }
+    },
+    "Connect and show models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinden und Modelle zeigen"
           }
         }
       }
@@ -957,6 +1006,16 @@
         }
       }
     },
+    "Data" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daten"
+          }
+        }
+      }
+    },
     "Data and images: TMDB. Streaming: JustWatch." : {
       "localizations" : {
         "de" : {
@@ -1037,6 +1096,16 @@
         }
       }
     },
+    "Diary and moods" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tagebuch und Stimmungen"
+          }
+        }
+      }
+    },
     "Diary of %@" : {
       "localizations" : {
         "de" : {
@@ -1103,6 +1172,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adresse selbst eingeben"
+          }
+        }
+      }
+    },
+    "Enter an address first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib zuerst eine Adresse ein"
           }
         }
       }
@@ -1260,6 +1340,16 @@
         }
       }
     },
+    "Get a key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüssel besorgen"
+          }
+        }
+      }
+    },
     "Go to" : {
       "localizations" : {
         "de" : {
@@ -1331,6 +1421,16 @@
         }
       }
     },
+    "Household" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haushalt"
+          }
+        }
+      }
+    },
     "How I searched" : {
       "localizations" : {
         "de" : {
@@ -1347,6 +1447,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Import aus Letterboxd"
+          }
+        }
+      }
+    },
+    "In its answers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Antworten"
           }
         }
       }
@@ -1606,6 +1716,16 @@
         }
       }
     },
+    "Lets the chat find titles by what they are about, not only by name and genre." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So findet der Chat Titel danach, worum es geht, nicht nur nach Name und Genre."
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "de" : {
@@ -1666,16 +1786,6 @@
         }
       }
     },
-    "Look" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aussehen"
-          }
-        }
-      }
-    },
     "Looking around your network" : {
       "localizations" : {
         "de" : {
@@ -1692,6 +1802,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gemacht von"
+          }
+        }
+      }
+    },
+    "Made for something else" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für etwas anderes gemacht"
           }
         }
       }
@@ -1969,6 +2089,16 @@
         }
       }
     },
+    "No model has this name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Modell heißt so"
+          }
+        }
+      }
+    },
     "No service has this name" : {
       "localizations" : {
         "de" : {
@@ -2172,16 +2302,6 @@
         }
       }
     },
-    "On" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "An"
-          }
-        }
-      }
-    },
     "On letterboxd.com: Settings, Data, Export your data. Pick the zip file here. Importing it twice adds nothing twice." : {
       "localizations" : {
         "de" : {
@@ -2212,6 +2332,16 @@
         }
       }
     },
+    "Online service, needs a key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onlinedienst, braucht einen Schlüssel"
+          }
+        }
+      }
+    },
     "Only an admin can do this" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2219,6 +2349,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das kann nur ein Admin"
+          }
+        }
+      }
+    },
+    "Only if this server asks for one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur, wenn dieser Server einen verlangt."
           }
         }
       }
@@ -2314,6 +2454,16 @@
         }
       }
     },
+    "Other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer"
+          }
+        }
+      }
+    },
     "Other server" : {
       "localizations" : {
         "de" : {
@@ -2404,6 +2554,16 @@
         }
       }
     },
+    "Powers the chat and picks better suggestions for tonight, for everyone in your household." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treibt den Chat an und sucht bessere Vorschläge für heute Abend aus, für alle in deinem Haushalt."
+          }
+        }
+      }
+    },
     "Powers the chat and picks better suggestions. For suggestions it gets titles, ratings and moods; in the chat it can read the whole diary, with notes, of whoever is asking. A model on your own server keeps that at home." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2435,12 +2595,42 @@
         }
       }
     },
+    "Provider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbieter"
+          }
+        }
+      }
+    },
     "Put on your watchlist" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf deine Watchlist gesetzt"
+          }
+        }
+      }
+    },
+    "Questions and the descriptions of titles go to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen und die Beschreibungen von Titeln gehen an %@."
+          }
+        }
+      }
+    },
+    "Questions, ratings and moods go to %@, and the diary with its notes from everyone who lets the chat read it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fragen, Bewertungen und Stimmungen gehen an %@, dazu das Tagebuch mit Notizen von allen, die den Chat darin lesen lassen."
           }
         }
       }
@@ -2482,6 +2672,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mein Tagebuch lesen"
+          }
+        }
+      }
+    },
+    "Ready to search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit zum Suchen"
           }
         }
       }
@@ -2576,6 +2776,16 @@
         }
       }
     },
+    "Runs on your own computer" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft auf deinem eigenen Computer"
+          }
+        }
+      }
+    },
     "S%lld E%lld" : {
       "localizations" : {
         "de" : {
@@ -2613,6 +2823,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salbei"
+          }
+        }
+      }
+    },
+    "Same server as the chat" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derselbe Server wie beim Chat"
           }
         }
       }
@@ -2677,6 +2897,27 @@
         }
       }
     },
+    "Search by meaning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche nach Bedeutung"
+          }
+        }
+      }
+    },
+    "Search by meaning is still being prepared" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche nach Bedeutung wird noch vorbereitet"
+          }
+        }
+      }
+    },
     "Search by meaning is still being prepared, use discover instead" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2684,6 +2925,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Suche nach Bedeutung wird noch vorbereitet"
+          }
+        }
+      }
+    },
+    "Search by meaning isn't set up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Suche nach Bedeutung ist nicht eingerichtet"
           }
         }
       }
@@ -2994,12 +3246,12 @@
         }
       }
     },
-    "Sign out on this phone?" : {
+    "Sign out on this device?" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf diesem iPhone abmelden?"
+            "value" : "Auf diesem Gerät abmelden?"
           }
         }
       }
@@ -3106,6 +3358,16 @@
         }
       }
     },
+    "Streaming" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streaming"
+          }
+        }
+      }
+    },
     "Streaming services" : {
       "localizations" : {
         "de" : {
@@ -3116,12 +3378,22 @@
         }
       }
     },
-    "Suggestions" : {
+    "Suggestions on the start page" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorschläge"
+            "value" : "Vorschläge auf der Startseite"
+          }
+        }
+      }
+    },
+    "Suitable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passend"
           }
         }
       }
@@ -3517,6 +3789,27 @@
         }
       }
     },
+    "This address doesn't answer like a language model server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Adresse antwortet nicht wie der Server eines Sprachmodells"
+          }
+        }
+      }
+    },
+    "This can take a minute." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kann eine Minute dauern."
+          }
+        }
+      }
+    },
     "This can't be undone." : {
       "localizations" : {
         "de" : {
@@ -3659,6 +3952,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Staffel"
+          }
+        }
+      }
+    },
+    "This server has no models yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Server hat noch keine Modelle"
           }
         }
       }
@@ -3956,16 +4259,6 @@
         }
       }
     },
-    "Watching" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schauen"
-          }
-        }
-      }
-    },
     "Watchlist" : {
       "localizations" : {
         "de" : {
@@ -4169,6 +4462,16 @@
         }
       }
     },
+    "You" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du"
+          }
+        }
+      }
+    },
     "You can't delete yourself" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4290,12 +4593,12 @@
         }
       }
     },
-    "Your server has no language model yet. An admin can set one up under Plugins." : {
+    "Your server has no language model yet. An admin can set one up in the settings." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Server hat noch kein Sprachmodell. Ein Admin kann eins unter Plugins einrichten."
+            "value" : "Dein Server hat noch kein Sprachmodell. Ein Admin kann eins in den Einstellungen einrichten."
           }
         }
       }
@@ -4306,16 +4609,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Server kann noch keine Mitteilungen senden. Ein Admin kann das unter Plugins einrichten."
-          }
-        }
-      }
-    },
-    "Your server has none yet. An admin can set one up under Plugins." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dein Server hat noch keins. Ein Admin kann eins unter Plugins einrichten."
           }
         }
       }

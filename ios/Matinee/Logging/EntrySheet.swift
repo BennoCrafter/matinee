@@ -102,7 +102,7 @@ struct EntrySheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) { state }
-                ToolbarItem(placement: .confirmationAction) { Button("Done", systemImage: "checkmark", role: .confirm) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) { ConfirmButton("Done") { dismiss() } }
             }
             .failureAlert($deleteFailure)
         }

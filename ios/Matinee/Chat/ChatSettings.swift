@@ -13,16 +13,24 @@ struct ChatSettingsPage: View {
         Form {
             Group {
                 Section {
-                    Toggle("Show the chat button", isOn: Binding { llm && session.me?.settings.chat != false } set: { on in session.save { $0.chat = on } })
+                    Toggle("Pick for tonight", isOn: Binding { llm && session.me?.settings.ai != false } set: { on in session.save { $0.ai = on } })
+                } header: {
+                    Text("Suggestions on the start page")
                 } footer: {
-                    if !llm { Text("Your server has no language model yet. An admin can set one up under Plugins.").foregroundStyle(.muted) }
+                    if llm { Text("For tonight it gets titles, ratings and moods, never notes or names.").foregroundStyle(.muted) }
+                    else { Text("Your server has no language model yet. An admin can set one up in the settings.").foregroundStyle(.muted) }
+                }
+                Section {
+                    Toggle("Show the chat button", isOn: Binding { llm && session.me?.settings.chat != false } set: { on in session.save { $0.chat = on } })
+                } header: {
+                    Text("Chat")
                 }
                 Section {
                     Toggle("Read my diary", isOn: session.setting(\.chat_diary, or: true))
                 } footer: {
                     Text("It then knows your ratings, moods and notes. Without it, it only knows what you write.").foregroundStyle(.muted)
                 }
-                Section("Suggestions") {
+                Section("In its answers") {
                     Toggle("Only what I can watch now", isOn: session.setting(\.chat_available, or: false))
                     Toggle("Also what I have seen", isOn: session.setting(\.chat_seen, or: false))
                     Picker("Titles per answer", selection: session.setting(\.chat_count, or: 5)) {
@@ -44,7 +52,7 @@ struct ChatSettingsPage: View {
             .disabled(!llm)
         }
         .modifier(ThemedForm())
-        .navigationTitle("Chat")
+        .navigationTitle("Chat and suggestions")
         .navigationBarTitleDisplayMode(.inline)
         .task { status = try? await session.get("chat/status") }
         .task(id: note) {

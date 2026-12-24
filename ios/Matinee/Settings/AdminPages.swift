@@ -9,7 +9,7 @@ struct PluginsPage: View {
     var body: some View {
         List {
             if let plugins {
-                ForEach(plugins) { plugin in
+                ForEach(plugins.filter { $0.ref != "service.llm" }) { plugin in
                     NavigationLink { PluginPage(plugin: plugin) { self.plugins = $0 } } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(LocalizedStringKey(plugin.label))
@@ -20,6 +20,9 @@ struct PluginsPage: View {
                         }
                     }
                     .listRowBackground(palette.card.color)
+                }
+                Section {
+                    NavigationLink("Language model") { LanguageModelPage() }.listRowBackground(palette.card.color)
                 }
             } else {
                 LoadingOrFailed(failure: failure).listRowBackground(Color.clear)
@@ -80,7 +83,7 @@ private struct PluginPage: View {
         .modifier(ThemedForm())
         .navigationTitle(Text(LocalizedStringKey(plugin.label)))
         .toolbar {
-            Button("Save changes", systemImage: "checkmark", role: .confirm, action: save).disabled(values.isEmpty && enabled == plugin.enabled)
+            ConfirmButton("Save changes", action: save).disabled(values.isEmpty && enabled == plugin.enabled)
         }
         .failureAlert($failure)
     }
@@ -195,7 +198,7 @@ private struct NewPersonSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Add", systemImage: "checkmark", role: .confirm, action: add).disabled(busy || name.isEmpty || password.count < 8)
+                    ConfirmButton("Add", action: add).disabled(busy || name.isEmpty || password.count < 8)
                 }
             }
         }

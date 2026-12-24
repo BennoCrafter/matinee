@@ -86,6 +86,65 @@ final class Tour: XCTestCase {
         XCTAssertFalse(app.otherElements["Rating"].firstMatch.exists)
     }
 
+    func testPosterSize() {
+        tab(1).tap()
+        let menu = app.buttons["Poster size"].firstMatch
+        XCTAssert(menu.waitForExistence(timeout: 5))
+        menu.tap()
+        // The size of an earlier run is remembered.
+        for _ in 0 ..< 5 where app.buttons["Smaller posters"].firstMatch.isEnabled { app.buttons["Smaller posters"].firstMatch.tap() }
+        XCTAssertFalse(app.buttons["Smaller posters"].firstMatch.isEnabled)
+        shot("65-size-menu")
+        app.coordinate(withNormalizedOffset: .init(dx: 0.5, dy: 0.85)).tap()
+        shot("66-small")
+        let poster = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The Quiet Harbour'")).firstMatch
+        let small = poster.frame.width
+        // On a poster: two fingers over the whole page would start on the bars.
+        poster.pinch(withScale: 2, velocity: 2)
+        Thread.sleep(forTimeInterval: 1)
+        let large = poster.frame.width
+        XCTAssertGreaterThan(large, small)
+        shot("67-pinched")
+        poster.pinch(withScale: 0.5, velocity: -2)
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssertLessThan(poster.frame.width, large)
+        shot("68-back")
+    }
+
+    /// The same pages in a wide window, upright and sideways, for an iPad simulator.
+    func testWide() {
+        for (name, orientation) in [("portrait", UIDeviceOrientation.portrait), ("landscape", .landscapeLeft)] {
+            XCUIDevice.shared.orientation = orientation
+            Thread.sleep(forTimeInterval: 1.5)
+            shot("90-start-\(name)")
+            app.typeKey("j", modifierFlags: .command)
+            shot("91-chat-\(name)")
+            app.typeKey("j", modifierFlags: .command)
+            app.scrollViews.firstMatch.scrollViews.firstMatch.buttons.firstMatch.tap()
+            shot("92-title-\(name)")
+            app.swipeUp()
+            shot("93-title-below-\(name)")
+            app.typeKey("2", modifierFlags: .command)
+            shot("94-watchlist-\(name)")
+            app.typeKey("3", modifierFlags: .command)
+            shot("95-diary-\(name)")
+            app.cells.buttons.matching(NSPredicate(format: "label CONTAINS 'Submarine'")).firstMatch.tap()
+            shot("96-entry-\(name)")
+            app.buttons["Done"].firstMatch.tap()
+            app.typeKey("k", modifierFlags: .command)
+            Thread.sleep(forTimeInterval: 1)
+            app.typeText("the")
+            shot("97-search-\(name)")
+            app.typeKey("1", modifierFlags: .command)
+            Thread.sleep(forTimeInterval: 1)
+            if app.buttons["BackButton"].firstMatch.exists { app.buttons["BackButton"].firstMatch.tap() }
+            app.buttons["Settings"].firstMatch.tap()
+            shot("98-settings-\(name)")
+            app.buttons["Done"].firstMatch.tap()
+        }
+        XCUIDevice.shared.orientation = .portrait
+    }
+
     func testPages() {
         shot("01-start")
         app.swipeUp()
@@ -220,16 +279,58 @@ final class Tour: XCTestCase {
         shot("42-settings-bottom")
         app.swipeDown(); app.swipeDown()
         for (label, name) in [
-            ("Streaming services", "43-services"), ("Where to look first", "44-sources"), ("Theme", "45-theme"), ("Title page", "45-title-page"), ("Chat", "45-chat"), ("Moods", "46-moods"),
-            ("Import from Letterboxd", "47-import"), ("Access for Claude", "48-tokens"), ("Plugins", "49-plugins"), ("People", "50-people"),
+            ("Appearance", "45-appearance"), ("Diary and moods", "46-diary"), ("Streaming", "43-streaming"), ("Chat and suggestions", "45-chat"),
+            ("Notifications", "46-notifications"), ("Account", "46-account"), ("People", "50-people"), ("Language model", "51-model"), ("Plugins", "49-plugins"),
+            ("Import from Letterboxd", "47-import"), ("Access for Claude", "48-tokens"),
         ] {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
             for _ in 0 ..< 5 where !(row.exists && row.isHittable && row.frame.maxY < app.frame.maxY - 90) { app.swipeUp(velocity: .slow) }
             row.tap()
             shot(name)
+            let inside = ["Appearance": ["Theme", "Title page"], "Diary and moods": ["Moods"], "Streaming": ["Streaming services", "Where to look first"]][label] ?? []
+            for sub in inside {
+                app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", sub)).firstMatch.tap()
+                shot(name + "-" + sub.replacing(" ", with: "-"))
+                app.navigationBars.buttons.firstMatch.tap()
+                Thread.sleep(forTimeInterval: 0.6)
+            }
             app.navigationBars.buttons.firstMatch.tap()
             Thread.sleep(forTimeInterval: 0.6)
         }
+    }
+
+    func testLanguageModel() {
+        func row(_ label: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch }
+        app.navigationBars.buttons.firstMatch.tap()
+        row("Language model").tap()
+        shot("51-model")
+        row("Test it").tap()
+        Thread.sleep(forTimeInterval: 2)
+        shot("52-model-tested")
+        row("Model").tap()
+        shot("53-provider")
+        row("Nimbus AI").tap()
+        XCTAssertFalse(row("Connect").isEnabled)
+        let key = app.secureTextFields.firstMatch
+        key.tap()
+        key.typeText("wrong")
+        app.swipeUp()
+        shot("54-company")
+        row("Connect").tap()
+        Thread.sleep(forTimeInterval: 1)
+        shot("55-refused")
+        app.secureTextFields.firstMatch.tap()
+        app.secureTextFields.firstMatch.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "right")
+        app.swipeUp()
+        row("Connect").tap()
+        XCTAssert(app.navigationBars["Choose a model"].waitForExistence(timeout: 5))
+        row("caramel:4b").tap()
+        shot("56-models")
+        app.buttons["Save"].firstMatch.tap()
+        XCTAssert(app.navigationBars["Language model"].waitForExistence(timeout: 5))
+        Thread.sleep(forTimeInterval: 1)
+        XCTAssert(app.staticTexts["caramel:4b"].exists)
+        shot("57-saved")
     }
 
     /// Flips every source and the first services on and off again and opens every plugin. Leaves everything as it was.
@@ -246,6 +347,8 @@ final class Tour: XCTestCase {
                 XCTAssertEqual(app.state, .runningForeground, "switch \(i)")
             }
         }
+        app.buttons["Streaming"].firstMatch.tap()
+        Thread.sleep(forTimeInterval: 0.6)
         for page in [("Streaming services", "Streamingdienste"), ("Where to look first", "Wo zuerst")] {
             app.buttons.matching(starts(page.0, page.1)).firstMatch.tap()
             Thread.sleep(forTimeInterval: 1.5)
@@ -254,6 +357,8 @@ final class Tour: XCTestCase {
             app.navigationBars.buttons.firstMatch.tap()
             Thread.sleep(forTimeInterval: 0.6)
         }
+        app.navigationBars.buttons.firstMatch.tap()
+        Thread.sleep(forTimeInterval: 0.6)
         let plugins = app.buttons["Plugins"].firstMatch
         for _ in 0 ..< 8 where !(plugins.exists && plugins.isHittable && plugins.frame.maxY < app.frame.maxY - 90) { app.swipeUp(velocity: .slow) }
         plugins.tap()

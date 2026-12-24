@@ -307,6 +307,50 @@ nonisolated struct ChatStatus: Decodable, Sendable {
     var building: Bool?
 }
 
+/// The household's language model, as an admin sets it up.
+nonisolated struct AISetup: Decodable, Sendable {
+    struct Preset: Decodable, Identifiable, Sendable {
+        var name: String
+        var label: String
+        var url: String
+        var needs_key: Bool
+        var key_url: String?
+        var local: Bool
+        var id: String { name }
+    }
+
+    struct Part: Decodable, Sendable {
+        var url: String
+        var has_key: Bool
+        var model: String
+    }
+
+    struct Search: Decodable, Sendable {
+        var known: Int
+        var total: Int
+        var building: Bool
+    }
+
+    struct Model: Decodable, Identifiable, Sendable {
+        var name: String
+        var size: String?
+        var chat: Bool
+        var embed: Bool
+        var id: String { name }
+    }
+
+    var enabled: Bool
+    var presets: [Preset]
+    var chat: Part
+    var embed: Part
+    var search: Search
+
+    /// What people call a server: the preset's name, or else its host.
+    func label(_ url: String) -> String {
+        presets.first { $0.url == url }?.label ?? URLComponents(string: url)?.host ?? url
+    }
+}
+
 nonisolated struct Plugin: Decodable, Identifiable, Sendable {
     struct Option: Decodable, Identifiable, Sendable {
         var key: String

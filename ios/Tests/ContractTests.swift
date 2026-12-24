@@ -168,7 +168,7 @@ struct PosterSizes {
         #expect(PosterSize.step(from: 2, magnification: 1) == 2)
         #expect(PosterSize.step(from: 2, magnification: 1.4) == 3)
         #expect(PosterSize.step(from: 2, magnification: 0.7) == 1)
-        #expect(PosterSize.step(from: 2, magnification: 9) == 4)
+        #expect(PosterSize.step(from: 2, magnification: 9) == 3)
         #expect(PosterSize.step(from: 2, magnification: 0) == 0)
     }
 }

@@ -180,6 +180,21 @@ extension View {
     }
 }
 
+/// The toolbar's tick. The system draws it white on any tint, which is unreadable on pale accents.
+struct ConfirmButton: View {
+    var title: LocalizedStringKey
+    var action: () -> Void
+    @Environment(\.palette) private var palette
+
+    init(_ title: LocalizedStringKey, action: @escaping () -> Void) { (self.title, self.action) = (title, action) }
+
+    var body: some View {
+        Button(role: .confirm, action: action) {
+            Label(title, systemImage: "checkmark").foregroundStyle(palette.onAccent.color)
+        }
+    }
+}
+
 struct ThemedForm: ViewModifier {
     @Environment(\.palette) private var palette
 

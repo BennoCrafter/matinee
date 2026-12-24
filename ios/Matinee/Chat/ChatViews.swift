@@ -72,7 +72,7 @@ struct ChatPage: View {
                     Button("Chat settings", systemImage: "slider.horizontal.3") { settings = true }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", systemImage: "checkmark", role: .confirm) { chat.isOpen = false }
+                    ConfirmButton("Done") { chat.isOpen = false }
                 }
             }
         }
@@ -81,7 +81,7 @@ struct ChatPage: View {
             NavigationStack {
                 ChatSettingsPage().toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done", systemImage: "checkmark", role: .confirm) { settings = false }
+                        ConfirmButton("Done") { settings = false }
                     }
                 }
             }
