@@ -29,7 +29,14 @@ struct StartPage: View {
             .navigationTitle(width == .regular ? "Start" : "Up next")
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
-                Button("Settings", systemImage: "person.crop.circle") { settings = true }
+                Button { settings = true } label: {
+                    if let me = session.me, me.picture != nil {
+                        Avatar(id: me.id, name: me.name, picture: me.picture)
+                    } else {
+                        Image(systemName: "person.crop.circle")
+                    }
+                }
+                .accessibilityLabel("Settings")
             }
             .refreshable { await load() }
             .overlay(alignment: .bottomTrailing) { ChatButton() }

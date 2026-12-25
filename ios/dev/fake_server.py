@@ -65,13 +65,13 @@ LISTED = ["movie-1", "movie-3", "tv-3", "movie-4", "movie-6"]
 LISTS = [{"id": 1, "name": "Together", "creator": 1, "public": False, "members": [1, 2], "titles": ["tv-3", "movie-1"]},
          {"id": 2, "name": "Worth crying over", "creator": 2, "public": True, "members": [2], "titles": ["movie-4", "movie-5"]}]
 MOODS = [("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", "Thrilling"), ("🤯", "Mind-blowing"), ("🤔", "Thoughtful"), ("😌", "Calm"), ("🍿", "Fun"), ("😴", "Boring"), ("😡", "Annoying")]
-ME = {"id": 1, "name": "Mia", "admin": True, "settings": {
+ME = {"id": 1, "name": "Mia", "picture": None, "admin": True, "settings": {
     "lang": "en", "scale": "stars", "detail": "poster", "theme": {"name": None, "mode": "auto", "color": None}, "services": [1],
     "watch": [{"source": s, "on": True} for s in ("jellyfin", "streaming", "magpie")],
     "moods": [{"emoji": e, "label": w} for e, w in MOODS], "public": False, "jellyfin": None, "ai": True, "ai_at": "17:00", "chat": True, "chat_diary": True, "chat_available": False, "chat_seen": False, "chat_count": 5, "chat_note": "",
     "notify": {"episode": True, "season": True, "rating": False}}}
 ME["settings"] |= json.loads(os.environ.get("SETTINGS", "{}"))
-USERS = [{"id": 1, "name": "Mia", "admin": True, "public": False}, {"id": 2, "name": "Ben", "admin": False, "public": True}]
+USERS = [{"id": 1, "name": "Mia", "picture": None, "admin": True, "public": False}, {"id": 2, "name": "Ben", "picture": None, "admin": False, "public": True}]
 COLORS = ("bg", "card", "fg", "muted", "line", "control", "accent", "on_accent")
 THEMES = [{"name": n, "label": label, "light": dict(zip(COLORS, light.split())), "dark": dict(zip(COLORS, dark.split()))} for n, label, light, dark in [
     ("catppuccin", "Catppuccin", "#eff1f5 #ffffff #4c4f69 #5c5f77 #ccd0da #7c7f93 #8839ef #ffffff", "#1e1e2e #313244 #cdd6f4 #a6adc8 #45475a #7f849c #cba6f7 #11111b"),
@@ -293,6 +293,9 @@ class Handler(BaseHTTPRequestHandler):
         match (method, *parts):
             case ("POST", "logout") | ("POST", "me", "password"):
                 return {}
+            case ("POST" | "DELETE" as method, "me", "picture"):
+                ME["picture"] = USERS[0]["picture"] = "/img/w500/poster1.png" if method == "POST" else None
+                return ME
             case ("POST", "me", "settings"):
                 ME["settings"] |= b
                 return ME
@@ -433,7 +436,7 @@ class Handler(BaseHTTPRequestHandler):
             case ("GET", "users"):
                 return USERS
             case ("POST", "users"):
-                USERS.append({"id": len(USERS) + 1, "name": b["name"], "admin": False, "public": False})
+                USERS.append({"id": len(USERS) + 1, "name": b["name"], "picture": None, "admin": False, "public": False})
                 return USERS
             case ("DELETE", "users", n):
                 USERS[:] = [u for u in USERS if u["id"] != int(n)]

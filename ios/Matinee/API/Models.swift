@@ -203,6 +203,8 @@ nonisolated struct Settings: Codable, Equatable, Sendable {
 nonisolated struct Me: Codable, Equatable, Sendable {
     var id: Int
     var name: String
+    /// The whole path on the server.
+    var picture: String?
     var admin: Bool
     var settings: Settings
 }
@@ -221,6 +223,7 @@ nonisolated struct Login: Decodable, Sendable {
 nonisolated struct Person: Decodable, Hashable, Identifiable, Sendable {
     var id: Int
     var name: String
+    var picture: String?
     var admin: Bool
     var `public`: Bool
 }

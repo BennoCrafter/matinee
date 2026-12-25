@@ -99,10 +99,8 @@ struct AccountPage: View {
 
     var body: some View {
         SettingsForm("Account") {
-            Section {
-                LabeledContent("Name") { Text(verbatim: session.me?.name ?? "") }
-                NavigationLink("Change password") { PasswordPage() }
-            }
+            PictureSection()
+            Section { NavigationLink("Change password") { PasswordPage() } }
             Section {
                 Button { leaving = .changeServer } label: {
                     LabeledContent("Server") { Text(verbatim: session.server?.absoluteString ?? "") }
@@ -159,7 +157,7 @@ private struct JellyfinSection: View {
     }
 }
 
-private struct PasswordPage: View {
+struct PasswordPage: View {
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
     @Environment(\.dismiss) private var dismiss

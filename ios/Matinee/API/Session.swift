@@ -200,6 +200,10 @@ final class Session {
         _ = try await call("DELETE", path)
     }
 
+    func remove<T: Decodable>(_ path: String) async throws -> T {
+        try JSONDecoder().decode(T.self, from: await call("DELETE", path))
+    }
+
     func upload<T: Decodable>(_ path: String, _ data: Data, type: String) async throws -> T {
         try JSONDecoder().decode(T.self, from: await call("POST", path, body: data, type: type))
     }

@@ -134,7 +134,12 @@ struct PeoplePage: View {
             Section {
                 ForEach(people) { person in
                     let mine = person.id == session.me?.id
-                    LabeledContent(person.name) { if person.admin { Text("Admin") } }
+                    LabeledContent { if person.admin { Text("Admin") } } label: {
+                        HStack(spacing: 12) {
+                            Avatar(id: person.id, name: person.name, picture: person.picture)
+                            Text(verbatim: person.name)
+                        }
+                    }
                         .swipeActions { if !mine { Button("Delete", systemImage: "trash") { deleting = person }.tint(.red) } }
                         .contextMenu { if !mine { Button("Delete", systemImage: "trash", role: .destructive) { deleting = person } } }
                 }
