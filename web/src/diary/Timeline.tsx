@@ -71,8 +71,9 @@ function EntryRow(props: { entry: Entry; readOnly?: boolean }) {
 function Tappable(props: { entry: Entry; readOnly?: boolean; children: JSX.Element }) {
   return (
     <Show when={!props.readOnly} fallback={<div class="entry-text">{props.children}</div>}>
-      <button type="button" class="entry-text" onClick={() => editEntry(props.entry)}>
+      <button type="button" class="entry-text" title={t("Edit")} onClick={() => editEntry(props.entry)}>
         {props.children}
+        <Icon name="edit" />
       </button>
     </Show>
   );

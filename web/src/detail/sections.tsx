@@ -35,9 +35,10 @@ function EntryList(props: { entries: Entry[] }) {
       <For each={props.entries}>
         {(entry) => (
           <li>
-            <button type="button" class="card entry-text" onClick={() => editEntry(entry)}>
+            <button type="button" class="card entry-text" title={t("Edit")} onClick={() => editEntry(entry)}>
               <strong>{entry.date ? longDate(entry.date) : t("No date")}</strong>
               <EntryText entry={entry} />
+              <Icon name="edit" />
             </button>
           </li>
         )}

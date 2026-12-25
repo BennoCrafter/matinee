@@ -462,4 +462,5 @@ export const de: Record<string, string> = {
   Music: "Musik",
   "Share this screen as a picture": "Diese Seite als Bild teilen",
   "This picture couldn't be made": "Das Bild konnte nicht erstellt werden",
+  Edit: "Bearbeiten",
 };
