@@ -1,5 +1,5 @@
-// The artwork, blurred beyond recognition and slowly moving behind the page. The blur runs once on a tiny element;
-// scaling and turning it is only compositing. A scrim above it keeps the text readable on any poster.
+// The artwork, blurred beyond recognition behind the page. The blur runs once on a tiny element, scaling it is only
+// compositing. It stands still: moving it makes some browsers blur again for every frame. A scrim above it keeps the text readable on any poster.
 import { createMemo, For, Show } from "solid-js";
 import type { Card } from "../lib/types";
 import { imageUrl } from "../ui/Poster";

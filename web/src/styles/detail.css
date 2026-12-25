@@ -34,8 +34,7 @@
   height: 120px;
   margin: -60px;
   scale: calc(max(100vw, 100dvh) / 60px);
-  animation: drift 90s linear infinite;
-  will-change: rotate;
+  will-change: rotate; /* its own layer: the blur is drawn small and only scaled up */
 }
 .blob img {
   width: 100%;
@@ -47,7 +46,6 @@
   left: 85%;
   top: 80%;
   scale: calc(max(100vw, 100dvh) / 110px);
-  animation: drift 70s linear infinite reverse;
 }
 .blob.second img {
   object-position: 50% 80%;
@@ -62,11 +60,6 @@
 }
 .palette .backdrop::after {
   background: color-mix(in srgb, var(--bg) 86%, transparent);
-}
-@keyframes drift {
-  to {
-    rotate: 360deg;
-  }
 }
 
 .detail-back {
