@@ -117,7 +117,7 @@ test("the size of the posters on the watchlist changes in place and is remembere
   await smaller.click();
   await expect(smaller).toHaveAttribute("aria-disabled", "true");
   await expect(page.locator(".grid strong")).toHaveCount(0);
-  await expect(page.locator(".grid").getByRole("link", { name: "Snow on Mars" })).toBeVisible(); // still has its name
+  await expect(page.locator(".grid").getByRole("link", { name: "A Quiet Harbour" })).toBeVisible(); // still has its name
   await page.reload();
   await expect(page.locator(".grid.size-0")).toBeVisible();
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Larger posters" }).click();
