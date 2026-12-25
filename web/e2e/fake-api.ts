@@ -69,7 +69,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   let signedIn = options.signedIn ?? !options.setup;
   let setup = !!options.setup;
   const me: Me = {
-    id: 1, name: "Robin", admin: options.admin ?? true,
+    id: 1, name: "Robin", picture: null, admin: options.admin ?? true,
     settings: {
       lang: "en", scale: "stars", detail: "poster", theme: { name: null, mode: "auto", color: null }, services: [8], public: false, ai: true, ai_at: "17:00", chat: true, chat_diary: true, chat_available: false, chat_seen: false, chat_count: 5, chat_note: "", jellyfin: null,
       watch: ["jellyfin", "streaming", "magpie"].map((source) => ({ source, on: true })),
@@ -78,7 +78,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       ...options.settings,
     },
   };
-  const users = [{ id: 1, name: "Robin", admin: true, public: false }, { id: 2, name: "Joba", admin: false, public: true }];
+  const users = [{ id: 1, name: "Robin", picture: null as string | null, admin: true, public: false }, { id: 2, name: "Joba", picture: null, admin: false, public: true }];
   const seen = new Set(options.empty ? [] : ["tv-1/1/1", "tv-1/1/2", "tv-1/1/3", "tv-1/1/4", "tv-1/1/5", "tv-1/2/1", "tv-2/1/1"]);
   const listed = new Map<string, string>(options.empty ? [] : [["movie-10", day(1)], ["movie-13", day(5)], ["tv-3", day(9)]]);
   type FakeList = { id: number; name: string; creator: number; public: boolean; members: number[]; titles: Map<string, string> };
@@ -187,6 +187,10 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
     if (path === "logout") signedIn = false;
     if (path === "me/settings") {
       Object.assign(me.settings, body);
+      return ok(me);
+    }
+    if (path === "me/picture") {
+      me.picture = users[0].picture = method === "DELETE" ? null : "/img/people/1.svg";
       return ok(me);
     }
     if (path === "me/password") return body.old === "testtest1" ? ok() : fail(400, "The old password is wrong");
@@ -342,7 +346,7 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       return ok({ token: "mt_example", url: "http://matinee.local/mcp" });
     }
     if (head === "users") {
-      if (method === "POST") users.push({ id: nextId++, name: body.name, admin: false, public: false });
+      if (method === "POST") users.push({ id: nextId++, name: body.name, picture: null, admin: false, public: false });
       if (method === "DELETE") users.splice(users.findIndex((u) => u.id === Number(id)), 1);
       return ok(users);
     }

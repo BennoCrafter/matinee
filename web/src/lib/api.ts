@@ -21,7 +21,7 @@ async function send(method: string, path: string, body?: unknown, signal?: Abort
     method,
     signal,
     body: raw ? body : body === undefined ? undefined : JSON.stringify(body),
-    headers: body === undefined ? {} : { "Content-Type": raw ? "application/zip" : "application/json" },
+    headers: body === undefined ? {} : { "Content-Type": raw ? (body.type === "image/jpeg" ? body.type : "application/zip") : "application/json" },
     keepalive: method !== "GET" && !raw && !signal, // a note typed right before closing the tab still arrives
   }).catch(() => {
     throw new ApiError("matinee can't be reached", 0);
@@ -76,6 +76,8 @@ export const api = {
   login: (name: string, password: string) => post("login", { name, password }),
   logout: () => post("logout"),
   password: (old: string, next: string) => post("me/password", { old, new: next }),
+  savePicture: (jpeg: Blob) => call<Me>("POST", "me/picture", jpeg),
+  deletePicture: () => call<Me>("DELETE", "me/picture"),
   saveSettings: (patch: Partial<Settings>) => post<Me>("me/settings", patch),
 
   search: (q: string) => get<Card[]>("search", { q }),

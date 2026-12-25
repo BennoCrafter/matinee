@@ -8,7 +8,9 @@ import { path } from "../lib/router";
 import { openOverlay, startSearch } from "../search/search";
 import { keys } from "../search/SearchField";
 import { SearchOverlay } from "../search/SearchOverlay";
+import { me } from "../state/session";
 import { AskHost } from "../ui/Ask";
+import { Avatar } from "../ui/Avatar";
 import { Icon, type IconName } from "../ui/Icon";
 import { Safe } from "../ui/Safe";
 
@@ -56,6 +58,10 @@ export function Shell(props: { children: JSX.Element }) {
           <For each={PAGES}>{(page) => <PageLink href={page.href} icon={page.icon} label={page.label()} />}</For>
           <span class="spring" />
           <PageLink href="/settings" icon="gear" label={t("Settings")} />
+          <a href="/settings/account">
+            <Avatar person={me()} />
+            <span>{me().name}</span>
+          </a>
         </nav>
         <main tabindex={-1}>
           {props.children}

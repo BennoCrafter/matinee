@@ -5,6 +5,7 @@ import { createLoad, useLoad } from "../lib/load";
 import type { User } from "../lib/types";
 import { me } from "../state/session";
 import { ask } from "../ui/Ask";
+import { Avatar } from "../ui/Avatar";
 import { createBusy } from "../ui/buttons";
 import { notify } from "../ui/Capsule";
 import { Loaded } from "../ui/Loaded";
@@ -43,10 +44,11 @@ export function People() {
       <section>
         <Loaded from={users}>
           {(list) => (
-            <ul class="card rows">
+            <ul class="card rows people">
               <For each={list()}>
                 {(user) => (
                   <li>
+                    <Avatar person={user} />
                     <span>
                       <strong>{user.name}</strong>
                       <Show when={user.admin}>

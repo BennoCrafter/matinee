@@ -20,6 +20,8 @@ export const deServer: Record<string, string> = {
   "The language model is switched off": "Das Sprachmodell ist ausgeschaltet",
   "Someone else uses this Jellyfin account": "Dieses Jellyfin-Konto benutzt schon jemand anderes",
   "This needs an access token from matinee's settings": "Dafür brauchst du einen Token aus den matinee-Einstellungen",
+  "The picture must be a JPEG": "Das Bild muss ein JPEG sein",
+  "This picture is too big": "Dieses Bild ist zu groß",
 
   // lists
   "This list is gone": "Diese Liste gibt es nicht mehr",

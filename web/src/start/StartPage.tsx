@@ -7,6 +7,7 @@ import type { UpNext } from "../lib/types";
 import { InlineSearch } from "../search/InlineSearch";
 import { home, logNext } from "../state/actions";
 import { me, meta, settings } from "../state/session";
+import { Avatar } from "../ui/Avatar";
 import { Tick } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { Loaded } from "../ui/Loaded";
@@ -30,7 +31,7 @@ export function StartPage() {
       <header class="page-top">
         <h1>{heading()}</h1>
         <a class="round phone-only" href="/settings" aria-label={t("Settings")}>
-          <Icon name="gear" />
+          <Avatar person={me()} />
         </a>
       </header>
       <InlineSearch />

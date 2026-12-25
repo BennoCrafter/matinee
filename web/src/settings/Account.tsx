@@ -2,7 +2,10 @@ import { createSignal, Show } from "solid-js";
 import { api } from "../lib/api";
 import { known, t } from "../lib/i18n";
 import { me, signOut } from "../state/session";
+import { Avatar } from "../ui/Avatar";
 import { createBusy } from "../ui/buttons";
+import { Part } from "./Part";
+import { PictureButtons } from "./PictureButtons";
 
 export function Account() {
   const [result, setResult] = createSignal<{ error: string } | null>(null);
@@ -22,13 +25,16 @@ export function Account() {
 
   return (
     <>
-      <section>
-        <p>{t("Signed in as {name}", { name: me().name })}</p>
-        <button type="button" class="button quiet" onClick={signOut}>
-          {t("Sign out")}
-        </button>
-      </section>
-      <section>
+      <Part id="profile">
+        <div class="profile">
+          <Avatar person={me()} large />
+          <div>
+            <h2>{me().name}</h2>
+            <PictureButtons />
+          </div>
+        </div>
+      </Part>
+      <Part id="password">
         <h2>{t("Change password")}</h2>
         <form
           class="stack"
@@ -58,6 +64,11 @@ export function Account() {
             {t("Change password")}
           </button>
         </form>
+      </Part>
+      <section>
+        <button type="button" class="button quiet" onClick={signOut}>
+          {t("Sign out")}
+        </button>
       </section>
     </>
   );

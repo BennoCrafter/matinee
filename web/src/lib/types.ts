@@ -101,7 +101,8 @@ export type Notify = { episode: boolean; season: boolean; rating: boolean };
 export type Account = { id: string; name: string };
 export type Token = { id: number; name: string; created: string };
 
-export type User = { id: number; name: string; admin: boolean };
+/** picture: a whole address */
+export type User = { id: number; name: string; admin: boolean; picture: string | null };
 export type Me = User & { settings: Settings };
 export type Status = { version: string; setup: boolean; me: Me | null };
 

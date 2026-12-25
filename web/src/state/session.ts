@@ -15,6 +15,9 @@ export { session };
 export const me = () => session().me as Me;
 export const settings = () => me().settings;
 
+/** After something about me was saved in another way than changeSettings. */
+export const takeMe = (me: Me) => signIn(me);
+
 function signIn(me: Me | null) {
   if (me) setLang(me.settings.lang);
   setSession((s) => ({ ...s, me }));
