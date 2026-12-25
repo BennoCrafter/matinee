@@ -125,7 +125,7 @@ struct StartPage: View {
         VStack(alignment: .leading, spacing: 14) {
             SectionTitle("Lately")
             ForEach(home.recent) { entry in
-                Button { session.editing = entry } label: { EntryLine(entry: entry, showsDate: true, editable: true) }
+                Button { session.editing = entry } label: { EntryLine(entry: entry, showsDate: true) }
                     .buttonStyle(.plain)
             }
         }
@@ -182,8 +182,8 @@ private struct UpNextCard: View {
                     .shadow(color: .black.opacity(0.22), radius: 12, y: 8)
             }
             .buttonStyle(.plain)
-            .accessibilityValue(next.title.listed ? Text("On your watchlist") : Text(verbatim: ""))
             .accessibilityLabel(next.title.title)
+            .accessibilityValue(next.title.listed ? Text("On your watchlist") : Text(verbatim: ""))
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(next.title.title).font(.headline).lineLimit(2)

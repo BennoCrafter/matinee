@@ -121,11 +121,10 @@ struct DiaryRow: View {
                         EntryNotes(entry: entry)
                     }
                     Spacer(minLength: 0)
-                    if editable { EditMark() }
                 }
                 .frame(minHeight: 32, alignment: .top).contentShape(.rect)
             } else {
-                EntryLine(entry: entry, editable: editable)
+                EntryLine(entry: entry)
             }
         }
         .buttonStyle(.plain)

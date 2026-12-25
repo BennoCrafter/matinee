@@ -128,6 +128,7 @@ private struct TitleActions: View {
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var log = LogFlow()
     @State private var list = LogFlow()
     @State private var making = false
@@ -140,6 +141,8 @@ private struct TitleActions: View {
         }
         .controlSize(.large)
         .font(.headline)
+        // The flexible buttons share a row evenly, which can be tight for the longer word.
+        .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.7)
     }
 
     @ViewBuilder private var logButton: some View {
