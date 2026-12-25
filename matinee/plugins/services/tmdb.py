@@ -10,6 +10,7 @@ from matinee.plugins.core import Option, Plugin, register
 
 DAY = 86400
 LANGS = {"en": "en-US", "de": "de-DE"}
+UNNAMED = re.compile(r"(Episode|Folge) \d+")  # what TMDB calls an episode nobody has named in a language yet
 
 
 @register
@@ -143,6 +144,20 @@ def _trailer(videos: list[dict], lang: str) -> dict | None:
     return {"youtube": best["key"], "name": best.get("name") or "", "lang": best.get("iso_639_1") or ""}
 
 
+def _schedule(title_id: str, last: dict, coming: dict, lang: str) -> list[list]:
+    """[season, number, air date] of the episodes after the last aired one. TMDB names only the next one itself, but
+    several can come out on one day."""
+    if not coming.get("air_date"):
+        return []
+    n, done = coming["season_number"], (last.get("season_number", 0), last.get("episode_number", 0))
+    try:
+        found = season(title_id, n, lang)
+    except (ServiceError, LookupError):
+        found = []
+    dates = {coming["episode_number"]: coming["air_date"]} | {e["n"]: e["air"] for e in found if e["air"]}
+    return [[n, e, day] for e, day in sorted(dates.items()) if (n, e) > done]
+
+
 def _fetch_title(title_id: str, lang: str) -> dict:
     kind, _, number = title_id.partition("-")
     r = _ask(
@@ -156,6 +171,8 @@ def _fetch_title(title_id: str, lang: str) -> dict:
     last, coming = r.get("last_episode_to_air") or {}, r.get("next_episode_to_air") or {}
     where = r.get("watch/providers", {}).get("results", {}).get(region(), {})
     english = r.get("original_language") == "en"
+    if not r.get("overview") and lang != "en":
+        r["overview"] = _ask(f"{kind}/{number}", language=LANGS["en"]).get("overview")
     return _brief(r, kind, genres) | {
         "genres": [g["name"] for g in r.get("genres", [])],
         "runtime": (r.get("episode_run_time") or [None])[0] if show else r.get("runtime") or None,
@@ -176,6 +193,7 @@ def _fetch_title(title_id: str, lang: str) -> dict:
         "coming": [coming["season_number"], coming["episode_number"], coming["air_date"]]
         if coming.get("air_date")
         else None,
+        "schedule": _schedule(title_id, last, coming, lang) if show else [],
         "providers": {t: [p["provider_id"] for p in where.get(t, [])] for t in ("flatrate", "free", "ads", "rent", "buy")},
         "similar": [_brief(x, kind, genres) for x in r.get("recommendations", {}).get("results", [])[:12]],
         "find": (r.get("original_title") or r.get("original_name")) if english else r.get("title") or r.get("name"),
@@ -200,6 +218,19 @@ def season(title_id: str, number: int, lang: str, max_age: float = DAY) -> list[
     def fetch() -> list[dict]:
         tv = title_id.removeprefix("tv-")
         found = _ask(f"tv/{tv}/season/{number}", language=LANGS[lang])["episodes"]
+        if lang != "en" and any(
+            not e.get("overview") or UNNAMED.fullmatch(e.get("name") or "") for e in found
+        ):
+            english = {e["n"]: e for e in season(title_id, number, "en", max_age)}
+            for e in found:
+                other = english.get(e["episode_number"], {"title": "", "overview": ""})
+                e["overview"] = e.get("overview") or other["overview"]
+                if (
+                    other["title"]
+                    and not UNNAMED.fullmatch(other["title"])
+                    and UNNAMED.fullmatch(e.get("name") or "")
+                ):
+                    e["name"] = other["title"]
         return [
             {
                 "n": e["episode_number"],

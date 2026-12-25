@@ -14,10 +14,10 @@ WEEK = 7 * tmdb.DAY
 
 def reached(data: dict) -> tuple[int, int]:
     """Season and number of the newest aired episode; (0, 0) when none aired."""
-    coming = data.get("coming")
-    if coming and coming[2] <= date.today().isoformat():  # aired since the title was fetched
-        return coming[0], coming[1]
-    return tuple(data["last"]) if data.get("last") else (0, 0)
+    today = date.today().isoformat()
+    # TMDB is late to call an episode aired
+    since = [(s, e) for s, e, day in data.get("schedule", []) if day <= today]
+    return max(since, default=tuple(data["last"]) if data.get("last") else (0, 0))
 
 
 def aired(data: dict, season: dict) -> int:

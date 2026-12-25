@@ -112,6 +112,8 @@ UPDATE cache SET data = replace(data, '{"type": "shared"}', '{"type": "list", "n
     """CREATE TABLE pictures ( -- of people; the name is their public address
     user_id INTEGER PRIMARY KEY REFERENCES users ON DELETE CASCADE, name TEXT NOT NULL UNIQUE, data BLOB NOT NULL
 );""",
+    # shows know the dates of all coming episodes; the refresher asks TMDB for them again
+    "UPDATE cache SET at = 0 WHERE key LIKE 'title:%:tv-%' OR key LIKE 'season:%';",
 ]
 
 
