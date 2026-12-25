@@ -236,7 +236,7 @@ private struct PickCard: View {
     var body: some View {
         let card = pick.title, route = Route(card, from: "chat")
         HStack(alignment: .top, spacing: 14) {
-            link(route) { Poster(card: card, radius: 10).frame(width: 84).zoomSource(route, zoom, radius: 10) }
+            link(route) { Poster(card: card, radius: 10).savedBadge(card).frame(width: 84).zoomSource(route, zoom, radius: 10) }
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 link(route) {

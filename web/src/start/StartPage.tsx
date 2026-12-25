@@ -12,6 +12,7 @@ import { Tick } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { Loaded } from "../ui/Loaded";
 import { OfferBadge } from "../ui/OfferBadge";
+import { SavedBadge } from "../ui/SavedBadge";
 import { imageUrl, Poster, TitleLink } from "../ui/Poster";
 import { Tonight } from "./Tonight";
 
@@ -87,6 +88,7 @@ function Next(props: { next: UpNext }) {
       <TitleLink card={props.next.title}>
         <Poster card={props.next.title}>
           <OfferBadge card={props.next.title} />
+          <SavedBadge card={props.next.title} />
         </Poster>
         <strong>{props.next.title.title}</strong>
         <span class="muted small">{[code(), props.next.episode_title].filter(Boolean).join(" · ")}</span>

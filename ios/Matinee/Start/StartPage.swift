@@ -179,10 +179,11 @@ private struct UpNextCard: View {
         let route = Route(next.title, from: "next")
         VStack(alignment: .leading, spacing: 10) {
             NavigationLink(value: route) {
-                Poster(card: next.title, radius: 18).zoomSource(route, zoom, radius: 18)
+                Poster(card: next.title, radius: 18).savedBadge(next.title).zoomSource(route, zoom, radius: 18)
                     .shadow(color: .black.opacity(0.22), radius: 12, y: 8)
             }
             .buttonStyle(.plain)
+            .accessibilityValue(next.title.listed ? Text("On your watchlist") : Text(verbatim: ""))
             .accessibilityLabel(next.title.title)
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {

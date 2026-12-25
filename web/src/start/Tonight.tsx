@@ -6,6 +6,7 @@ import { chooseTonight } from "../state/actions";
 import { createBusy } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { OfferBadge } from "../ui/OfferBadge";
+import { SavedBadge } from "../ui/SavedBadge";
 import { Poster, TitleLink } from "../ui/Poster";
 
 export function Tonight(props: { picks: Suggestion[]; canChoose: boolean }) {
@@ -63,6 +64,7 @@ function PickRow(props: { pick: Suggestion }) {
       <TitleLink card={card()}>
         <Poster card={card()} size="w185">
           <OfferBadge card={card()} />
+          <SavedBadge card={card()} />
         </Poster>
         <span>
           <strong>{card().title}</strong>

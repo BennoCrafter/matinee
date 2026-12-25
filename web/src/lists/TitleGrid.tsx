@@ -6,6 +6,7 @@ import { Chip } from "../ui/Chip";
 import { Icon } from "../ui/Icon";
 import { OfferBadge } from "../ui/OfferBadge";
 import { Poster, TitleLink } from "../ui/Poster";
+import { SavedBadge } from "../ui/SavedBadge";
 import { filterList, type Filters, noFilters } from "./filter";
 import { LARGEST, resize, size } from "./size";
 
@@ -26,7 +27,7 @@ export function TitleGrid(props: { place: string; items: Listed[]; empty: JSX.El
         <Chip on={mine().now} onTap={() => set({ now: !mine().now })} label={t("Watchable now")} />
       </div>
       <ul class={`grid size-${size()}`}>
-        <For each={shown()}>{(item) => <Item item={item} />}</For>
+        <For each={shown()}>{(item) => <Item item={item} watchlist={props.place === "watchlist"} />}</For>
       </ul>
       <Show when={!shown().length}>
         <div class="failed">
@@ -40,7 +41,7 @@ export function TitleGrid(props: { place: string; items: Listed[]; empty: JSX.El
   );
 }
 
-function Item(props: { item: Listed }) {
+function Item(props: { item: Listed; watchlist: boolean }) {
   const line = () => {
     const offer = props.item.title.watch;
     return offer?.mine ? known(offer.label) : props.item.title.year;
@@ -50,6 +51,9 @@ function Item(props: { item: Listed }) {
       <TitleLink card={props.item.title} class="tile" label={size() === 0 ? props.item.title.title : undefined}>
         <Poster card={props.item.title}>
           <OfferBadge card={props.item.title} />
+          <Show when={!props.watchlist}>
+            <SavedBadge card={props.item.title} />
+          </Show>
         </Poster>
         <Show when={size() > 0}>
           <strong>{props.item.title.title}</strong>

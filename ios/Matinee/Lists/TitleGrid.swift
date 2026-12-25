@@ -141,7 +141,8 @@ private struct SavedCell: View {
         let card = saved.title, route = Route(card, from: "list \(place) ")
         NavigationLink(value: route) {
             VStack(alignment: .leading, spacing: 8) {
-                Poster(card: card).zoomSource(route, zoom)
+                // On the watchlist itself all of them would have it.
+                Poster(card: card).savedBadge(place == "watchlist" ? nil : card).zoomSource(route, zoom)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(card.title).font(small ? .caption.weight(.semibold) : .headline).lineLimit(2)
                     if !small, let watch = card.watch, watch.mine { OfferLine(offer: watch).font(.subheadline).foregroundStyle(.muted) }

@@ -35,6 +35,19 @@ struct Poster: View {
     }
 }
 
+extension View {
+    /// On a poster: this title is on my watchlist.
+    func savedBadge(_ card: Card?) -> some View {
+        overlay(alignment: .topTrailing) {
+            if card?.listed == true {
+                Image(systemName: "bookmark.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                    .frame(width: 24, height: 24).background(.black.opacity(0.72), in: .circle).padding(5)
+                    .accessibilityLabel("On your watchlist")
+            }
+        }
+    }
+}
+
 struct Logo: View {
     var path: String?
     var size: CGFloat = 30

@@ -11,6 +11,7 @@ import { closeOnEscape } from "../ui/escape";
 import { Failed } from "../ui/Failed";
 import { Icon } from "../ui/Icon";
 import { OfferBadge } from "../ui/OfferBadge";
+import { SavedBadge } from "../ui/SavedBadge";
 import { Poster, TitleLink } from "../ui/Poster";
 import { type Chat, createChat, type Turn } from "./chat";
 
@@ -250,6 +251,7 @@ function Pick(props: { card: Card; reason: string; onLeave: () => void }) {
       <TitleLink card={props.card} onOpen={props.onLeave}>
         <Poster card={props.card} size="w185">
           <OfferBadge card={props.card} />
+          <SavedBadge card={props.card} />
         </Poster>
         <span>
           <strong>{props.card.title}</strong> <small class="muted">{props.card.year}</small>

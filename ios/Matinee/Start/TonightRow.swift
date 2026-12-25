@@ -8,7 +8,7 @@ struct TonightRow: View {
         let route = Route(pick.title, from: "tonight")
         NavigationLink(value: route) {
             HStack(spacing: 14) {
-                Poster(card: pick.title, radius: 10).frame(width: 74).zoomSource(route, zoom, radius: 10)
+                Poster(card: pick.title, radius: 10).savedBadge(pick.title).frame(width: 74).zoomSource(route, zoom, radius: 10)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(pick.title.title).font(.headline)
                     pick.reason.line?.font(.subheadline).foregroundStyle(.muted)
