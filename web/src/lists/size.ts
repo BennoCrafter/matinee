@@ -15,7 +15,7 @@ export function resize(by: number) {
   // what was at the top of the screen stays there
   const anchor = [...document.querySelectorAll(".grid li")].find((li) => li.getBoundingClientRect().bottom > 0);
   const before = anchor?.getBoundingClientRect().top ?? 0;
-  transition(null, () => {
+  transition(null, null, () => {
     setSize(next);
     flush();
     if (anchor && before < 0) scrollBy(0, anchor.getBoundingClientRect().top - before);

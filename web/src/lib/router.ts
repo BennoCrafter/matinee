@@ -14,7 +14,12 @@ const posterOf = (id: string) =>
     return box.width && box.bottom > 0 && box.top < innerHeight;
   });
 
+/** Pages lie in levels: Start and the lists side by side, a title or a section deeper. */
+const depth = (p: string) => p.split("/").filter(Boolean).slice(0, 2).length || 1;
+const settingsSection = (p: string) => p.match(/^\/settings\/\w+/)?.[0];
+
 function show(next: string, scroll: number, animate: boolean, from?: Element | null) {
+  const way = Math.sign(depth(next) - depth(path()));
   gliding = titleId(next) ?? titleId(path());
   const swap = () => {
     setPath(next);
@@ -24,7 +29,7 @@ function show(next: string, scroll: number, animate: boolean, from?: Element | n
   };
   if (!animate) return swap();
   const start = (from as HTMLElement | null) ?? (gliding ? posterOf(gliding) : null);
-  transition(start, swap, () => (gliding ? posterOf(gliding) : null));
+  transition(way > 0 ? "deeper" : way < 0 ? "back" : "beside", start, swap, () => (gliding ? posterOf(gliding) : null));
 }
 
 const remember = () => history.replaceState({ ...history.state, scroll: scrollY }, "");
@@ -34,7 +39,9 @@ export function navigate(to: string, from?: Element | null) {
   if (to === path()) return void window.scrollTo({ top: 0, behavior: "smooth" });
   remember();
   history.pushState({ inside: true }, "", to);
-  show(to, 0, !!(titleId(to) || titleId(path())), from);
+  // another part of the same settings: the page stays and scrolls there itself
+  if (settingsSection(to) && settingsSection(to) === settingsSection(path())) return void setPath(to);
+  show(to, 0, true, from);
 }
 
 export function back(fallback = "/") {

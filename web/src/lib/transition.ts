@@ -11,11 +11,13 @@ document.addEventListener("click", (e) => {
   running.skipTransition();
 });
 
-/** Runs change, letting `from` glide to the element `to` finds afterwards. */
-export function transition(from: HTMLElement | null | undefined, change: () => void, to: () => HTMLElement | null | undefined) {
+/** Runs change, letting `from` glide to the element `to` finds afterwards. way: how the rest of the page moves (see motion.css), null when it is still the same page */
+export function transition(way: "deeper" | "back" | "beside" | null, from: HTMLElement | null | undefined, change: () => void, to: () => HTMLElement | null | undefined) {
   if (!document.startViewTransition || calm()) return change();
   let target: HTMLElement | null | undefined;
   if (from) from.style.viewTransitionName = "poster";
+  if (way) document.documentElement.dataset.way = way;
+  else delete document.documentElement.dataset.way;
   const run = document.startViewTransition(() => {
     if (from) from.style.viewTransitionName = "";
     change();
@@ -25,7 +27,9 @@ export function transition(from: HTMLElement | null | undefined, change: () => v
   running = run;
   const done = () => {
     if (target) target.style.viewTransitionName = "";
-    if (running === run) running = null;
+    if (running !== run) return;
+    running = null;
+    delete document.documentElement.dataset.way;
   };
   run.finished.then(done, done);
   run.ready.catch(() => {}); // skipped, for example in a hidden tab: the change itself still happened

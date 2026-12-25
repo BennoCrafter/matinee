@@ -151,9 +151,65 @@ details[open] > :not(summary),
   height: 100%;
   object-fit: cover;
 }
+/* a new page slides in a little from where it lies; what is on both pages stays where it is */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 0.28s;
+}
+[data-way]::view-transition-old(root) {
+  animation: page-out 0.16s ease-in both;
+}
+[data-way]::view-transition-new(root) {
+  animation: page-in 0.34s 0.06s var(--ease) both;
+}
+[data-way="deeper"] {
+  --page-in: 28px;
+  --page-out: -14px;
+}
+[data-way="back"] {
+  --page-in: -28px;
+  --page-out: 14px;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: var(--page-in, 0);
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+    translate: var(--page-out, 0);
+  }
+}
+.sidebar {
+  view-transition-name: sidebar;
+}
+.dock {
+  view-transition-name: dock;
+}
+.chat-button {
+  view-transition-name: chat-button;
+}
+@media (min-width: 860px) {
+  .settings-list {
+    view-transition-name: settings-list;
+  }
+}
+::view-transition-group(sidebar),
+::view-transition-group(dock),
+::view-transition-group(chat-button) {
+  z-index: 2; /* above a poster that flies past */
+}
+.swap,
+.settings-found {
+  animation: rise 0.3s var(--ease);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

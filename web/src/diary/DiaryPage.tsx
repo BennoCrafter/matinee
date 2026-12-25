@@ -43,7 +43,11 @@ export function DiaryPage() {
         </div>
       </Show>
       <Show keyed when={`${view()} ${reader() ?? ""}`}>
-        {(_) => <Pages view={view()} user={reader()} />}
+        {(_) => (
+          <div class="swap">
+            <Pages view={view()} user={reader()} />
+          </div>
+        )}
       </Show>
     </>
   );
