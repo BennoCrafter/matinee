@@ -150,6 +150,7 @@ private struct EntriesSection: View {
                         EntryNotes(entry: entry)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .topTrailing) { EditMark() }
                     .padding(16).cardBackground(palette).contentShape(.rect)
                     .accessibilityElement(children: .combine)
                 }

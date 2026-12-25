@@ -115,13 +115,17 @@ struct DiaryRow: View {
     var body: some View {
         Button { if editable { session.editing = entry } } label: {
             if small {
-                VStack(alignment: .leading, spacing: 3) {
-                    entry.part?.font(.subheadline.weight(.semibold))
-                    EntryNotes(entry: entry)
+                HStack(alignment: .top, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        entry.part?.font(.subheadline.weight(.semibold))
+                        EntryNotes(entry: entry)
+                    }
+                    Spacer(minLength: 0)
+                    if editable { EditMark() }
                 }
-                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading).contentShape(.rect)
+                .frame(minHeight: 32, alignment: .top).contentShape(.rect)
             } else {
-                EntryLine(entry: entry)
+                EntryLine(entry: entry, editable: editable)
             }
         }
         .buttonStyle(.plain)

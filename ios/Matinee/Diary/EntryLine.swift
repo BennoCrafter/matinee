@@ -3,6 +3,7 @@ import SwiftUI
 struct EntryLine: View {
     var entry: Entry
     var showsDate = false
+    var editable = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
@@ -16,9 +17,17 @@ struct EntryLine: View {
                 }
             }
             Spacer(minLength: 0)
+            if editable { EditMark() }
         }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// On an entry of your own: a tap edits it.
+struct EditMark: View {
+    var body: some View {
+        Image(systemName: "pencil").font(.subheadline.weight(.semibold)).foregroundStyle(.muted).accessibilityHidden(true)
     }
 }
 

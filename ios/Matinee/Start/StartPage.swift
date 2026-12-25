@@ -119,7 +119,7 @@ struct StartPage: View {
         VStack(alignment: .leading, spacing: 14) {
             SectionTitle("Lately")
             ForEach(home.recent) { entry in
-                Button { session.editing = entry } label: { EntryLine(entry: entry, showsDate: true) }
+                Button { session.editing = entry } label: { EntryLine(entry: entry, showsDate: true, editable: true) }
                     .buttonStyle(.plain)
             }
         }
