@@ -275,7 +275,7 @@ test("the suggestions are chosen again on request and at the time of the setting
   await expect(page.getByText("Something calm for once")).toBeVisible();
   await expect(page.getByText("On the list “Together”")).toHaveCount(0);
   await expect(page.getByText("A language model then picked")).toBeVisible();
-  await page.goto("/settings/streaming");
+  await page.goto("/settings/ai/suggestions");
   const clock = page.getByLabel("Pick new ones every day at");
   await expect(clock).toHaveValue("17:00");
   const saved = page.waitForRequest((r) => r.url().endsWith("/me/settings") && r.postDataJSON().ai_at === "20:15");

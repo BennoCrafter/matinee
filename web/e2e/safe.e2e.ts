@@ -62,7 +62,7 @@ test("an error in one part leaves the rest alone and can be tried again", async 
   let broken = true;
   await page.route("**/api/titles/movie-10", async (route) => {
     if (!broken) return route.fallback();
-    await route.fulfill({ json: { id: "movie-10", kind: "movie", title: "A Quiet Harbour", genres: [], offers: null, entries: [], cast: [], seasons: [] } });
+    await route.fulfill({ json: { id: "movie-10", kind: "movie", title: "A Quiet Harbour", genres: [], lists: [], offers: null, entries: [], cast: [], seasons: [] } });
   });
   await page.goto("/title/movie-10");
   await expect(page.getByText("Something went wrong")).toBeVisible();

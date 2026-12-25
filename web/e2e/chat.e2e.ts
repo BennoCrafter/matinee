@@ -145,7 +145,7 @@ test("the button keeps clear of the tabs and the end of the page, and can be swi
 
   await button(page).click();
   await panel(page).getByRole("link", { name: "Chat settings" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Chat" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "AI" })).toBeVisible();
   if (phone) await expect(panel(page)).toBeHidden();
   else await page.keyboard.press("Escape");
   await page.getByRole("switch", { name: "Show the chat button" }).click();
