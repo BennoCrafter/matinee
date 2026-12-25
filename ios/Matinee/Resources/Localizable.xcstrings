@@ -4,22 +4,12 @@
     "" : {
       "shouldTranslate" : false
     },
-    "%@ and %@ answered" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ und %2$@ haben geantwortet"
-          }
-        }
-      }
-    },
     "%@ answered" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ hat geantwortet"
+            "value" : "Antwort von %@"
           }
         }
       }
@@ -331,6 +321,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oben ein breites Bild, dann worum es geht."
+          }
+        }
+      }
+    },
+    "Add a provider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbieter hinzufügen"
+          }
+        }
+      }
+    },
+    "AI" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI"
           }
         }
       }
@@ -855,6 +865,17 @@
         }
       }
     },
+    "Choose a model for the chat first" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle zuerst ein Modell für den Chat"
+          }
+        }
+      }
+    },
     "Choose the export" : {
       "localizations" : {
         "de" : {
@@ -911,16 +932,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbinden"
-          }
-        }
-      }
-    },
-    "Connect and show models" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verbinden und Modelle zeigen"
           }
         }
       }
@@ -1156,16 +1167,6 @@
         }
       }
     },
-    "Diary and moods" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tagebuch und Stimmungen"
-          }
-        }
-      }
-    },
     "Diary of %@" : {
       "localizations" : {
         "de" : {
@@ -1263,6 +1264,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle in deinem Haushalt, nie jemand von außen."
+          }
+        }
+      }
+    },
+    "Everyone's titles, ratings and moods go to %@, but no notes or names." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Titel, Bewertungen und Stimmungen von allen gehen an %@, aber keine Notizen oder Namen."
           }
         }
       }
@@ -1491,6 +1502,16 @@
         }
       }
     },
+    "How long an answer may take" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So lange darf eine Antwort dauern"
+          }
+        }
+      }
+    },
     "How these are chosen" : {
       "localizations" : {
         "de" : {
@@ -1705,16 +1726,6 @@
         }
       }
     },
-    "Knows by meaning" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kennt nach Bedeutung"
-          }
-        }
-      }
-    },
     "Language" : {
       "localizations" : {
         "de" : {
@@ -1772,16 +1783,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Damit findet der Chat Titel nach ihrem Inhalt, etwa embeddinggemma. Leer: Er sucht nur nach Fakten und Namen."
-          }
-        }
-      }
-    },
-    "Lets the chat find titles by what they are about, not only by name and genre." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "So findet der Chat Titel danach, worum es geht, nicht nur nach Name und Genre."
           }
         }
       }
@@ -2064,6 +2065,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modell für die Suche nach Bedeutung"
+          }
+        }
+      }
+    },
+    "Models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelle"
           }
         }
       }
@@ -2724,16 +2735,6 @@
         }
       }
     },
-    "Powers the chat and picks better suggestions for everyone in your household." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Macht den Chat möglich und sucht bessere Vorschläge für alle in deinem Haushalt aus."
-          }
-        }
-      }
-    },
     "Powers the chat and picks better suggestions. For suggestions it gets titles, ratings and moods; in the chat it can read the whole diary, with notes, of whoever is asking. A model on your own server keeps that at home." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2766,6 +2767,16 @@
       }
     },
     "Provider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anbieter"
+          }
+        }
+      }
+    },
+    "Providers" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2856,6 +2867,16 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        }
+      }
+    },
     "Remove %@ from my watchlist" : {
       "localizations" : {
         "de" : {
@@ -2882,6 +2903,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewertung entfernen"
+          }
+        }
+      }
+    },
+    "Remove this provider" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Anbieter entfernen"
+          }
+        }
+      }
+    },
+    "Remove this provider?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Anbieter entfernen?"
           }
         }
       }
@@ -2977,12 +3018,12 @@
         }
       }
     },
-    "Same server as the chat" : {
+    "Same as the chat" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Derselbe Server wie beim Chat"
+            "value" : "Dasselbe wie im Chat"
           }
         }
       }
@@ -3119,6 +3160,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Suche nach Bedeutung ist nicht eingerichtet"
+          }
+        }
+      }
+    },
+    "Search by meaning lets the chat find titles by what they are about, not only by name and genre." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Suche nach Bedeutung findet der Chat Titel danach, wovon sie handeln, nicht nur nach Name und Genre."
           }
         }
       }
@@ -3570,6 +3621,16 @@
         }
       }
     },
+    "Suggestions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschläge"
+          }
+        }
+      }
+    },
     "Suggestions on the start page" : {
       "localizations" : {
         "de" : {
@@ -3616,6 +3677,27 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Mischung ändert sich jeden Tag ein bisschen."
+          }
+        }
+      }
+    },
+    "This one comes from your server's environment." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser kommt aus der Umgebung deines Servers."
+          }
+        }
+      }
+    },
+    "This provider isn't connected anymore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Anbieter ist nicht mehr verbunden"
           }
         }
       }
@@ -3818,27 +3900,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Sprachmodell hat keine brauchbare Antwort gegeben"
-          }
-        }
-      }
-    },
-    "The language model needs an address and a model" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Sprachmodell braucht eine Adresse und ein Modell"
-          }
-        }
-      }
-    },
-    "The model answers everyone in your household." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Modell antwortet allen in deinem Haushalt."
           }
         }
       }
@@ -4381,6 +4442,16 @@
         }
       }
     },
+    "Use AI in matinee" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI in matinee verwenden"
+          }
+        }
+      }
+    },
     "Use another server?" : {
       "localizations" : {
         "de" : {
@@ -4554,6 +4625,16 @@
         }
       }
     },
+    "What its models did, others have to do. If you come back, you'll have to enter the key again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was seine Modelle getan haben, müssen andere tun. Wenn du zurückkommst, musst du den Schlüssel neu eingeben."
+          }
+        }
+      }
+    },
     "What you finish watching there is logged by itself." : {
       "localizations" : {
         "de" : {
@@ -4614,6 +4695,16 @@
         }
       }
     },
+    "Where your models run, at home or online. Connect one here once, then choose below what it does. This is for the whole household." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier laufen deine Modelle, zu Hause oder online. Verbinde einen Anbieter einmal und wähle dann darunter, was er tut. Das gilt für den ganzen Haushalt."
+          }
+        }
+      }
+    },
     "Whole season" : {
       "localizations" : {
         "de" : {
@@ -4650,6 +4741,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit einem Token kann Claude dein Tagebuch lesen und Titel eintragen, bewerten und merken. Löschen kann es nie etwas."
+          }
+        }
+      }
+    },
+    "Without it there's no chat, and suggestions only go by your lists and ratings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne sie gibt es keinen Chat, und die Vorschläge richten sich nur nach deinen Listen und Bewertungen."
           }
         }
       }

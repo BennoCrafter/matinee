@@ -91,6 +91,7 @@ final class Tour: XCTestCase {
         shot("16-tonight-how")
         app.swipeDown()
         app.buttons.matching(starts("Settings", "Einstellungen")).firstMatch.tap()
+        app.buttons.matching(starts("AI", "KI")).firstMatch.tap()
         app.buttons.matching(starts("Chat and suggestions", "Chat und Vorschläge")).firstMatch.tap()
         shot("16-tonight-settings")
     }
@@ -319,15 +320,14 @@ final class Tour: XCTestCase {
         shot("42-settings-bottom")
         app.swipeDown(); app.swipeDown()
         for (label, name) in [
-            ("Appearance", "45-appearance"), ("Diary and moods", "46-diary"), ("Streaming", "43-streaming"), ("Chat and suggestions", "45-chat"),
-            ("Notifications", "46-notifications"), ("Account", "46-account"), ("People", "50-people"), ("Language model", "51-model"), ("Plugins", "49-plugins"),
-            ("Import from Letterboxd", "47-import"), ("Access for Claude", "48-tokens"),
+            ("Appearance", "45-appearance"), ("Diary", "46-diary"), ("Streaming", "43-streaming"), ("AI", "51-ai"),
+            ("Notifications", "46-notifications"), ("Account", "46-account"), ("People", "50-people"), ("Plugins", "49-plugins"),
         ] {
             let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
             for _ in 0 ..< 5 where !(row.exists && row.isHittable && row.frame.maxY < app.frame.maxY - 90) { app.swipeUp(velocity: .slow) }
             row.tap()
             shot(name)
-            let inside = ["Appearance": ["Theme", "Title page"], "Diary and moods": ["Moods"], "Streaming": ["Streaming services", "Where to look first"]][label] ?? []
+            let inside = ["Appearance": ["Theme", "Title page"], "Diary": ["Moods", "Import from Letterboxd"], "AI": ["Chat and suggestions", "Access for Claude"], "Streaming": ["Streaming services", "Where to look first"]][label] ?? []
             for sub in inside {
                 app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", sub)).firstMatch.tap()
                 shot(name + "-" + sub.replacing(" ", with: "-"))
@@ -342,12 +342,12 @@ final class Tour: XCTestCase {
     func testLanguageModel() {
         func row(_ label: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch }
         app.navigationBars.buttons.firstMatch.tap()
-        row("Language model").tap()
+        row("AI").tap()
         shot("51-model")
         row("Test it").tap()
         Thread.sleep(forTimeInterval: 2)
         shot("52-model-tested")
-        row("Model").tap()
+        row("Add a provider").tap()
         shot("53-provider")
         row("Nimbus AI").tap()
         XCTAssertFalse(row("Connect").isEnabled)
@@ -363,13 +363,15 @@ final class Tour: XCTestCase {
         app.secureTextFields.firstMatch.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 5) + "right")
         app.swipeUp()
         row("Connect").tap()
-        XCTAssert(app.navigationBars["Choose a model"].waitForExistence(timeout: 5))
+        XCTAssert(app.navigationBars["AI"].waitForExistence(timeout: 5))
+        row("Suggestions").tap()
+        XCTAssert(row("caramel:4b").waitForExistence(timeout: 5))
         row("caramel:4b").tap()
         shot("56-models")
         app.buttons["Save"].firstMatch.tap()
-        XCTAssert(app.navigationBars["Language model"].waitForExistence(timeout: 5))
+        XCTAssert(app.navigationBars["AI"].waitForExistence(timeout: 5))
         Thread.sleep(forTimeInterval: 1)
-        XCTAssert(app.staticTexts["caramel:4b"].exists)
+        XCTAssert(row("Suggestions, caramel:4b").exists)
         shot("57-saved")
     }
 

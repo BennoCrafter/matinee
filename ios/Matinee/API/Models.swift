@@ -435,16 +435,10 @@ nonisolated struct Meta: Decodable, Sendable {
     var llm: Bool
 }
 
-/// What answers in the chat, and how far its search by meaning is.
-nonisolated struct ChatStatus: Decodable, Sendable {
-    var model: String
-    var models: [String]
-    var known: Int
-    var total: Int
-    var building: Bool
-}
+/// Something a language model does: answer in the chat, pick the suggestions, search by meaning.
+nonisolated enum AIJob: String { case chat, picks, embed }
 
-/// The household's language model, as an admin sets it up.
+/// The household's language models, as an admin sets them up.
 nonisolated struct AISetup: Decodable, Sendable {
     struct Preset: Decodable, Identifiable, Sendable {
         var name: String
@@ -456,10 +450,32 @@ nonisolated struct AISetup: Decodable, Sendable {
         var id: String { name }
     }
 
-    struct Part: Decodable, Sendable {
+    struct Provider: Decodable, Identifiable, Sendable {
+        var id: String
         var url: String
         var has_key: Bool
+        /// Not the one from the server's environment.
+        var removable: Bool
+    }
+
+    /// Both are empty when nobody does it.
+    struct Job: Decodable, Sendable {
+        var provider: String
         var model: String
+    }
+
+    struct Jobs: Decodable, Sendable {
+        var chat: Job
+        var picks: Job
+        var embed: Job
+
+        subscript(job: AIJob) -> Job {
+            switch job {
+            case .chat: chat
+            case .picks: picks
+            case .embed: embed
+            }
+        }
     }
 
     struct Search: Decodable, Sendable {
@@ -477,14 +493,33 @@ nonisolated struct AISetup: Decodable, Sendable {
     }
 
     var enabled: Bool
+    var timeout: Int
     var presets: [Preset]
-    var chat: Part
-    var embed: Part
+    var providers: [Provider]
+    var jobs: Jobs
     var search: Search
 
+    /// A local provider may have moved to another host, but keeps its port.
+    func preset(for url: String) -> Preset? {
+        let here = URLComponents(string: url)
+        return presets.first { preset in
+            let known = URLComponents(string: preset.url)
+            return known?.host == here?.host && known?.port == here?.port || (preset.local && here?.port != nil && known?.port == here?.port)
+        }
+    }
+
+    func host(_ url: String) -> String {
+        guard let parts = URLComponents(string: url), let host = parts.host else { return url }
+        return parts.port.map { "\(host):\($0)" } ?? host
+    }
+
     /// What people call a server: the preset's name, or else its host.
-    func label(_ url: String) -> String {
-        presets.first { $0.url == url }?.label ?? URLComponents(string: url)?.host ?? url
+    func label(_ url: String) -> String { preset(for: url)?.label ?? host(url) }
+
+    /// The label, with the host when several share it.
+    func name(of provider: String) -> String {
+        guard let url = providers.first(where: { $0.id == provider })?.url else { return "" }
+        return providers.count { label($0.url) == label(url) } > 1 ? "\(label(url)) (\(host(url)))" : label(url)
     }
 }
 

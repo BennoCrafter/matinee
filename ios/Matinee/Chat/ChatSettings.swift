@@ -4,8 +4,6 @@ struct ChatSettingsPage: View {
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
     @State private var note: String?
-    @State private var status: ChatStatus?
-    @State private var failure: Failure?
 
     var body: some View {
         @Bindable var session = session
@@ -49,7 +47,6 @@ struct ChatSettingsPage: View {
                 } header: {
                     Text("Always keep in mind")
                 }
-                if llm, let status { model(status) }
             }
             .listRowBackground(palette.card.color)
             .disabled(!llm)
@@ -57,13 +54,11 @@ struct ChatSettingsPage: View {
         .modifier(ThemedForm())
         .navigationTitle("Chat and suggestions")
         .navigationBarTitleDisplayMode(.inline)
-        .task { status = try? await session.get("chat/status") }
         .task(id: note) {
             guard note != nil, (try? await Task.sleep(for: .milliseconds(800))) != nil else { return }
             saveNote()
         }
         .onDisappear(perform: saveNote)
-        .failureAlert($failure)
         .failureAlert($session.settingsFailure)
     }
 
@@ -81,42 +76,5 @@ struct ChatSettingsPage: View {
     private func saveNote() {
         guard let note else { return }
         session.save { $0.chat_note = note.trimmingCharacters(in: .whitespacesAndNewlines) }
-    }
-
-    private func model(_ status: ChatStatus) -> some View {
-        Section {
-            let current = status.model
-            let models = status.models
-            if session.me?.admin == true, !models.isEmpty {
-                Picker("Model", selection: Binding { current } set: { choose($0) }) {
-                    ForEach(models.contains(current) ? models : [current] + models, id: \.self) { Text(verbatim: $0).tag($0) }
-                }
-            } else {
-                LabeledContent("Model") { Text(verbatim: current) }
-            }
-            if status.total > 0 {
-                LabeledContent("Knows by meaning") { Text("\(status.known) of \(status.total) titles") }
-                if status.building {
-                    ProgressView(value: Double(min(status.known, status.total)), total: Double(status.total)).accessibilityLabel("Knows by meaning")
-                }
-            }
-        } header: {
-            Text("Language model")
-        } footer: {
-            if session.me?.admin == true, !status.models.isEmpty {
-                Text("The model answers everyone in your household.").foregroundStyle(.muted)
-            }
-        }
-    }
-
-    private func choose(_ model: String) {
-        guard let before = status?.model else { return }
-        status?.model = model
-        Task {
-            do { try await session.post("plugins", ["ref": "service.llm", "options": ["model": model]]) } catch {
-                status?.model = before
-                failure = Failure(error)
-            }
-        }
     }
 }

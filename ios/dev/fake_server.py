@@ -78,10 +78,12 @@ THEMES = [{"name": n, "label": label, "light": dict(zip(COLORS, light.split())),
     ("gruvbox", "Gruvbox", "#fbf1c7 #fffbe6 #3c3836 #665c54 #e0d1a5 #857a6b #af3a03 #ffffff", "#282828 #3c3836 #ebdbb2 #bdae93 #504945 #928374 #fe8019 #1d2021"),
     ("nord", "Nord", "#eceff4 #ffffff #2e3440 #4c566a #d8dee9 #77839a #4a6c94 #ffffff", "#2e3440 #3b4252 #eceff4 #c3cbd9 #4c566a #8f9bb0 #88c0d0 #2e3440"),
 ]]
-AI = {"enabled": True, "presets": [
+NOBODY = {"provider": "", "model": ""}
+AI = {"enabled": True, "timeout": 120, "presets": [
     {"name": n, "label": label, "url": url, "needs_key": not local, "key_url": None if local else url, "local": local}
     for n, label, url, local in (("kettle", "Kettle", "http://localhost:9", True), ("nimbus", "Nimbus AI", "https://nimbus.invalid/v1", False))],
-    "chat": {"url": "http://localhost:9", "has_key": False, "model": "popcorn:9b"}, "embed": {"url": "", "has_key": False, "model": "salt"},
+    "providers": [{"id": "env", "url": "http://localhost:9", "has_key": False, "removable": False}],
+    "jobs": {"chat": {"provider": "env", "model": "popcorn:9b"}, "picks": NOBODY, "embed": {"provider": "env", "model": "salt"}},
     "search": {"known": 640, "total": 2000, "building": True}}
 PLUGINS = [
     {"ref": "service.llm", "label": "Language model", "description": "Has its own page.", "switchable": True, "enabled": True, "options": []},
@@ -360,8 +362,6 @@ class Handler(BaseHTTPRequestHandler):
                     picks = [("movie-3", {"type": "text", "text": "Something calm for once"})]
                 return {"next": [{"title": card(k), "season": u[0][0], "episode": u[0][1], "episode_title": WORDS[(u[0][1] - 1) % len(WORDS)], "left": len(u)} for k, u in shows if u],
                         "can_choose": True, "tonight": [{"title": card(k), "reason": r} for k, r in picks if not card(k)["seen"]], "recent": [entry_json(e) for e in mine()[:4]]}
-            case ("GET", "chat", "status"):
-                return {"model": "popcorn:9b", "models": ["popcorn:9b", "caramel:4b"], "embed_model": "salt", "known": 640, "total": 2000, "building": True}
             case ("GET", "watchlist"):
                 return rows(LISTED)
             case ("POST", "watchlist"):
@@ -394,18 +394,24 @@ class Handler(BaseHTTPRequestHandler):
             case ("GET", "ai"):
                 return AI
             case ("POST", "ai"):
-                AI["enabled"] = b.get("enabled", AI["enabled"])
-                for part in ("chat", "embed"):
-                    if part in b:
-                        AI[part] = {"url": b[part]["url"], "has_key": bool(b[part].get("key")), "model": b[part]["model"]}
+                AI.update({k: b[k] for k in ("enabled", "timeout") if k in b})
+                AI["jobs"].update(b.get("jobs", {}))
                 return AI
-            case ("POST", "ai", "models"):
+            case ("POST", "ai", "providers"):
                 if "nimbus" in b["url"] and b.get("key") != "right":
                     return {"error": "The language model doesn't know this address or model"}, 502
+                new = {"id": b.get("id") or str(len(AI["providers"])), "url": b["url"], "has_key": bool(b.get("key")), "removable": True}
+                AI["providers"] = [p for p in AI["providers"] if p["id"] != new["id"]] + [new]
+                return AI | {"id": new["id"]}
+            case ("DELETE", "ai", "providers", n):
+                AI["providers"] = [p for p in AI["providers"] if p["id"] != n]
+                AI["jobs"] = {k: NOBODY if j["provider"] == n else j for k, j in AI["jobs"].items()}
+                return AI
+            case ("GET", "ai", "providers", _, "models"):
                 return [{"name": n, "size": size, "chat": n != "salt", "embed": n == "salt"} for n, size in (("caramel:4b", "4.3B"), ("popcorn:9b", "9.7B"), ("salt", "307M"))]
             case ("POST", "ai", "test"):
                 time.sleep(1)
-                return {"text": f"{AI['chat']['model']} answered"}
+                return {"text": f"{AI['jobs']['chat']['model']} answered"}
             case ("GET", "plugins"):
                 return PLUGINS
             case ("POST", "plugins"):

@@ -33,7 +33,7 @@ struct DiarySettingsPage: View {
     @Environment(Session.self) private var session
 
     var body: some View {
-        SettingsForm("Diary and moods") {
+        SettingsForm("Diary") {
             Section {
                 Picker("Ratings", selection: session.setting(\.scale, or: .stars)) {
                     Text("Half stars").tag(Settings.Scale.stars)
@@ -48,6 +48,7 @@ struct DiarySettingsPage: View {
             } footer: {
                 Text("Everyone in your household, never anyone outside.").foregroundStyle(.muted)
             }
+            Section { NavigationLink("Import from Letterboxd") { ImportPage() } }
         }
     }
 }

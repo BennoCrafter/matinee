@@ -10,22 +10,17 @@ struct SettingsPage: View {
             SettingsForm("Settings") {
                 Section("You") {
                     row("Appearance", "paintpalette") { AppearancePage() }
-                    row("Diary and moods", "book") { DiarySettingsPage() }
+                    row("Diary", "book") { DiarySettingsPage() }
                     row("Streaming", "play.rectangle") { StreamingPage() }
-                    row("Chat and suggestions", "bubble.left.and.text.bubble.right") { ChatSettingsPage() }
+                    row("AI", "sparkles") { AIPage() }
                     row("Notifications", "bell") { NotificationsPage() }
                     row("Account", "person.crop.circle") { AccountPage(close: { dismiss() }) }
                 }
                 if session.me?.admin == true {
                     Section("Household") {
                         row("People", "person.2") { PeoplePage() }
-                        row("Language model", "sparkles") { LanguageModelPage() }
                         row("Plugins", "puzzlepiece.extension") { PluginsPage() }
                     }
-                }
-                Section("Data") {
-                    row("Import from Letterboxd", "square.and.arrow.down") { ImportPage() }
-                    row("Access for Claude", "key") { TokensPage() }
                 }
                 about
             }

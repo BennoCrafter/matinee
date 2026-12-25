@@ -21,9 +21,6 @@ struct PluginsPage: View {
                     }
                     .listRowBackground(palette.card.color)
                 }
-                Section {
-                    NavigationLink("Language model") { LanguageModelPage() }.listRowBackground(palette.card.color)
-                }
             } else {
                 LoadingOrFailed(failure: failure).listRowBackground(Color.clear)
             }
