@@ -17,6 +17,30 @@
 .settings-list h1 {
   margin-bottom: 16px;
 }
+.settings-list [role="search"] {
+  margin-bottom: 16px;
+}
+.settings-list .input:focus-visible {
+  outline-offset: -2px; /* the list scrolls and would cut it off */
+}
+.settings-list [hidden] {
+  display: none;
+}
+.settings-found {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+.settings-found a {
+  padding-block: 8px;
+}
+.settings-found small {
+  display: block;
+  font-weight: 500;
+}
+.settings-found p {
+  padding: 8px 16px;
+}
 .settings-list a {
   display: flex;
   align-items: center;

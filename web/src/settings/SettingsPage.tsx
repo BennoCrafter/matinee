@@ -1,7 +1,8 @@
 // Settings in sections. A phone shows the list first, a wide screen shows it next to the chosen section.
 import { Dynamic } from "@solidjs/web";
-import { type Component, For, Match, Show, Switch } from "solid-js";
+import { type Component, createSignal, For, Match, Show, Switch } from "solid-js";
 import { known, t } from "../lib/i18n";
+import { navigate } from "../lib/router";
 import { me, settingsSave } from "../state/session";
 import { Icon } from "../ui/Icon";
 import { Safe } from "../ui/Safe";
@@ -17,7 +18,9 @@ import { Plugins } from "./Plugins";
 import { Streaming } from "./Streaming";
 
 type Label = { label: () => string; admin?: boolean };
-type Section = Label & { slug: string; view: Component; parts?: (Label & { id: string })[] };
+/** holds: the settings in it, for the search */
+type Part = Label & { id: string; holds?: () => string[] };
+type Section = Label & { slug: string; view: Component; parts?: Part[]; holds?: () => string[] };
 type Group = { label?: () => string; sections: Section[] };
 
 const GROUPS: Group[] = [
@@ -29,10 +32,10 @@ const GROUPS: Group[] = [
         label: () => t("Appearance"),
         view: Appearance,
         parts: [
-          { id: "theme", label: () => t("Theme") },
-          { id: "titlepage", label: () => t("Title page") },
-          { id: "ratings", label: () => t("Ratings") },
-          { id: "language", label: () => t("Language") },
+          { id: "theme", label: () => t("Theme"), holds: () => [t("Light or dark"), t("Own colour")] },
+          { id: "titlepage", label: () => t("Title page"), holds: () => [t("Poster"), t("Wide picture"), t("Compact")] },
+          { id: "ratings", label: () => t("Ratings"), holds: () => [t("Half stars"), t("1 to 10")] },
+          { id: "language", label: () => t("Language"), holds: () => ["English", "Deutsch"] },
         ],
       },
       {
@@ -41,7 +44,7 @@ const GROUPS: Group[] = [
         view: DiarySettings,
         parts: [
           { id: "moods", label: () => t("Moods") },
-          { id: "privacy", label: () => t("Privacy") },
+          { id: "privacy", label: () => t("Privacy"), holds: () => [t("Others may read my diary")] },
           { id: "jellyfin", label: () => "Jellyfin" },
           { id: "import", label: () => t("Letterboxd import") },
         ],
@@ -61,20 +64,29 @@ const GROUPS: Group[] = [
         view: AiSettings,
         parts: [
           { id: "providers", label: () => t("Providers"), admin: true },
-          { id: "models", label: () => t("Models"), admin: true },
-          { id: "suggestions", label: () => t("Suggestions for you") },
-          { id: "chat", label: () => t("Chat") },
+          { id: "models", label: () => t("Models"), admin: true, holds: () => [t("Use AI in matinee"), t("How long an answer may take"), t("Search by meaning")] },
+          { id: "suggestions", label: () => t("Suggestions for you"), holds: () => [t("Let a language model choose")] },
+          { id: "chat", label: () => t("Chat"), holds: () => [t("Show the chat button"), t("Only what I can watch right now"), t("Also what I have already seen"), t("Titles per answer"), t("Use my diary")] },
           { id: "claude", label: () => t("Claude access") },
         ],
       },
-      { slug: "notifications", label: () => t("Notifications"), view: Notifications },
-      { slug: "account", label: () => t("Account"), view: Account },
+      { slug: "notifications", label: () => t("Notifications"), view: Notifications, holds: () => [t("New episode"), t("New season"), t("Rating missing")] },
+      {
+        slug: "account",
+        label: () => t("Account"),
+        view: Account,
+        holds: () => [t("Sign out")],
+        parts: [
+          { id: "profile", label: () => t("Profile picture") },
+          { id: "password", label: () => t("Change password") },
+        ],
+      },
     ],
   },
   {
     label: () => t("Household"),
     sections: [
-      { slug: "people", label: () => t("People"), admin: true, view: People },
+      { slug: "people", label: () => t("People"), admin: true, view: People, holds: () => [t("Add a person")] },
       {
         slug: "plugins",
         label: () => t("Plugins"),
@@ -92,14 +104,59 @@ const GROUPS: Group[] = [
 
 const visible = <T extends Label>(all: T[] = []) => all.filter((s) => !s.admin || me().admin);
 
+type Hit = { href: string; label: string; place: string };
+
+/** Everything that contains all the words, the name of a section or part before what is in it. */
+function find(groups: Group[], text: string) {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const all = groups.flatMap((g) => visible(g.sections)).flatMap((s): Hit[] => {
+    const href = `/settings/${s.slug}`;
+    return [
+      { href, label: s.label(), place: "" },
+      ...visible(s.parts).map((p) => ({ href: `${href}/${p.id}`, label: p.label(), place: s.label() })),
+      ...(s.holds?.() ?? []).map((label) => ({ href, label, place: s.label() })),
+      ...visible(s.parts).flatMap((p) => (p.holds?.() ?? []).map((label) => ({ href: `${href}/${p.id}`, label, place: `${s.label()} · ${p.label()}` }))),
+    ];
+  });
+  const has = (where: string) => words.every((w) => where.toLowerCase().includes(w));
+  const named = all.filter((h) => has(h.label));
+  return [...named, ...all.filter((h) => !named.includes(h) && has(`${h.place} ${h.label}`))];
+}
+
 export function SettingsPage(props: { section: string }) {
   const groups = () => GROUPS.filter((g) => visible(g.sections).length);
   const current = () => groups().flatMap((g) => visible(g.sections)).find((s) => s.slug === props.section) ?? GROUPS[0].sections[0];
+  const [query, setQuery] = createSignal("");
+  const hits = () => find(groups(), query());
   return (
     <div class={["settings", { chosen: !!props.section }]}>
       <div class="settings-list">
         <h1>{t("Settings")}</h1>
-        <nav aria-label={t("Settings")}>
+        <form
+          role="search"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const [first] = hits();
+            if (!query().trim() || !first) return;
+            setQuery("");
+            navigate(first.href);
+          }}
+        >
+          <input
+            class="input"
+            type="search"
+            autocomplete="off"
+            placeholder={t("Search settings")}
+            aria-label={t("Search settings")}
+            value={query()}
+            onInput={(e) => setQuery(e.currentTarget.value)}
+            onKeyDown={(e) => e.key === "Escape" && setQuery("")}
+          />
+        </form>
+        <Show when={query().trim()}>
+          <Found hits={hits()} onOpen={() => setQuery("")} />
+        </Show>
+        <nav aria-label={t("Settings")} hidden={!!query().trim()}>
           <For each={groups()}>
             {(group) => (
               <div class="settings-group">
@@ -150,6 +207,28 @@ export function SettingsPage(props: { section: string }) {
   );
 }
 
+function Found(props: { hits: Hit[]; onOpen: () => void }) {
+  return (
+    <div class="settings-found" role="status">
+      <Show when={props.hits.length} fallback={<p class="muted">{t("No setting found.")}</p>}>
+        <For each={props.hits}>
+          {(hit) => (
+            <a href={hit.href} onClick={() => props.onOpen()}>
+              <span>
+                {hit.label}
+                <Show when={hit.place}>
+                  <small class="muted">{hit.place}</small>
+                </Show>
+              </span>
+              <Icon name="next" />
+            </a>
+          )}
+        </For>
+      </Show>
+    </div>
+  );
+}
+
 /** Links to the parts of a section: under its name in the list, on a phone above its content. */
 function Parts(props: { section: Section }) {
   return (
@@ -157,7 +236,7 @@ function Parts(props: { section: Section }) {
       <div class="settings-parts">
         <For each={visible(props.section.parts)}>
           {(part) => (
-            <a href={`/settings/${props.section.slug}/${part.id}`} onClick={() => showPart(part.id)}>
+            <a href={`/settings/${props.section.slug}/${part.id}`} onClick={() => showPart(part.id, true)}>
               {part.label()}
             </a>
           )}

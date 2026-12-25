@@ -85,3 +85,30 @@ test("someone who isn't an admin sees no providers", async ({ page, open }) => {
   await expect(page.getByText("An admin can set one up.").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Providers" })).toHaveCount(0);
 });
+
+test("the search finds a setting by its name and opens the part it is in", async ({ page, open }) => {
+  await open("/settings", { admin: false });
+  const search = page.getByRole("searchbox", { name: "Search settings" });
+  const found = page.locator(".settings-found");
+  await search.fill("half st");
+  await found.getByRole("link", { name: "Half stars" }).click();
+  await expect(page).toHaveURL(/\/settings\/appearance\/ratings$/);
+  await expect(page.getByRole("heading", { name: "Ratings" })).toBeInViewport();
+  await page.goto("/settings");
+  await search.fill("providers");
+  await expect(found).toHaveText("No setting found."); // only an admin has these
+  await search.fill("password");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/settings\/account\/password$/);
+});
+
+test("a profile picture can be added and removed", async ({ page, open }) => {
+  await open("/settings/account");
+  const dot = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+  const sent = page.waitForRequest((r) => r.url().endsWith("/api/me/picture") && r.headers()["content-type"] === "image/jpeg");
+  await page.locator('input[type="file"]').setInputFiles({ name: "me.png", mimeType: "image/png", buffer: dot });
+  await sent;
+  await expect(page.locator(".avatar.large img")).toBeVisible();
+  await page.getByRole("button", { name: "Remove picture" }).click();
+  await expect(page.locator(".avatar.large img")).toHaveCount(0);
+});
