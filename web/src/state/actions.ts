@@ -130,8 +130,9 @@ async function tick(input: LogInput) {
   try {
     const { entry } = await api.log({ date: today(), ...input });
     navigator.vibrate?.(12);
+    const asked = api.title(entry.title.id).catch(() => null); // only for an offer, so no complaint; first, the message waits for it
     reloadShown();
-    const title = await api.title(entry.title.id).catch(() => null); // only for an offer, so no complaint
+    const title = await asked;
     const [part] = title ? finishedParts(title, entry) : [];
     if (part !== undefined) notify(t("Season finished: rate it too?"), { label: partName(part), run: () => draftEntry(entry.title, { season: part }) });
     else notify(t("{episode} is in your diary", { episode: episodeCode(entry.season ?? 0, entry.episode ?? 0) }), { label: t("Rate or comment"), run: () => editEntry(entry) });
