@@ -31,7 +31,8 @@ Everything lives in `data/`; back up `data/matinee.db` with `sqlite3 data/matine
 matinee speaks plain HTTP and is meant for a home network or a VPN. Put a reverse proxy with HTTPS in front of it
 before it faces the internet.
 
-The yearly recap plays a lo-fi track. To hear something else, put your own `recap.mp3` or `recap.m4a` into `data/`.
+The yearly recap plays a lo-fi track. To hear something else, put your own `.mp3` or `.m4a` files into `data/recap/`:
+they play one after another in a random order.
 
 ## Develop
 

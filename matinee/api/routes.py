@@ -175,7 +175,12 @@ def read_recap(r: Request):
 
 @route("GET", "/api/recap/music")
 def recap_music(r: Request):
-    return File(*recap.music())
+    return {"tracks": len(recap.music())}
+
+
+@route("GET", r"/api/recap/music/(\d{1,4})")
+def recap_track(r: Request):
+    return File(*recap.track(int(r.path[0])))
 
 
 @route("POST", "/api/log")

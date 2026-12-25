@@ -322,6 +322,8 @@ class Handler(BaseHTTPRequestHandler):
                 dated = [e["date"] for e in mine(int(query.get("user", 1))) if e["date"]]
                 return {"year": int(y), "days": {d: dated.count(d) for d in dated if d.startswith(y)}, "years": sorted({int(d[:4]) for d in dated}, reverse=True)}
             case ("GET", "recap", "music"):
+                return {"tracks": 1}
+            case ("GET", "recap", "music", "0"):
                 return (Path(__file__).parents[2] / "matinee/music/projector-screen.m4a").read_bytes(), 200, "audio/mp4"
             case ("GET", "recap", y):
                 return recap(y)

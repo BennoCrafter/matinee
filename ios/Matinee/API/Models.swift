@@ -361,6 +361,11 @@ nonisolated struct NamedList: Decodable, Hashable, Identifiable, Sendable {
     var id: Int
     var name: String
     /// Everyone in the household may look at it.
+/// The music of a recap.
+nonisolated struct Tracks: Decodable, Sendable {
+    var tracks: Int
+}
+
     var `public`: Bool
     /// I made it.
     var mine: Bool

@@ -1,4 +1,3 @@
-import AVFoundation
 import Kingfisher
 import SwiftUI
 
@@ -48,10 +47,11 @@ private struct Story: View {
     @Environment(Session.self) private var session
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var scenePhase
     @AppStorage("recapMuted") private var muted = false
     @State private var at = 0
     @State private var images: [String: UIImage] = [:]
-    @State private var player: AVAudioPlayer?
+    @State private var music = RecapMusic()
 
     var body: some View {
         let slide = slides[at]
@@ -71,9 +71,10 @@ private struct Story: View {
         }
         .foregroundStyle(slide.tone.text)
         .task { await loadImages() }
-        .task { await startMusic() }
-        .onChange(of: muted) { muted ? player?.pause() : play() }
-        .onDisappear { player?.stop() }
+        .task { await music.start(in: session, muted: muted) }
+        .onChange(of: muted) { music.mute(muted) }
+        .onChange(of: scenePhase) { if scenePhase == .active { music.resume() } }
+        .onDisappear { music.stop() }
     }
 
     private func side(_ label: LocalizedStringKey, _ action: @escaping () -> Void) -> some View {
@@ -111,18 +112,6 @@ private struct Story: View {
             Task { if let found = try? await KingfisherManager.shared.retrieveImage(with: url) { images[path] = found.image } }
         }
     }
-
-    private func startMusic() async {
-        guard let data = try? await session.data("recap/music"), !Task.isCancelled else { return }
-        // Ambient: the silent switch counts.
-        try? AVAudioSession.sharedInstance().setCategory(.ambient)
-        player = try? AVAudioPlayer(data: data)
-        player?.numberOfLoops = -1
-        player?.volume = 0.6
-        if !muted { play() }
-    }
-
-    private func play() { player?.play() }
 }
 
 /// Starts empty, so the blocks of a new screen have somewhere to come from.

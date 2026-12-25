@@ -290,7 +290,8 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       for (const d of dated) if (d.startsWith(id)) days[d] = (days[d] ?? 0) + 1;
       return ok({ year: Number(id), days, years: [...new Set(dated.map((d) => Number(d.slice(0, 4))))] });
     }
-    if (path === "recap/music") return ok();
+    if (path === "recap/music") return ok({ tracks: 1 });
+    if (path === "recap/music/0") return ok();
     if (head === "recap") return entries.some((e) => e.user === 1 && e.date?.startsWith(id)) ? ok(recap(Number(id))) : fail(404, "Your diary has nothing for this year");
     if (path === "log") {
       const s = seedOf(body.title) as Seed;

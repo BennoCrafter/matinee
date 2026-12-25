@@ -12,7 +12,7 @@ from matinee.net import ServiceError
 from matinee.plugins.services import tmdb
 
 MUSIC = Path(__file__).parent / "music" / "projector-screen.m4a"
-OWN_MUSIC = {"m4a": "audio/mp4", "mp3": "audio/mpeg"}
+KINDS = {".m4a": "audio/mp4", ".mp3": "audio/mpeg"}
 QUOTE = range(15, 221)  # letters that fill a screen without crowding it
 
 
@@ -26,13 +26,17 @@ def overview(owner: int, year: str) -> dict:
     return {"year": int(year), "days": days, "years": [int(r["y"]) for r in years]}
 
 
-def music() -> tuple[bytes, str]:
-    """recap.m4a or recap.mp3 in the data folder, else the track that comes along."""
-    for ending, kind in OWN_MUSIC.items():
-        own = app.data / f"recap.{ending}"
-        if own.is_file():
-            return own.read_bytes(), kind
-    return MUSIC.read_bytes(), OWN_MUSIC["m4a"]
+def music() -> list[Path]:
+    """What someone put into the recap folder in the data folder, else the track that comes along."""
+    own = sorted(f for f in (app.data / "recap").glob("[!.]*") if f.suffix.lower() in KINDS and f.is_file())
+    return own or [MUSIC]
+
+
+def track(n: int) -> tuple[bytes, str]:
+    tracks = music()
+    if n >= len(tracks):
+        raise LookupError("Not found")
+    return tracks[n].read_bytes(), KINDS[tracks[n].suffix.lower()]
 
 
 def recap(me: dict, year: str) -> dict:

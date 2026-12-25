@@ -58,11 +58,16 @@ def test_a_year_is_as_private_as_the_diary(me):
 
 
 def test_own_music_wins(me):
-    def music():
-        request = urllib.request.Request(me.base + "/api/recap/music", headers={"Authorization": f"Bearer {me.token}"})  # fmt: skip
+    def track(n):
+        request = urllib.request.Request(f"{me.base}/api/recap/music/{n}", headers={"Authorization": f"Bearer {me.token}"})  # fmt: skip
         with urllib.request.urlopen(request) as r:
             return r.headers["Content-Type"], r.read()
 
-    assert music()[0] == "audio/mp4"
-    (app.data / "recap.mp3").write_bytes(b"mine")
-    assert music() == ("audio/mpeg", b"mine")
+    assert me.get("/api/recap/music") == {"tracks": 1} and track(0)[0] == "audio/mp4"
+    folder = app.data / "recap"
+    folder.mkdir()
+    for name in ("b.MP3", "a.m4a", ".DS_Store", "._a.m4a", "cover.jpg"):
+        (folder / name).write_bytes(name.encode())
+    assert me.get("/api/recap/music") == {"tracks": 2}
+    assert [track(0), track(1)] == [("audio/mp4", b"a.m4a"), ("audio/mpeg", b"b.MP3")]
+    me.get("/api/recap/music/2", 404)
