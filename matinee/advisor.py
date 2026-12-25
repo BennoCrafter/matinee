@@ -71,7 +71,7 @@ def ask(view: View, options: list[dict]) -> list[dict]:
     prompt = PROMPT.format(
         taste=taste(view), options="\n".join(lines), task=task, picks=PICKS, language=language
     )
-    answer = llm.ask(prompt, _schema(list(by_name)))
+    answer = llm.ask(prompt, _schema(list(by_name)), "picks")
     out: dict[str, dict] = {}
     for p in answer.get("picks") or []:
         name, why = p.get("title"), str(p.get("reason") or "").strip()[:200]

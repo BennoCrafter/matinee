@@ -200,23 +200,25 @@ It takes 5 to 90 seconds. Closing the connection cancels it. Titles are cards wi
 the chat itself never changes anything. Show the button only when `meta.llm` and `settings.chat` are true.
 Show the steps while it works, and keep them folded away under the answer ("How I searched").
 
-`GET /api/chat/status` → `{model: string, models: string[], embed_model: string, known: number, total: number, building: boolean}`:
-which model answers, which ones the server offers (admins only, else empty), and how many titles the search by meaning
-knows. An admin changes the model with `POST /api/ai`.
+## Language models
 
-## Language model
+For admins. The clients show this under "AI"; hide `service.llm` in the plugin list.
 
-For admins. The clients show this on its own page; hide `service.llm` in the plugin list and link here instead.
+A provider is an address with a key, connected once. Three jobs each use a model of one of them: `chat` answers in the
+chat, `picks` chooses the suggestions, `embed` searches by meaning.
 
-- `GET /api/ai` → `{enabled, presets: {name, label, url, needs_key, key_url: string | null, local: boolean}[], chat: Part, embed: Part, search: {known, total, building}}`
-  with `Part = {url: string, has_key: boolean, model: string}`. `embed` is the search by meaning; an empty `embed.url`
-  means the same server as the chat, an empty `embed.model` means it is off
-- `POST /api/ai/models` `{part: "chat" | "embed", url, key?}` → `{name, size: string | null, chat: boolean, embed: boolean}[]`: connects to
-  an address before anything is saved and lists what it offers. Leave `key` out to use the saved one; it is only sent to the address it was saved with
-- `POST /api/ai` `{enabled?, chat?: {url, model, key?}, embed?: {url, model, key?}}` → like `GET`. `key: ""` clears it
-- `POST /api/ai/test` → `{text}`: asks the saved models something small, takes up to a minute
+- `GET /api/ai` → `{enabled, timeout: number, presets: {name, label, url, needs_key, key_url: string | null, local: boolean}[], providers: {id: string, url, has_key: boolean, removable: boolean}[], jobs: {chat: Job, picks: Job, embed: Job}, search: {known, total, building}}`
+  with `Job = {provider: string, model: string}`. Both are empty when nobody does it; for `picks` that means the chat's model.
+  `timeout` is how many seconds an answer may take. A provider that isn't `removable` comes from the server's environment
+- `POST /api/ai/providers` `{id?, url, key?}` → like `GET`, and `id`. Adds a provider, or changes the one with that `id`. It is only saved when it
+  answers. Leave `key` out to keep the saved one, which is only possible for the same address; `key: ""` clears it
+- `DELETE /api/ai/providers/{id}` → like `GET`. Its jobs are nobody's afterwards
+- `GET /api/ai/providers/{id}/models` → `{name, size: string | null, chat: boolean, embed: boolean}[]`: what it offers right now. `chat` models also do `picks`
+- `POST /api/ai` `{enabled?, timeout?, jobs?: {chat?: Job, picks?: Job, embed?: Job}}` → like `GET`. An empty job switches it off. `timeout` is 10 to 600
+- `POST /api/ai/test` → `{text}`: asks the saved models something small, takes up to `timeout`
 
-A preset with `local: false` sends questions, ratings and, with `chat_diary`, the diary to that company: say so before saving.
+A preset with `local: false` sends things to that company: say so before saving a job. For `chat` questions, ratings and, with
+`chat_diary`, the diary; for `picks` titles, ratings and moods; for `embed` questions and descriptions of titles.
 
 ## Settings
 

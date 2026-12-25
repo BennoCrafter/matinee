@@ -5,8 +5,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from typing import Any
 
-from matinee import ai, catalog, chat, diary, home, letterboxd, library, lists, plugins, recap, themes
-from matinee.net import ServiceError
+from matinee import ai, chat, diary, home, letterboxd, library, lists, plugins, recap, themes
 from matinee.plugins.services import tmdb
 from matinee.plugins.sources import streaming
 from matinee.store import users
@@ -208,21 +207,6 @@ def choose_again(r: Request):
     return home.choose_again(r.me)
 
 
-@route("GET", "/api/chat/status")
-def chat_status(r: Request):
-    llm, models = plugins.get("service", "llm"), []
-    if r.me["admin"] and llm.usable():
-        try:
-            models = [m["name"] for m in llm.server().models() if m["chat"]]
-        except ServiceError:
-            pass  # the picker falls back to a text field
-    return {
-        "model": llm.opt("model"),
-        "models": models,
-        "embed_model": llm.opt("embed_model"),
-    } | catalog.progress()
-
-
 @route("GET", "/api/ai", ADMIN)
 def ai_settings(r: Request):
     return ai.overview()
@@ -233,9 +217,19 @@ def save_ai(r: Request):
     return ai.save(r.body)
 
 
-@route("POST", "/api/ai/models", ADMIN)
+@route("POST", "/api/ai/providers", ADMIN)
+def connect_ai(r: Request):
+    return ai.connect(r.body)
+
+
+@route("DELETE", r"/api/ai/providers/(\w{1,15})", ADMIN)
+def disconnect_ai(r: Request):
+    return ai.disconnect(r.path[0])
+
+
+@route("GET", r"/api/ai/providers/(\w{1,15})/models", ADMIN)
 def ai_models(r: Request):
-    return ai.models(r.body)
+    return ai.models(r.path[0])
 
 
 @route("POST", "/api/ai/test", ADMIN)

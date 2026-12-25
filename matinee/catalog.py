@@ -88,7 +88,7 @@ def build() -> None:
 
 def _build() -> None:
     llm = plugins.get("service", "llm")
-    if not (llm.usable() and (model := llm.opt("embed_model")) and plugins.get("service", "tmdb").ready()):
+    if not (llm.usable() and (model := llm.model("embed")) and plugins.get("service", "tmdb").ready()):
         return
     langs = {r[0] or "en" for r in app.db.all("SELECT DISTINCT json_extract(settings, '$.lang') FROM users")}
     for lang in langs:
@@ -132,7 +132,7 @@ def _vectors(lang: str, model: str) -> list[tuple[dict, array]]:
 
 def search(text: str, lang: str, kind: str = "", limit: int = 40) -> list[dict]:
     llm = plugins.get("service", "llm")
-    model = llm.opt("embed_model")
+    model = llm.model("embed")
     if not (llm.usable() and model):
         raise ValueError("Search by meaning isn't set up")
     query = _unit(llm.embed([_prompt(model, text[:500], True)], 30)[0])

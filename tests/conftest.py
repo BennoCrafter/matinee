@@ -8,7 +8,7 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-from matinee import app
+from matinee import app, plugins
 from matinee.api.server import Handler
 from matinee.net import ServiceError
 from matinee.plugins.services import justwatch, tmdb
@@ -104,9 +104,23 @@ class Client:
         return self("POST", path, body or {}, status)
 
 
+def use_model(**jobs: str) -> None:
+    """A connected provider without asking it, and a model for each job."""
+    plugins.write("service.llm", {"providers": {"1": {"url": "http://llm", "key": ""}}, "jobs": {j: {"provider": "1", "model": m} for j, m in jobs.items()}})  # fmt: skip
+
+
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    for name in ("TMDB_KEY", "JELLYFIN_URL", "JELLYFIN_KEY", "MAGPIE_URL", "REGION"):
+    for name in (
+        "TMDB_KEY",
+        "JELLYFIN_URL",
+        "JELLYFIN_KEY",
+        "MAGPIE_URL",
+        "REGION",
+        "LLM_URL",
+        "LLM_MODEL",
+        "LLM_EMBED_MODEL",
+    ):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(tmdb, "_ask", fake_tmdb)
 

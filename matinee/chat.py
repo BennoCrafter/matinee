@@ -270,7 +270,7 @@ def _answer(me: dict, messages: list[dict]) -> Iterator[dict]:
     history = _history(messages, lang)
 
     def done(text: str, titles: list[dict]) -> dict:
-        return {"type": "answer", "text": text, "titles": titles, "model": llm.opt("model"), "seconds": round(time.monotonic() - steps.began)}  # fmt: skip
+        return {"type": "answer", "text": text, "titles": titles, "model": llm.model("chat"), "seconds": round(time.monotonic() - steps.began)}  # fmt: skip
 
     # one conversation that only grows, so that the model's server doesn't read everything again for the answer
     talk = [{"role": "system", "content": PLAN.format(**base, about=about)}, *history]

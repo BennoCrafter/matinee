@@ -1,5 +1,6 @@
 """Databases of older versions come along with an update."""
 
+import json
 import sqlite3
 from pathlib import Path
 
@@ -53,6 +54,31 @@ def test_the_shared_watchlist_becomes_a_list(old):
     assert [tuple(r) for r in d.all("SELECT title, added FROM list_titles")] == [("movie-1", "today")]
     assert [r["title"] for r in d.all("SELECT title FROM watchlist")] == ["movie-2"]
     assert d.one("SELECT data FROM cache")["data"] == '{"reason": {"type": "list", "name": "Together"}}'
+
+
+@pytest.mark.parametrize(
+    ("before", "providers", "jobs"),
+    [
+        (
+            {"url": "http://a", "key": "k", "model": "m", "embed_model": "e", "enabled": False},
+            {"1": {"url": "http://a", "key": "k"}},
+            {"chat": {"provider": "1", "model": "m"}, "embed": {"provider": "1", "model": "e"}},
+        ),
+        (
+            {"url": "http://a", "model": "m", "embed_url": "http://b", "embed_model": "e"},
+            {"1": {"url": "http://a", "key": ""}, "2": {"url": "http://b", "key": ""}},
+            {"chat": {"provider": "1", "model": "m"}, "embed": {"provider": "2", "model": "e"}},
+        ),
+        ({"model": "m"}, {}, {"chat": {"provider": "env", "model": "m"}}),
+    ],
+)
+def test_the_language_model_becomes_a_provider_with_jobs(old, before, providers, jobs):
+    con = sqlite3.connect(old)
+    con.execute("INSERT INTO plugins VALUES ('service.llm', ?)", (json.dumps(before),))
+    con.commit()
+    con.close()
+    after = json.loads(db.DB(old).one("SELECT config FROM plugins")["config"])
+    assert after == {"enabled": before.get("enabled", True), "providers": providers, "jobs": jobs}
 
 
 def test_migrations_run_once_and_keep_everything(old, tmp_path, monkeypatch):

@@ -1,7 +1,7 @@
 import time
 from datetime import datetime, timedelta
 
-from conftest import FILM, OTHER
+from conftest import FILM, OTHER, use_model
 
 from matinee import advisor, app, home
 from matinee.library import View
@@ -20,7 +20,7 @@ def wait(me, done):
 def test_the_model_only_picks_from_what_the_rules_found(me, monkeypatch):
     prompts = []
 
-    def ask(self, prompt, schema, timeout=0):
+    def ask(self, prompt, schema, job):
         prompts.append(prompt)
         return {
             "picks": [
@@ -37,7 +37,7 @@ def test_the_model_only_picks_from_what_the_rules_found(me, monkeypatch):
     assert me.get("/api/meta")["llm"] is False and {
         t["reason"]["type"] for t in me.get("/api/home")["tonight"]
     } == {"liked", "listed"}
-    me.post("/api/plugins", {"ref": "service.llm", "options": {"url": "http://llm", "model": "m"}})
+    use_model(chat="m")
     tonight = wait(me, lambda t: t[0]["reason"]["type"] == "text")
     assert [t["reason"]["text"] for t in tonight] == ["Weil es passt"]
     assert len(prompts) == 1 and "Arrival: 9" in prompts[0] and "secret" not in prompts[0]
@@ -54,7 +54,7 @@ def test_a_broken_model_leaves_the_rules(me, monkeypatch):
 
     monkeypatch.setattr(Llm, "ask", ask)
     me.post("/api/watchlist", {"title": OTHER, "on": True})
-    me.post("/api/plugins", {"ref": "service.llm", "options": {"url": "http://llm", "model": "m"}})
+    use_model(chat="m")
     for _ in range(3):
         assert me.get("/api/home")["tonight"][0]["reason"] == {"type": "listed"}
         time.sleep(0)
@@ -64,7 +64,7 @@ def test_a_broken_model_leaves_the_rules(me, monkeypatch):
 def test_new_picks_come_at_the_set_time_or_when_asked_for(me, monkeypatch):
     prompts = []
 
-    def ask(self, prompt, schema, timeout=0):
+    def ask(self, prompt, schema, job):
         prompts.append(prompt)
         return {"picks": [{"title": "Perfect Days", "reason": f"Nr. {len(prompts)}"}]}
 
@@ -75,7 +75,7 @@ def test_new_picks_come_at_the_set_time_or_when_asked_for(me, monkeypatch):
     me.post("/api/watchlist", {"title": OTHER, "on": True})
     me.post("/api/home/tonight", {}, 400)
     assert me.get("/api/home")["can_choose"] is False
-    me.post("/api/plugins", {"ref": "service.llm", "options": {"url": "http://llm", "model": "m"}})
+    use_model(chat="m")
     wait(me, lambda t: t[0]["reason"].get("text") == "Nr. 1")
     home.choose_on_time()
     assert text() == "Nr. 1"

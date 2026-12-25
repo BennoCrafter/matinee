@@ -83,6 +83,28 @@ INSERT INTO list_titles SELECT lists.id, title, added FROM lists, watchlist WHER
 DELETE FROM watchlist WHERE owner = 0;
 UPDATE cache SET data = replace(data, '{"type": "shared"}', '{"type": "list", "name": "Together"}')
     WHERE key LIKE 'tonight:%';""",
+    # one language model with fixed fields becomes a set of providers and a model for each job; "env" is the provider
+    # from the environment, used by whatever was saved without an address
+    """UPDATE plugins SET config = (
+    SELECT json_object(
+        'enabled', json(iif(enabled, 'true', 'false')),
+        'providers', json_patch(
+            iif(url != '', json_object('1', json_object('url', url, 'key', key)), '{}'),
+            iif(embed_url != '', json_object('2', json_object('url', embed_url, 'key', embed_key)), '{}')
+        ),
+        'jobs', json_patch(
+            iif(model != '', json_object('chat', json_object('provider', iif(url != '', '1', 'env'), 'model', model)), '{}'),
+            iif(embed_model != '', json_object('embed', json_object(
+                'provider', CASE WHEN embed_url != '' THEN '2' WHEN url != '' THEN '1' ELSE 'env' END, 'model', embed_model
+            )), '{}')
+        )
+    ) FROM (SELECT
+        coalesce(config ->> 'enabled', 1) AS enabled,
+        coalesce(config ->> 'url', '') AS url, coalesce(config ->> 'key', '') AS key, coalesce(config ->> 'model', '') AS model,
+        coalesce(config ->> 'embed_url', '') AS embed_url, coalesce(config ->> 'embed_key', '') AS embed_key,
+        coalesce(config ->> 'embed_model', '') AS embed_model
+    )
+) WHERE ref = 'service.llm';""",
 ]
 
 

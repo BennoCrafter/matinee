@@ -1,54 +1,93 @@
-"""Settings for the language model: which server answers in the chat, and which one searches by meaning."""
+"""Settings for the language models: which providers are connected, and which model does what."""
 
 from typing import Any
 
 from matinee import catalog, plugins
 from matinee.net import ServiceError
-from matinee.plugins.services.llm import PRESETS, Server
+from matinee.plugins.services.llm import JOBS, PRESETS, Llm, Server, from_env
 
-PARTS = {"chat": ("url", "key", "model"), "embed": ("embed_url", "embed_key", "embed_model")}
+
+def _llm() -> Llm:
+    return plugins.get("service", "llm")
 
 
 def overview() -> dict:
-    llm = plugins.get("service", "llm")
-    out: dict[str, Any] = {"enabled": llm.enabled(), "presets": PRESETS}
-    for part, (url, key, model) in PARTS.items():
-        out[part] = {"url": llm.opt(url), "has_key": bool(llm.opt(key)), "model": llm.opt(model)}
-    return out | {"search": catalog.progress()}
+    llm = _llm()
+    saved = llm._saved().get("providers", {})
+    return {
+        "enabled": llm.enabled(),
+        "timeout": llm.timeout(),
+        "presets": PRESETS,
+        "providers": [
+            {"id": i, "url": p["url"], "has_key": bool(p["key"]), "removable": i in saved}
+            for i, p in llm.providers().items()
+        ],
+        "jobs": {job: llm.job(job) for job in JOBS},
+        "search": catalog.progress(),
+    }
 
 
-def _server(part: Any, given: Any) -> Server:
-    """The address as typed. A saved key is only used for the address it was saved with."""
-    if part not in PARTS or not isinstance(given, dict):
-        raise ValueError("Unknown part")
-    url, key, _ = PARTS[part]
-    llm = plugins.get("service", "llm")
-    address = str(given.get("url") or "").strip().rstrip("/")
-    typed = str(given.get("key") or "").strip()
-    same = address == llm.opt(url).rstrip("/") and given.get("key") is None
-    return Server(address, llm.opt(key) if same else typed)
+def models(provider: str) -> list[dict]:
+    if provider not in _llm().providers():
+        raise LookupError("This provider isn't connected anymore")
+    return _llm().server(provider).models()
 
 
-def models(body: dict) -> list[dict]:
-    server = _server(body.get("part"), body)
-    if not server.url:
+def connect(body: dict) -> dict:
+    """Adds a provider or changes one, once it answers. A saved key only goes to the address it was saved with."""
+    llm = _llm()
+    known, i = llm.providers(), body.get("id")
+    if i is not None and i not in known:
+        raise LookupError("This provider isn't connected anymore")
+    url = str(body.get("url") or "").strip().rstrip("/")
+    if not url:
         raise ValueError("Enter an address first")
-    return server.models()
+    key = body.get("key")
+    if key is None and i is not None and known[i]["url"].rstrip("/") == url:
+        key = known[i]["key"]
+    server = Server(url, str(key or "").strip())
+    server.models()
+    config = llm._saved()
+    saved = config.get("providers", {})
+    i = i or str(max((int(n) for n in saved if n.isdigit()), default=0) + 1)
+    plugins.write(llm.ref, config | {"providers": saved | {i: {"url": server.url, "key": server.key}}})
+    return overview() | {"id": i}
+
+
+def disconnect(provider: str) -> dict:
+    llm = _llm()
+    config = llm._saved()
+    saved = {i: p for i, p in config.get("providers", {}).items() if i != provider}
+    off = {"provider": "", "model": ""}
+    jobs = {
+        name: job if job["provider"] in from_env() | saved else off
+        for name, job in config.get("jobs", {}).items()
+    }
+    plugins.write(llm.ref, config | {"providers": saved, "jobs": jobs})
+    return overview()
+
+
+def _job(given: Any) -> dict:
+    provider, model = str(given.get("provider") or ""), str(given.get("model") or "").strip()
+    if not model:
+        return {"provider": "", "model": ""}
+    if provider not in _llm().providers():
+        raise LookupError("This provider isn't connected anymore")
+    return {"provider": provider, "model": model}
 
 
 def save(body: dict) -> dict:
-    options = {}
-    for part, (url, key, model) in PARTS.items():
-        if part in body:
-            server = _server(part, body[part])
-            if part == "chat" and not server.url:
-                raise ValueError("Enter an address first")
-            options |= {url: server.url, key: server.key, model: str(body[part].get("model") or "").strip()}
-    llm = plugins.get("service", "llm")
-    config = llm._saved() | options
+    llm = _llm()
+    config = llm._saved()
     if "enabled" in body:
         config["enabled"] = body["enabled"] is True
-    plugins.write("service.llm", config)
+    if "timeout" in body:
+        config["timeout"] = min(max(int(body["timeout"]), 10), 600)
+    if jobs := body.get("jobs"):
+        if not jobs.keys() <= set(JOBS):
+            raise ValueError("Unknown part")
+        config["jobs"] = config.get("jobs", {}) | {name: _job(job) for name, job in jobs.items()}
+    plugins.write(llm.ref, config)
     return overview()
 
 

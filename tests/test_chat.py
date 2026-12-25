@@ -2,7 +2,7 @@ import json
 import urllib.request
 
 import pytest
-from conftest import FILM
+from conftest import FILM, use_model
 
 from matinee import catalog
 from matinee.chat import longest
@@ -15,7 +15,7 @@ def model(me, monkeypatch):
     """A model that plays back a script and an embedding that only knows about space."""
     script, heard = [], []
 
-    def ask(self, prompt, schema, timeout=0):
+    def ask(self, prompt, schema, job="chat"):
         heard.append((prompt[0]["content"], schema))
         step = script.pop(0)
         if isinstance(step, Exception):
@@ -29,8 +29,7 @@ def model(me, monkeypatch):
     monkeypatch.setattr(Llm, "embed", embed)
     monkeypatch.setattr(catalog, "PAGES", {"movie": 1, "tv": 1})
     catalog._loaded.clear()
-    options = {"url": "http://llm", "model": "m", "embed_model": "e"}
-    me.post("/api/plugins", {"ref": "service.llm", "options": options})
+    use_model(chat="m", embed="e")
     return script, heard
 
 
@@ -63,7 +62,7 @@ def offered(heard):
 def test_it_searches_shows_its_steps_and_only_names_what_it_found(me, model):
     script, heard = model
     catalog.build()
-    assert me.get("/api/chat/status")["known"] == 2
+    assert me.get("/api/ai")["search"]["known"] == 2
     script += [plan(description="aliens"), final("Contact (1997)", "Alien (1979)")]
     lines = talk(me, "a film with aliens")
     search = [x for x in lines if x["type"] == "step" and x["tool"] == "find_titles"]
