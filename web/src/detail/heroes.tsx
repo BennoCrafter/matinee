@@ -4,7 +4,7 @@ import { cardLine, episodeCode, formatDate, partName } from "../lib/format";
 import { ListsButton } from "../lists/ListsButton";
 import { t } from "../lib/i18n";
 import type { Card, Title } from "../lib/types";
-import { logFilm, logNext, logWhole } from "../state/actions";
+import { draftEntry, logNext, logWhole } from "../state/actions";
 import { createBusy, ListButton } from "../ui/buttons";
 import { Icon } from "../ui/Icon";
 import { imageUrl, Poster } from "../ui/Poster";
@@ -101,10 +101,9 @@ function Actions(props: Props) {
   const film = () => props.card.kind === "movie";
   const log = async () => {
     const n = next();
-    if (film()) await logFilm(props.card.id);
+    if (film()) draftEntry(props.card);
     else if (n) await logNext(props.card.id, n.season, n.episode);
   };
-  const whole = createBusy();
   return (
     <div class="hero-actions">
       <div class="actions">
@@ -125,7 +124,7 @@ function Actions(props: Props) {
           <div class="hero-rating">
             <span class="muted small">{t("Your rating of the show")}</span>
             <RatingInput value={title().rating} onRate={(rating) => props.onRate(rating)} label={t("Your rating of the show")} />
-            <button type="button" class={["button", "text", { busy: whole.busy() }]} onClick={() => whole.run(() => logWhole(title()))}>
+            <button type="button" class="button text" onClick={() => logWhole(title())}>
               <Icon name="plus" />
               {t("Log the whole show")}
             </button>

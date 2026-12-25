@@ -35,8 +35,8 @@ final class Session {
     var revision = 0
     /// The entry whose details are open.
     var editing: Entry?
-    /// An episode logged a moment ago: its sheet may ask about the season, once.
-    @ObservationIgnored var justLogged: Int?
+    /// The form for something that isn't in the diary yet.
+    var adding: NewEntry?
     var tab = AppTab.start
     /// Goes up when the keyboard asks for the search field.
     var searches = 0
@@ -125,6 +125,7 @@ final class Session {
         me = nil
         lists = []
         editing = nil
+        adding = nil
         opening = nil
         unsaved = nil
         chat.reset()

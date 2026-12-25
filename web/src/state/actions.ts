@@ -1,9 +1,9 @@
 // What people do with titles: log, unsee, list, rate. Every action ends with fresh data on screen.
-import { createSignal, snapshot } from "solid-js";
+import { createSignal, flush, snapshot } from "solid-js";
 import { ApiError, api, type LogInput } from "../lib/api";
 import { createAutosave } from "../lib/autosave";
 import { finishedParts, hasDetails, hasEarlierUnseen, hasUnseen } from "../lib/diary";
-import { today } from "../lib/format";
+import { episodeCode, partName, today } from "../lib/format";
 import { t } from "../lib/i18n";
 import { createLoad, reloadShown } from "../lib/load";
 import type { Card, Entry, EntryEdit, Episode, Season, Title } from "../lib/types";
@@ -29,11 +29,10 @@ export async function chooseTonight() {
 
 /* The entry sheet */
 
-type Open = { entry: Entry; fresh: boolean };
+/** new: not in the diary yet, only saved on request. whole: a season or show with unseen episodes, marked along if true. */
+type Open = { entry: Entry; new?: boolean; whole?: boolean };
 export const [openEntry, setOpenEntry] = createSignal<Open | null>(null);
 export const [sheetOpen, setSheetOpen] = createSignal(false);
-/** Seasons, or null for the show, that the episode in the sheet has just finished. */
-export const [finished, setFinished] = createSignal<(number | null)[]>([]);
 
 let edited = false;
 export const entrySave = createAutosave<EntryEdit>(async (patch) => {
@@ -41,26 +40,62 @@ export const entrySave = createAutosave<EntryEdit>(async (patch) => {
   await api.editEntry((openEntry() as Open).entry.id, patch);
 });
 
-export function editEntry(entry: Entry, fresh = false) {
+function show(open: Open) {
   entrySave.reset();
   edited = false;
   meta.reload(); // earlier values of the custom fields
-  setFinished([]);
-  setOpenEntry({ entry: snapshot(entry), fresh });
+  setOpenEntry(open);
   setSheetOpen(true);
+}
+
+export const editEntry = (entry: Entry) => show({ entry: snapshot(entry) });
+
+/** The form for something that isn't in the diary yet. */
+export function draftEntry(card: Card, part: Partial<Pick<Entry, "season" | "episode" | "episode_title" | "date">> = {}, whole?: boolean) {
+  const entry = { id: 0, title: snapshot(card), season: null, episode: null, episode_title: null, date: today(), rating: null, moods: [], note: "", tags: [], fields: {}, source: "manual" };
+  show({ entry: { ...entry, ...part }, new: true, whole });
 }
 
 export function changeEntry(patch: EntryEdit, wait = 0) {
   setOpenEntry((o) => o && { ...o, entry: { ...o.entry, ...patch } });
-  entrySave.change(patch, wait);
+  if (!openEntry()?.new) entrySave.change(patch, wait);
+}
+
+export const markWhole = (whole: boolean) => setOpenEntry((o) => o && { ...o, whole });
+
+/** A tag that is still being typed counts. */
+function finishTyping() {
+  (document.activeElement as HTMLElement | null)?.blur();
+  flush();
 }
 
 export async function closeEntry() {
-  (document.activeElement as HTMLElement | null)?.blur(); // a tag that is still being typed counts
+  finishTyping();
   setSheetOpen(false);
+  const open = openEntry();
+  if (open?.new) {
+    if (!hasDetails(open.entry)) return;
+    const sure = await ask({ title: t("Discard this entry?"), text: t("Your rating, moods and note will be gone too."), actions: [{ label: t("Discard"), value: "yes", danger: true }] });
+    if (!sure) setSheetOpen(true);
+    return;
+  }
   await entrySave.flush();
   if (entrySave.status() === "error") notify(t("Your last change isn't saved"), { label: t("Try again"), run: () => entrySave.flush().then(reloadShown) });
   if (edited) reloadShown();
+}
+
+export async function saveEntry() {
+  finishTyping();
+  const { entry, whole } = openEntry() as Open;
+  const { title, date, rating, moods, note, tags, fields } = entry;
+  try {
+    await api.log({ ...place(entry.season, entry.episode), title: title.id, date, rating, moods, note, tags, fields, previous: whole });
+    navigator.vibrate?.(12);
+    setSheetOpen(false);
+    reloadShown();
+  } catch (e) {
+    complain(e);
+  }
 }
 
 export async function deleteEntry(entry: Entry) {
@@ -79,8 +114,7 @@ export async function deleteEntry(entry: Entry) {
 
 async function restore(entry: Entry) {
   try {
-    const { entry: again } = await api.log({ ...place(entry.season, entry.episode), title: entry.title.id, date: entry.date ?? undefined });
-    if (!entry.date) await api.editEntry(again.id, { date: null });
+    await api.log({ ...place(entry.season, entry.episode), title: entry.title.id, date: entry.date });
   } catch (e) {
     complain(e);
   }
@@ -91,57 +125,35 @@ async function restore(entry: Entry) {
 
 const place = (season: number | null, episode: number | null = null) => ({ season: season ?? undefined, episode: episode ?? undefined });
 
-async function log(input: LogInput) {
+/** One tap for an episode. What there is to say about it can wait. */
+async function tick(input: LogInput) {
   try {
     const { entry } = await api.log({ date: today(), ...input });
     navigator.vibrate?.(12);
-    editEntry(entry, true);
     reloadShown();
-    if (entry.episode !== null) offerFinished(entry);
+    const title = await api.title(entry.title.id).catch(() => null); // only for an offer, so no complaint
+    const [part] = title ? finishedParts(title, entry) : [];
+    if (part !== undefined) notify(t("Season finished: rate it too?"), { label: partName(part), run: () => draftEntry(entry.title, { season: part }) });
+    else notify(t("{episode} is in your diary", { episode: episodeCode(entry.season ?? 0, entry.episode ?? 0) }), { label: t("Rate or comment"), run: () => editEntry(entry) });
   } catch (e) {
     complain(e);
   }
 }
 
-async function offerFinished(entry: Entry) {
-  const title = await api.title(entry.title.id).catch(() => null); // only an offer, so no complaint
-  if (title && openEntry()?.entry.id === entry.id) setFinished(finishedParts(title, entry));
+/** A whole season, or the whole show without one. Hardly anyone sees it in a day, so it starts without a date. */
+export const logWhole = (title: Title, season: number | null = null) => draftEntry(title, { season, date: null }, hasUnseen(title.seasons, season) || undefined);
+export const logNext = (id: string, season: number, episode: number) => tick({ title: id, season, episode });
+
+/** An episode's own entry, or a new one when it was only ticked off or not even that. */
+export function commentEpisode(title: Title, season: number, episode: Episode) {
+  const entry = title.entries.find((e) => e.season === season && e.episode === episode.n);
+  if (entry) editEntry(entry);
+  else draftEntry(title, { season, episode: episode.n, episode_title: episode.title, date: episode.seen ? null : today() });
 }
 
-/** From the sheet of the last episode on to an entry for its season or show. */
-export async function logFinished(season: number | null) {
-  (document.activeElement as HTMLElement | null)?.blur(); // a tag that is still being typed counts
-  await entrySave.flush();
-  const open = openEntry();
-  if (!open || entrySave.status() === "error") return; // the sheet says so and offers to try again
-  const rest = finished().filter((part) => part !== season);
-  await log({ title: open.entry.title.id, ...place(season) });
-  if (openEntry()?.entry.id !== open.entry.id) setFinished(rest);
-}
-
-/** A whole season, or the whole show without one. */
-export async function logWhole(title: Title, season: number | null = null) {
-  let previous = false;
-  if (hasUnseen(title.seasons, season)) {
-    const answer = await ask({
-      title: t("Mark all episodes as seen too?"),
-      actions: [
-        { label: t("Mark all"), value: "all" },
-        { label: t("Only the entry"), value: "one" },
-      ],
-    });
-    if (!answer) return;
-    previous = answer === "all";
-  }
-  await log({ title: title.id, ...place(season), ...(previous ? { previous } : {}) });
-}
-
-export const logFilm = (id: string) => log({ title: id });
-export const logNext = (id: string, season: number, episode: number) => log({ title: id, season, episode });
-
-/** Logs a card from a list: a film as it is, a show with its next unseen episode. */
+/** Logs a card from a list: a film with its form, a show with its next unseen episode. */
 export async function logCard(card: Card) {
-  if (card.kind === "movie") return logFilm(card.id);
+  if (card.kind === "movie") return draftEntry(card);
   try {
     const { next } = await api.title(card.id);
     if (next) await logNext(card.id, next.season, next.episode);
@@ -164,7 +176,7 @@ export async function logEpisode(id: string, seasons: Season[], current: Episode
     if (!answer) return;
     previous = answer === "all";
   }
-  await log({ title: id, season, episode, ...(previous ? { previous } : {}) });
+  await tick({ title: id, season, episode, previous });
 }
 
 /** Without an episode this is about the whole season. */

@@ -6,7 +6,7 @@ A self-hosted diary for films and shows, for you and the people you live with. M
 This is an early version. An update converts your database when it has to and keeps a copy of the old one in `data/`,
 but have a backup of your own too.
 
-- **Log in one tap**, then add stars, a mood and a note if you feel like it
+- **Log an episode in one tap**, a film or a whole show with stars, a mood and a note if you feel like it, and without a date if you don't remember
 - **Shows by episode**, with what's up next on the start page
 - **Lists**: your own watchlist, and named ones you fill together with others
 - **Where to watch**: your Jellyfin, your streaming services with direct links, or a search in [magpie](https://github.com/BennoCrafter/magpie), in the order you choose

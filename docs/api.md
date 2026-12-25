@@ -124,7 +124,10 @@ type Me = User & { settings: Settings };
 
 Ask before logging: when the user logs an episode and earlier aired ones are unseen, the client asks
 "Mark the earlier episodes as seen too?" with "All up to here", "Only this one" and "Cancel". It knows from the
-loaded season and `Title.seasons` whether to ask. For a whole season or show it asks "Mark all episodes as seen too?". Never show a separate "up to here" button.
+loaded season and `Title.seasons` whether to ask. Never show a separate "up to here" button.
+
+An episode is logged with that one tap. A film, a season or a whole show opens a form first and is posted as a whole when it
+is saved: a film with today's date, a season or show without one and with "Mark all episodes as seen" (`previous`) on if some are unseen.
 
 A recap, for the full-screen story both apps make of it. The apps write the sentences, the numbers come from here:
 

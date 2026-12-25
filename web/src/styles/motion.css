@@ -97,38 +97,6 @@ details[open] > :not(summary),
 .capsule:popover-open {
   animation: appear 0.3s var(--ease);
 }
-
-.stamp {
-  animation: stamp 0.55s 0.25s var(--spring) backwards;
-}
-.stamp .icon path {
-  stroke-dasharray: 22;
-  animation: draw 0.35s 0.45s ease-out backwards;
-}
-.stamp i {
-  animation: scrap 0.7s 0.4s ease-out;
-}
-@keyframes stamp {
-  from {
-    scale: 2.4;
-    opacity: 0;
-  }
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 22;
-  }
-}
-@keyframes scrap {
-  from {
-    transform: rotate(var(--turn)) translateY(-10px);
-    opacity: 1;
-  }
-  to {
-    transform: rotate(var(--turn)) translateY(calc(var(--far) * -1)) rotate(70deg);
-    opacity: 0;
-  }
-}
 @keyframes pop {
   from {
     scale: 0.4;

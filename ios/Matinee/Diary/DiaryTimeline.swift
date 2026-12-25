@@ -21,10 +21,11 @@ struct DiaryTimeline: View {
                         description: Text("What you watch shows up here, day by day."))
                 }
                 ForEach(days) { day in
+                    if day.date == nil { SectionTitle("No date").padding(.top, 18) }
                     ForEach(day.items) { item in
                         let isFirst = item.id == day.items.first?.id
                         HStack(alignment: .top, spacing: 12) {
-                            DayLabel(date: day.date).opacity(isFirst ? 1 : 0).accessibilityHidden(!isFirst)
+                            if let date = day.date.flatMap(Day.date) { DayLabel(day: date).opacity(isFirst ? 1 : 0).accessibilityHidden(!isFirst) }
                             if item.entries.count == 1 {
                                 DiaryRow(entry: item.first, editable: person == nil)
                             } else {
@@ -85,17 +86,13 @@ struct DiaryTimeline: View {
 }
 
 private struct DayLabel: View {
-    var date: String?
+    var day: Date
     @ScaledMetric private var width = 40
 
     var body: some View {
         VStack(spacing: 0) {
-            if let day = date.flatMap(Day.date) {
-                Text(Day.calendar.component(.day, from: day), format: .number).font(.title2.bold())
-                Text(day, format: .dateTime.month(.abbreviated)).font(.footnote.weight(.semibold)).foregroundStyle(.muted)
-            } else {
-                Text("No date").font(.caption.weight(.semibold)).foregroundStyle(.muted).multilineTextAlignment(.center)
-            }
+            Text(Day.calendar.component(.day, from: day), format: .number).font(.title2.bold())
+            Text(day, format: .dateTime.month(.abbreviated)).font(.footnote.weight(.semibold)).foregroundStyle(.muted)
         }
         .minimumScaleFactor(0.6)
         .frame(width: min(width, 72))

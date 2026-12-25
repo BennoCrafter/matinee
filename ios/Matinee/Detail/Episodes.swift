@@ -27,7 +27,7 @@ struct EpisodesSection: View {
                     if loaded == season.n, let episodes {
                         ForEach(episodes) { episode in
                             if episode.n != episodes.first?.n { Divider().overlay(palette.line.color) }
-                            EpisodeRow(card: title.card, season: season.n, episode: episode) {
+                            EpisodeRow(card: title.card, season: season.n, episode: episode, own: title.entries.first { $0.season == season.n && $0.episode == episode.n }) {
                                 hasEarlierUnseen(season: season.n, episode: episode.n, seasons: title.seasons, episodes: episodes)
                             }
                         }
@@ -119,6 +119,8 @@ private struct EpisodeRow: View {
     var card: Card
     var season: Int
     var episode: Episode
+    /// The newest entry for it.
+    var own: Entry?
     var earlierUnseen: () -> Bool
     @Environment(Session.self) private var session
     @State private var flow = LogFlow()
@@ -127,25 +129,31 @@ private struct EpisodeRow: View {
     var body: some View {
         let target = LogFlow.Target(card: card, season: season, episode: episode.n)
         HStack(alignment: .top, spacing: 10) {
-            Button { withAnimation { open.toggle() } } label: {
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("\(episode.n)").font(.headline).monospacedDigit().foregroundStyle(.muted).frame(minWidth: 24, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(episode.title).font(.body.weight(.medium)).multilineTextAlignment(.leading)
-                        if let air = episode.air.flatMap(Day.date) {
-                            Text(air, format: .dateTime.day().month().year()).font(.footnote).foregroundStyle(.muted)
+            VStack(alignment: .leading, spacing: 0) {
+                Button { withAnimation { open.toggle() } } label: {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Text("\(episode.n)").font(.headline).monospacedDigit().foregroundStyle(.muted).frame(minWidth: 24, alignment: .leading)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(episode.title).font(.body.weight(.medium)).multilineTextAlignment(.leading)
+                            if let air = episode.air.flatMap(Day.date) {
+                                Text(air, format: .dateTime.day().month().year()).font(.footnote).foregroundStyle(.muted)
+                            }
+                            if open, !episode.overview.isEmpty {
+                                Text(episode.overview).font(.subheadline).multilineTextAlignment(.leading).padding(.top, 4)
+                            }
                         }
-                        if open, !episode.overview.isEmpty {
-                            Text(episode.overview).font(.subheadline).multilineTextAlignment(.leading).padding(.top, 4)
-                        }
+                        Spacer(minLength: 0)
                     }
-                    Spacer(minLength: 0)
+                    .padding(.vertical, 12).contentShape(.rect)
+                    .accessibilityElement(children: .combine)
                 }
-                .padding(.vertical, 12).contentShape(.rect)
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
+                .accessibilityHint(episode.overview.isEmpty ? "" : open ? "Hides the summary" : "Shows the summary")
+                if open, episode.aired {
+                    Button("Rate or comment", systemImage: "square.and.pencil", action: comment).buttonStyle(.glass)
+                        .padding(.leading, 34).padding(.bottom, 12)
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(episode.overview.isEmpty ? "" : open ? "Hides the summary" : "Shows the summary")
             if episode.aired {
                 LogButton(
                     label: episode.seen ? Text("Mark episode \(episode.n) as unseen") : Text("Log episode \(episode.n)"),
@@ -167,5 +175,11 @@ private struct EpisodeRow: View {
                 }
             }
         }
+    }
+
+    /// Its entry, or a new one when it was only ticked off or not even that.
+    private func comment() {
+        if let own { session.editing = own; return }
+        session.adding = NewEntry(card, season: season, episode: episode.n, episodeTitle: episode.title, date: episode.seen ? nil : Day.text(.now))
     }
 }

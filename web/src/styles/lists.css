@@ -231,6 +231,9 @@
   line-height: 1.1;
   color: var(--fg);
 }
+.day.undated {
+  grid-template-columns: minmax(0, 1fr);
+}
 .day > ul > li + li {
   margin-top: 14px;
 }

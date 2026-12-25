@@ -42,8 +42,6 @@ nonisolated struct Season: Codable, Hashable, Identifiable, Sendable {
     var seen: Int
     var rating: Int?
     var id: Int { n }
-    /// Every episode there will be is out and seen.
-    var finished: Bool { aired > 0 && aired >= episodes && seen >= aired }
 }
 
 nonisolated struct Episode: Codable, Hashable, Identifiable, Sendable {
@@ -138,6 +136,21 @@ nonisolated struct Entry: Codable, Hashable, Identifiable, Sendable {
     /// Deleting it would lose something the person typed or rated.
     var hasDetails: Bool {
         rating != nil || !moods.isEmpty || !note.isEmpty || !tags.isEmpty || fields.values.contains { !$0.isEmpty }
+    }
+}
+
+/// What the form for logging starts with; nothing of it is in the diary yet.
+nonisolated struct NewEntry: Identifiable, Sendable {
+    let id = UUID()
+    var entry: Entry
+    /// Marks every aired episode of the season or show too. Nil when there are none left to mark.
+    var whole: Bool?
+
+    init(_ card: Card, season: Int? = nil, episode: Int? = nil, episodeTitle: String? = nil, date: String? = Day.text(.now), whole: Bool? = nil) {
+        entry = Entry(
+            id: 0, title: card, season: season, episode: episode, episode_title: episodeTitle, date: date, rating: nil, moods: [], note: "", tags: [],
+            fields: [:], source: "manual")
+        self.whole = whole
     }
 }
 
@@ -261,6 +274,8 @@ nonisolated struct Year: Decodable, Sendable {
     var year: Int
     /// Entries by `YYYY-MM-DD`.
     var days: [String: Int]
+    /// Every year with a dated entry.
+    var years: [Int]
 }
 
 nonisolated struct Recap: Decodable, Sendable {
@@ -274,8 +289,6 @@ nonisolated struct Recap: Decodable, Sendable {
         var count: Int
     }
 
-    /// Every year with a dated entry.
-    var years: [Int]
     struct Mood: Decodable, Sendable {
         var emoji: String
         var count: Int
@@ -348,6 +361,11 @@ nonisolated struct Recap: Decodable, Sendable {
     var quote: Quote?
 }
 
+/// The music of a recap.
+nonisolated struct Tracks: Decodable, Sendable {
+    var tracks: Int
+}
+
 nonisolated struct Saved: Decodable, Identifiable, Sendable {
     var title: Card
     var added: String
@@ -363,11 +381,6 @@ nonisolated struct NamedList: Decodable, Hashable, Identifiable, Sendable {
     var id: Int
     var name: String
     /// Everyone in the household may look at it.
-/// The music of a recap.
-nonisolated struct Tracks: Decodable, Sendable {
-    var tracks: Int
-}
-
     var `public`: Bool
     /// I made it.
     var mine: Bool

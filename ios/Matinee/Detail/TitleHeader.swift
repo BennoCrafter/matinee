@@ -208,7 +208,7 @@ private struct TitleActions: View {
                 earlierUnseen: hasEarlierUnseen(season: next.season, episode: next.episode, seasons: title.seasons, episodes: nil),
                 in: session)
         } else {
-            log.log(.init(card: card), in: session)
+            log.logNext(card, in: session)
         }
     }
 }

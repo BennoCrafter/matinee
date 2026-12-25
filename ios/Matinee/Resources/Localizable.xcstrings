@@ -405,16 +405,6 @@
         }
       }
     },
-    "Add a date" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datum hinzufügen"
-          }
-        }
-      }
-    },
     "Add a mood" : {
       "localizations" : {
         "de" : {
@@ -1187,6 +1177,16 @@
         }
       }
     },
+    "Discard this entry?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Eintrag verwerfen?"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "de" : {
@@ -1947,22 +1947,12 @@
         }
       }
     },
-    "Mark all" : {
+    "Mark all episodes as seen" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Alle markieren"
-          }
-        }
-      }
-    },
-    "Mark all episodes as seen too?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Auch alle Folgen als gesehen markieren?"
+            "value" : "Alle Folgen als gesehen markieren"
           }
         }
       }
@@ -2160,6 +2150,16 @@
         }
       }
     },
+    "New entry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Eintrag"
+          }
+        }
+      }
+    },
     "New password" : {
       "localizations" : {
         "de" : {
@@ -2176,16 +2176,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neu, noch ohne Konten"
-          }
-        }
-      }
-    },
-    "Next month" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächster Monat"
           }
         }
       }
@@ -2514,16 +2504,6 @@
         }
       }
     },
-    "Only the entry" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nur den Eintrag"
-          }
-        }
-      }
-    },
     "Only this one" : {
       "localizations" : {
         "de" : {
@@ -2746,16 +2726,6 @@
         }
       }
     },
-    "Previous month" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voriger Monat"
-          }
-        }
-      }
-    },
     "Progress" : {
       "localizations" : {
         "de" : {
@@ -2812,6 +2782,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fragen, Bewertungen und Stimmungen gehen an %@, dazu das Tagebuch mit Notizen von allen, die den Chat darin lesen lassen."
+          }
+        }
+      }
+    },
+    "Rate or comment" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewerten oder kommentieren"
           }
         }
       }
@@ -3048,6 +3028,16 @@
         }
       }
     },
+    "Save entry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintragen"
+          }
+        }
+      }
+    },
     "Save films and shows from the search or their page." : {
       "localizations" : {
         "de" : {
@@ -3222,16 +3212,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Staffel %lld"
-          }
-        }
-      }
-    },
-    "Season finished: rate it too?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Staffel zu Ende: auch bewerten?"
           }
         }
       }
@@ -3414,6 +3394,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zeigt die Beschreibung"
+          }
+        }
+      }
+    },
+    "Shows the whole year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt das ganze Jahr"
           }
         }
       }
@@ -4482,16 +4472,6 @@
         }
       }
     },
-    "View" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ansicht"
-          }
-        }
-      }
-    },
     "Watch for free on %@" : {
       "localizations" : {
         "de" : {
@@ -4529,6 +4509,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wo geschaut"
+          }
+        }
+      }
+    },
+    "Watched on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesehen am"
           }
         }
       }
@@ -5197,46 +5187,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das Sprachmodell ist ausgeschaltet"
-          }
-        }
-      }
-    },
-    "Year" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jahr"
-          }
-        }
-      }
-    },
-    "Previous year" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voriges Jahr"
-          }
-        }
-      }
-    },
-    "Next year" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nächstes Jahr"
-          }
-        }
-      }
-    },
-    "Nothing logged this year." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In diesem Jahr ist nichts eingetragen."
           }
         }
       }

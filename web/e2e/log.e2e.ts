@@ -11,14 +11,14 @@ test("log a film from the search on Start, rate it, find it in the diary", async
   await field.fill("harbour");
   await page.getByRole("button", { name: "Log A Quiet Harbour" }).click();
 
-  await expect(sheet(page).getByText("Watched today")).toBeVisible();
+  await expect(sheet(page).getByRole("switch", { name: "Watched on" })).toBeChecked();
   await rate(page, 7);
   await expect(sheet(page).getByRole("slider", { name: "Rating" })).toHaveAttribute("aria-valuetext", "3.5 out of 5 stars");
   await sheet(page).getByRole("button", { name: "Calm" }).click();
   await sheet(page).getByLabel("Note").fill("Worth the wait.");
   await sheet(page).getByLabel("Tags").fill("ferry, rain,");
   await sheet(page).getByLabel("Watched with").fill("Joba");
-  await sheet(page).getByRole("button", { name: "Done" }).click(); // right after typing: nothing may get lost
+  await sheet(page).getByRole("button", { name: "Save entry" }).click(); // right after typing: nothing may get lost
   await expect(sheet(page)).toBeHidden();
 
   await page.getByRole("link", { name: "Diary" }).filter({ visible: true }).first().click();
@@ -42,12 +42,51 @@ test("the rating works with the keyboard and can be cleared", async ({ page, ope
   await expect(slider).toHaveValue("0");
 });
 
-test("logging the next episode on Start moves on to the one after it", async ({ page, open }) => {
+test("logging the next episode on Start is one tap, a comment can follow", async ({ page, open }) => {
   await open("/");
   await page.getByRole("button", { name: "Log The Lighthouse Shift S2 E2" }).click();
-  await expect(sheet(page).getByText("S2 E2 · A Visitor · Watched today")).toBeVisible();
-  await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Log The Lighthouse Shift S2 E3" })).toBeVisible();
+  await expect(sheet(page)).toBeHidden();
+  await page.getByRole("button", { name: "Rate or comment" }).click();
+  await expect(sheet(page).getByText("S2 E2 · A Visitor")).toBeVisible();
+});
+
+test("an episode is commented from its row, whether it has an entry or not", async ({ page, open }) => {
+  await open("/title/tv-1");
+  await page.getByText("Dark Glass").click();
+  await page.getByRole("listitem").filter({ hasText: "Dark Glass" }).getByRole("button", { name: "Rate or comment" }).click();
+  await expect(sheet(page).getByText("S2 E4 · Dark Glass")).toBeVisible();
+  await sheet(page).getByLabel("Note").fill("That ending.");
+  await sheet(page).getByRole("button", { name: "Save entry" }).click();
+  await expect(page.getByRole("button", { name: "Episode 4, Dark Glass: seen" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".own").getByText("That ending.")).toBeVisible();
+});
+
+test("closing the form asks before it throws away what was typed, and logs nothing", async ({ page, open }) => {
+  await open("/title/movie-10");
+  const log = page.getByRole("button", { name: "Log", exact: true });
+  await log.click();
+  await page.keyboard.press("Escape");
+  await expect(sheet(page)).toBeHidden();
+  await log.click();
+  await sheet(page).getByLabel("Note").fill("half a thought");
+  await sheet(page).getByRole("button", { name: "Cancel" }).click();
+  const question = page.getByRole("dialog", { name: "Discard this entry?" });
+  await question.getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet(page).getByLabel("Note")).toHaveValue("half a thought");
+  await page.keyboard.press("Escape");
+  await question.getByRole("button", { name: "Discard" }).click();
+  await expect(sheet(page)).toBeHidden();
+  await expect(log).toBeVisible();
+});
+
+test("a film without a date goes to the end of the diary", async ({ page, open }) => {
+  await open("/title/movie-10");
+  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await sheet(page).getByRole("switch", { name: "Watched on" }).uncheck({ force: true });
+  await expect(sheet(page).getByLabel("Date", { exact: true })).toHaveCount(0);
+  await sheet(page).getByRole("button", { name: "Save entry" }).click();
+  await expect(page.locator(".own").getByText("No date")).toBeVisible();
 });
 
 for (const [answer, second] of [["All up to here", "true"], ["Only this one", "false"], ["Cancel", "false"]] as const)
@@ -57,10 +96,6 @@ for (const [answer, second] of [["All up to here", "true"], ["Only this one", "f
     await episode("Episode 4, Dark Glass").click();
     const question = page.getByRole("dialog", { name: "Mark the earlier episodes as seen too?" });
     await question.getByRole("button", { name: answer }).click();
-    if (answer !== "Cancel") {
-      await expect(sheet(page).getByText("Dark Glass")).toBeVisible();
-      await page.keyboard.press("Escape");
-    }
     await expect(episode("Episode 4, Dark Glass")).toHaveAttribute("aria-pressed", answer === "Cancel" ? "false" : "true");
     await expect(episode("Episode 2, A Visitor")).toHaveAttribute("aria-pressed", second);
   });
@@ -68,7 +103,7 @@ for (const [answer, second] of [["All up to here", "true"], ["Only this one", "f
 test("no question when nothing earlier is missing", async ({ page, open }) => {
   await open("/title/tv-1");
   await page.getByRole("button", { name: "Episode 2, A Visitor: seen" }).click();
-  await expect(sheet(page).getByText("A Visitor")).toBeVisible();
+  await expect(page.getByText("S2 E2 is in your diary")).toBeVisible();
 });
 
 test("a rated episode asks before it becomes unseen, and the button keeps the focus", async ({ page, open }) => {
@@ -109,8 +144,8 @@ test("deleting: a plain entry can be undone, a rated one asks first", async ({ p
 });
 
 test("a failed save says so and can be repeated", async ({ page, open }) => {
-  await open("/title/movie-10");
-  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await open("/title/movie-12");
+  await page.locator(".own button").first().click();
   await page.route("**/api/entries/*", (route) => route.fulfill({ status: 400, json: { error: "Something went wrong" } }), { times: 1 });
   await rate(page, 10);
   await sheet(page).getByRole("button", { name: "Not saved, try again" }).click();
@@ -135,9 +170,9 @@ test("the title page keeps what is done apart from what can be done", async ({ p
   const log = page.getByRole("button", { name: "Log", exact: true });
   await expect(log).toBeVisible();
   await expect(status).toHaveCount(0);
-  await log.click(); // one tap, and it is in the diary
+  await log.click();
+  await sheet(page).getByRole("button", { name: "Save entry" }).click();
   await expect(status).toContainText(/^Seen on \d+ \w+ \d{4}$/);
-  await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Log again" })).toBeVisible();
   await expect(log).toHaveCount(0);
 
@@ -149,22 +184,23 @@ test("the title page keeps what is done apart from what can be done", async ({ p
   await expect(status).toContainText(/^S2 E1 seen on /);
   await page.getByRole("button", { name: "Log S2 E2" }).click();
   await expect(status).toContainText(/^S2 E2 seen on /);
-  await page.keyboard.press("Escape");
   await expect(page.getByRole("button", { name: "Log S2 E3" })).toBeVisible();
 });
 
 const status = (page: Page) => page.locator(".seen-line");
-const question = (page: Page) => page.getByRole("dialog", { name: "Mark all episodes as seen too?" });
+const whole = (page: Page) => sheet(page).getByRole("switch", { name: "Mark all episodes as seen" });
 
 test("a whole show is logged with everything seen, and the diary says so", async ({ page, open }) => {
   await open("/title/tv-1");
   await page.getByRole("button", { name: "Log the whole show" }).click();
-  await question(page).getByRole("button", { name: "Mark all" }).click();
-  await expect(sheet(page).getByText("Whole show · Watched today")).toBeVisible();
+  await expect(sheet(page).getByText("Whole show")).toBeVisible();
+  await expect(whole(page)).toBeChecked();
+  await expect(sheet(page).getByRole("switch", { name: "Watched on" })).not.toBeChecked();
+  await sheet(page).getByRole("switch", { name: "Watched on" }).check({ force: true });
   await rate(page, 9);
   await sheet(page).getByLabel("Note").fill("What a run.");
-  await sheet(page).getByRole("button", { name: "Done" }).click();
-  await expect(status(page)).toContainText(/^Seen on /);
+  await sheet(page).getByRole("button", { name: "Save entry" }).click();
+  await expect(status(page)).toContainText(/Seen/);
   await expect(page.getByRole("slider", { name: "Your rating of the show" })).toHaveValue("9");
   await expect(page.getByRole("button", { name: /^Log S/ })).toHaveCount(0);
   await page.goto("/diary");
@@ -176,17 +212,19 @@ test("a season is logged on its own, or not at all", async ({ page, open }) => {
   await open("/title/tv-1");
   const log = page.getByRole("button", { name: "Log season 2" });
   await log.click();
-  await question(page).getByRole("button", { name: "Cancel" }).click();
+  await sheet(page).getByRole("button", { name: "Cancel" }).click();
   await expect(sheet(page)).toBeHidden();
   await log.click();
-  await question(page).getByRole("button", { name: "Only the entry" }).click();
-  await expect(sheet(page).getByText("Season 2 · Watched today")).toBeVisible();
-  await page.keyboard.press("Escape");
+  await expect(sheet(page).getByText("Season 2")).toBeVisible();
+  await whole(page).uncheck({ force: true });
+  await sheet(page).getByRole("switch", { name: "Watched on" }).check({ force: true });
+  await sheet(page).getByRole("button", { name: "Save entry" }).click();
   await expect(status(page)).toContainText(/^Season 2 logged on /);
   await expect(page.getByRole("button", { name: "Episode 2, A Visitor: seen" })).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Extras" }).click();
-  await page.getByRole("button", { name: "Log the specials" }).click(); // outside the order: no question
-  await expect(sheet(page).getByText("Specials · Watched today")).toBeVisible();
+  await page.getByRole("button", { name: "Log the specials" }).click(); // outside the order: nothing to mark
+  await expect(sheet(page).getByText("Specials")).toBeVisible();
+  await expect(whole(page)).toHaveCount(0);
 });
 
 test("stars on a show and a season make one entry each and offer a note", async ({ page, open }) => {
@@ -202,7 +240,7 @@ test("stars on a show and a season make one entry each and offer a note", async 
   await expect(own).toHaveCount(before + 1);
   await expect(show).toHaveValue("6");
   await page.getByRole("button", { name: "Add a note" }).click();
-  await expect(sheet(page).getByText("Whole show · Watched today")).toBeVisible();
+  await expect(sheet(page).getByText("Whole show")).toBeVisible();
   await expect(sheet(page).getByRole("slider", { name: "Rating" })).toHaveValue("6");
   await page.keyboard.press("Escape");
 
@@ -215,30 +253,25 @@ test("stars on a show and a season make one entry each and offer a note", async 
   await expect(own.filter({ hasText: "Season 1" })).toHaveCount(1); // the entry stays
 });
 
-test("the last episode offers its season and the show, once", async ({ page, open }) => {
+test("the last episode offers to rate its season", async ({ page, open }) => {
   await open("/title/tv-2");
   await page.getByRole("button", { name: /^Log S1 E2/ }).click();
-  await expect(sheet(page)).toBeVisible();
-  await expect(sheet(page).getByText("Season finished")).toHaveCount(0);
-  await page.keyboard.press("Escape");
+  await expect(page.getByText("S1 E2 is in your diary")).toBeVisible();
   await page.getByRole("button", { name: /^Log S1 E3/ }).click();
-  await expect(sheet(page).getByText("Season finished: rate it too?")).toBeVisible();
-  await sheet(page).getByLabel("Note").fill("about the episode");
-  await sheet(page).getByRole("button", { name: "Season 1" }).click();
-  await expect(sheet(page).getByText("Season 1 · Watched today")).toBeVisible();
-  await expect(sheet(page).getByLabel("Note")).toHaveValue("");
-  await expect(sheet(page).getByRole("slider", { name: "Rating" })).toBeFocused();
+  await expect(page.getByText("Season finished: rate it too?")).toBeVisible();
+  await page.locator(".capsule").getByRole("button", { name: "Season 1" }).click();
   await rate(page, 8);
-  await expect(sheet(page).getByRole("button", { name: "Whole show" })).toBeVisible();
-  await page.keyboard.press("Escape");
+  await sheet(page).getByRole("button", { name: "Save entry" }).click();
   await expect(page.locator(".season").getByRole("slider")).toHaveValue("8");
-  await expect(page.locator(".own").getByText("about the episode")).toBeAttached();
 });
 
 test("an undone deletion of a season's entry is still about that season", async ({ page, open }) => {
   await open("/title/tv-1");
   await page.getByRole("button", { name: "Extras" }).click();
   await page.getByRole("button", { name: "Log the specials" }).click();
+  await sheet(page).getByRole("switch", { name: "Watched on" }).check({ force: true });
+  await sheet(page).getByRole("button", { name: "Save entry" }).click();
+  await page.locator(".own button").filter({ hasText: "Specials" }).click();
   await sheet(page).getByRole("button", { name: "Delete entry" }).click();
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(page.locator(".own").getByText("Specials")).toBeVisible();

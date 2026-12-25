@@ -138,14 +138,9 @@ DETAILS = {
     "Log a film, an episode, a whole season (no episode) or a whole show (neither) as watched. If they just say they watched a show, ask which episode, season or all of it. `missed` in the answer counts episodes that belong to it or come before it and aren't marked as seen: ask before calling mark_seen for them.",
     ("title",), False, title=ID, season=NUMBER, episode=NUMBER, date=DAY, **DETAILS,
 )  # fmt: skip
-def log_watched(me: dict, title: str, season=None, episode=None, date=None, **details) -> Any:
-    done = diary.add(me, title, season, episode, date, source="claude")
-    try:
-        entry = diary.edit(me, done["entry"]["id"], details) if details else done["entry"]
-    except ValueError:
-        diary.delete(me, done["entry"]["id"])  # or a second try would log it twice
-        raise
-    return {"entry": _entry(entry), "missed": done["missed"]}
+def log_watched(me: dict, title: str, season=None, episode=None, date="", **details) -> Any:
+    done = diary.add(me, title, season, episode, date, source="claude", details=details)
+    return {"entry": _entry(done["entry"]), "missed": done["missed"]}
 
 
 @tool("Change an entry's rating, moods, note, tags, fields or date. Lists and notes replace the old ones.", ("entry",), False, entry=NUMBER, date=DAY, **DETAILS)  # fmt: skip

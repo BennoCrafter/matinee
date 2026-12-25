@@ -208,8 +208,16 @@ final class Tour: XCTestCase {
         shot("06-lists")
         tab(2).tap()
         shot("07-diary")
-        app.segmentedControls.buttons.element(boundBy: 1).tap()
+        app.buttons["Calendar"].firstMatch.tap()
         shot("08-calendar")
+        let year = app.navigationBars.buttons.matching(NSPredicate(format: "label BEGINSWITH '20'")).firstMatch
+        year.tap()
+        XCTAssert(year.waitForNonExistence(timeout: 4))
+        shot("08-calendar-year")
+        app.buttons["January"].firstMatch.tap()
+        XCTAssert(year.waitForExistence(timeout: 4))
+        app.scrollViews.firstMatch.pinch(withScale: 0.5, velocity: -1)
+        XCTAssert(year.waitForNonExistence(timeout: 4))
 
         tab(3).tap()
         app.searchFields.firstMatch.typeText("the")
@@ -235,7 +243,7 @@ final class Tour: XCTestCase {
         other.tap()
         XCTAssert(app.otherElements["Rating"].firstMatch.waitForExistence(timeout: 5))
         shot("13-chat-entry")
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Save entry"].firstMatch.tap()
         XCTAssert(app.buttons["Eleven Minutes to Midnight: seen"].waitForExistence(timeout: 5))
         question.tap()
         question.typeText("fail")
@@ -272,7 +280,15 @@ final class Tour: XCTestCase {
     func testLogging() {
         let check = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Log S'")).firstMatch
         XCTAssert(check.waitForExistence(timeout: 5))
+        let label = check.label
         check.tap()
+        XCTAssert(app.buttons[label].waitForNonExistence(timeout: 5))
+        shot("19-ticked")
+        XCTAssertFalse(app.buttons["Save entry"].exists)
+        tab(3).tap()
+        app.searchFields.firstMatch.typeText("The Quiet Harbour\n")
+        app.cells.firstMatch.staticTexts.firstMatch.tap()
+        app.buttons["Log"].firstMatch.tap()
         let rating = app.otherElements["Rating"].firstMatch
         XCTAssert(rating.waitForExistence(timeout: 5))
         shot("20-entry")
@@ -281,7 +297,7 @@ final class Tour: XCTestCase {
         shot("21-entry-rated")
         app.swipeUp()
         shot("22-entry-more")
-        app.buttons["Done"].firstMatch.tap()
+        app.buttons["Save entry"].firstMatch.tap()
         XCTAssert(rating.waitForNonExistence(timeout: 5))
         shot("23-start-after")
     }
@@ -296,12 +312,14 @@ final class Tour: XCTestCase {
         XCTAssert(app.buttons["All up to here"].waitForExistence(timeout: 4))
         shot("30-earlier")
         app.buttons["All up to here"].tap()
+        let seen = app.buttons["Mark episode 6 as unseen"]
+        XCTAssert(seen.waitForExistence(timeout: 5))
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH '6'")).firstMatch.tap()
+        app.buttons["Rate or comment"].firstMatch.tap()
         let rating = app.otherElements["Rating"].firstMatch
         XCTAssert(rating.waitForExistence(timeout: 5))
         rating.coordinate(withNormalizedOffset: .init(dx: 0.68, dy: 0.5)).tap()
         app.buttons["Done"].firstMatch.tap()
-        let seen = app.buttons["Mark episode 6 as unseen"]
-        XCTAssert(seen.waitForExistence(timeout: 5))
         XCTAssert(app.buttons["Mark episode 4 as unseen"].exists)
         Thread.sleep(forTimeInterval: 1)
         seen.tap()
@@ -386,15 +404,15 @@ final class Tour: XCTestCase {
         XCTAssertFalse(seen.exists)
         shot("15-unseen")
         log.tap()
-        let done = app.buttons["Done"].firstMatch
-        XCTAssert(done.waitForExistence(timeout: 5))
-        done.tap()
+        let save = app.buttons["Save entry"].firstMatch
+        XCTAssert(save.waitForExistence(timeout: 5))
+        save.tap()
         XCTAssert(seen.waitForExistence(timeout: 5))
         XCTAssert(app.buttons.matching(starts("Log again", "Nochmal eintragen")).firstMatch.exists)
         shot("16-seen")
         app.buttons.matching(starts("Log again", "Nochmal eintragen")).firstMatch.tap()
-        XCTAssert(done.waitForExistence(timeout: 5))
-        done.tap()
+        XCTAssert(save.waitForExistence(timeout: 5))
+        save.tap()
         shot("17-twice")
         XCTAssert(seen.label.contains("2"))
     }
@@ -412,13 +430,13 @@ final class Tour: XCTestCase {
         menu.tap()
         shot("81-menu")
         app.buttons.matching(starts("Log the whole show", "Ganze Serie eintragen")).firstMatch.tap()
-        XCTAssert(app.buttons.matching(starts("Mark all", "Alle markieren")).firstMatch.waitForExistence(timeout: 4))
-        shot("82-all-episodes")
-        app.buttons.matching(starts("Only the entry", "Nur den Eintrag")).firstMatch.tap()
-        let done = app.buttons.matching(starts("Done", "Fertig")).firstMatch
-        XCTAssert(done.waitForExistence(timeout: 5))
+        let all = app.switches.matching(starts("Mark all episodes", "Alle Folgen")).firstMatch
+        XCTAssert(all.waitForExistence(timeout: 4))
         shot("83-entry-show")
-        done.tap()
+        all.coordinate(withNormalizedOffset: .init(dx: 0.92, dy: 0.5)).tap()
+        let save = app.buttons.matching(starts("Save entry", "Eintragen")).firstMatch
+        save.tap()
+        let done = app.buttons.matching(starts("Done", "Fertig")).firstMatch
         let season = app.buttons.matching(starts("Log season 2", "Staffel 2 eintragen")).firstMatch
         for _ in 0 ..< 6 where !(season.exists && season.isHittable) { app.swipeUp(velocity: .slow) }
         let stars = app.otherElements.matching(starts("Rating", "Bewertung")).firstMatch
@@ -433,9 +451,8 @@ final class Tour: XCTestCase {
         done.tap()
         XCTAssert(season.waitForExistence(timeout: 5))
         season.tap()
-        app.buttons.matching(starts("Mark all", "Alle markieren")).firstMatch.tap()
-        XCTAssert(done.waitForExistence(timeout: 5))
-        done.tap()
+        XCTAssert(all.waitForExistence(timeout: 5))
+        save.tap()
         XCTAssertFalse(menu.waitForExistence(timeout: 2), "nothing left to see")
         let seen = app.descendants(matching: .any)["seen"].firstMatch
         // One swipe too many at the top closes the page.
@@ -444,29 +461,6 @@ final class Tour: XCTestCase {
         shot("86-all-seen")
         app.typeKey("3", modifierFlags: .command)
         shot("87-diary")
-    }
-
-    /// The last episode of a season asks once whether to rate the season too.
-    func testSeasonFinished() {
-        app.typeKey("k", modifierFlags: .command)
-        XCTAssert(app.searchFields.firstMatch.waitForExistence(timeout: 5))
-        Thread.sleep(forTimeInterval: 1)
-        app.typeText("undertow\n")
-        app.staticTexts["Undertow"].firstMatch.tap()
-        let last = app.buttons.matching(NSPredicate(format: "label IN {'Log episode 6', 'Folge 6 eintragen'}")).firstMatch
-        for _ in 0 ..< 5 where !(last.exists && last.isHittable) { app.swipeUp(velocity: .slow) }
-        last.tap()
-        app.buttons.matching(starts("All up to here", "Alle bis hier")).firstMatch.tap()
-        let offer = app.buttons.matching(starts("Season finished", "Staffel zu Ende")).firstMatch
-        XCTAssert(offer.waitForExistence(timeout: 6))
-        shot("70-season-finished")
-        offer.tap()
-        shot("71-season-stars")
-        app.otherElements.matching(starts("Rating", "Bewertung")).element(boundBy: 1).coordinate(withNormalizedOffset: .init(dx: 0.68, dy: 0.5)).tap()
-        Thread.sleep(forTimeInterval: 1)
-        app.buttons.matching(starts("Done", "Fertig")).firstMatch.tap()
-        app.typeKey("3", modifierFlags: .command)
-        shot("72-diary")
     }
 
     /// Never plays anything: the page shows the address it would load, see LinkGuard.

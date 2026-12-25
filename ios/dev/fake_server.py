@@ -334,7 +334,7 @@ class Handler(BaseHTTPRequestHandler):
                     SEEN.update((key, *x) for x in earlier)
                 if key in LISTED:
                     LISTED.remove(key)
-                return {"entry": entry_json(add(key, b.get("date") or ago(0), *at)), "missed": 0 if b.get("previous") else len(earlier)}
+                return {"entry": entry_json(add(key, b.get("date", ago(0)), *at, **{k: b[k] for k in ("rating", "moods", "note", "tags", "fields") if k in b})), "missed": 0 if b.get("previous") else len(earlier)}
             case ("POST" | "DELETE", "entries", n):
                 entry = next((e for e in ENTRIES if e["id"] == int(n)), None)
                 if not entry:

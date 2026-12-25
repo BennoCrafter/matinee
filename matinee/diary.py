@@ -80,10 +80,12 @@ def _date(value: Any) -> str:
     return day.isoformat()
 
 
-def add(me: dict, title_id: str, season: int | None = None, episode: int | None = None, day: str | None = None, previous: bool = False, source: str = "manual") -> dict:  # fmt: skip
+def add(me: dict, title_id: str, season: int | None = None, episode: int | None = None, day: str | None = "", previous: bool = False, source: str = "manual", details: dict | None = None) -> dict:  # fmt: skip
+    """Without a day it was today; None means nobody knows when. `details` are what `edit` takes."""
     lang = me["settings"]["lang"]
     data = tmdb.title(title_id, lang, 30 * tmdb.DAY)
-    day = _date(day) if day else date.today().isoformat()
+    if day is not None:
+        day = _date(day or date.today().isoformat())
     show = data["kind"] == "tv"
     if (episode is not None and season is None) or (season is not None and not show):
         raise ValueError("An episode needs a show, a season and a number")
@@ -103,6 +105,7 @@ def add(me: dict, title_id: str, season: int | None = None, episode: int | None 
         for s, n in marks + ([e[:2] for e in earlier] if previous else []):
             app.db.run("INSERT OR IGNORE INTO seen VALUES (?, ?, ?, ?)", me["id"], title_id, s, n)
         app.db.run("DELETE FROM watchlist WHERE owner = ? AND title = ?", me["id"], title_id)
+        edit(me, new, details or {})
     return {"entry": get(me, new), "missed": 0 if previous else len(earlier)}
 
 

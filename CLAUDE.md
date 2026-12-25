@@ -15,7 +15,8 @@ A self-hosted tracker for films and shows for one household: a diary with moods,
 - Before 1.0: no compatibility code in the API. Change it directly, together with the web and iOS apps.
 - Comment only the non-obvious why.
 - UI text exists in English and German. English is the key, German the translation.
-- Logging is one tap: it saves right away, details are optional afterwards.
+- Logging an episode is one tap, never a form; rating or commenting it is optional and comes later. Films, seasons and
+  whole shows open one short form that saves nothing before "Save". A date is always optional.
 - Destructive actions that lose something the user typed or rated ask first. Harmless ones don't.
 - Follow Apple's Human Interface Guidelines on iOS; the web shares colours, words and structure, not iOS controls.
 - Respect "reduce motion" and keep text readable (WCAG AA) on every poster colour and theme.

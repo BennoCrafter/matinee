@@ -17,7 +17,7 @@ export function Timeline(props: { entries: Entry[]; readOnly?: boolean }) {
     <ol class="timeline">
       <For each={groupDays(props.entries)} keyed={(day) => day.date ?? ""}>
         {(day) => (
-          <li class="day">
+          <li class={["day", { undated: !day().date }]}>
             <DayLabel date={day().date} />
             <ul>
               <For each={day().groups} keyed={(g) => g.key}>
@@ -39,7 +39,7 @@ export function Timeline(props: { entries: Entry[]; readOnly?: boolean }) {
 
 function DayLabel(props: { date: string | null }) {
   return (
-    <Show when={props.date} fallback={<div class="date small">{t("No date")}</div>}>
+    <Show when={props.date} fallback={<h2>{t("No date")}</h2>}>
       {(date) => (
         <time class="date" datetime={date()}>
           <b>{formatDate(date(), { day: "numeric" })}</b>

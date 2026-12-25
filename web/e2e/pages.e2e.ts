@@ -1,4 +1,4 @@
-import { expect, sheet, test } from "./app";
+import { expect, test } from "./app";
 
 test("Cmd+K focuses the field on Start and opens the overlay elsewhere", async ({ page, open, phone }) => {
   test.skip(phone, "no keyboard");
@@ -27,7 +27,7 @@ test("the search button on a phone opens a full page, a show is logged with its 
   expect((await page.locator(".overlay").boundingBox())?.height).toBeGreaterThan(840);
   await page.locator("#search-overlay").fill("orbit");
   await page.getByRole("button", { name: "Log the next episode of Postcards from Orbit" }).click();
-  await expect(sheet(page).getByText("S1 E1 · Stamp")).toBeVisible();
+  await expect(page.getByText("S1 E1 is in your diary")).toBeVisible();
 });
 
 test("a title saved from the search is on the watchlist, filters narrow the list", async ({ page, open }) => {

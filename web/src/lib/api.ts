@@ -68,7 +68,8 @@ const get = <T>(path: string, query: Record<string, string | number | undefined>
 };
 const post = <T>(path: string, body: unknown = {}) => call<T>("POST", path, body);
 
-export type LogInput = { title: string; season?: number; episode?: number; date?: string; previous?: boolean };
+/** Without a date it was today, null means nobody knows when. */
+export type LogInput = EntryEdit & { title: string; season?: number; episode?: number; previous?: boolean };
 
 export const api = {
   status: () => get<Status>("status"),

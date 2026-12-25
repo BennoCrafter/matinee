@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Logging a film, an episode, a season or a whole show, with the questions the contract asks for.
+/// Logging: an episode with one tap, a film, a season or a whole show with a form.
 @Observable
 final class LogFlow {
     struct Target {
@@ -15,8 +15,6 @@ final class LogFlow {
     }
 
     var earlier: Target?
-    /// A season or show with unseen episodes in it.
-    var whole: Target?
     var losing: Losing?
     var failure: Failure?
     private(set) var busy = false
@@ -24,19 +22,19 @@ final class LogFlow {
     private(set) var justDone = false
     private(set) var successes = 0
 
+    /// An episode.
     func log(_ target: Target, earlierUnseen: Bool = false, in session: Session) {
         if earlierUnseen { earlier = target } else { save(target, in: session) }
     }
 
-    /// One season, or the whole show without `season`.
+    /// One season, or the whole show without `season`. Hardly anyone sees it in a day, so it starts without a date.
     func logWhole(_ card: Card, season: Int? = nil, of seasons: [Season], in session: Session) {
-        let target = Target(card: card, season: season)
-        if hasUnseen(season: season, seasons: seasons) { whole = target } else { save(target, in: session) }
+        session.adding = NewEntry(card, season: season, date: nil, whole: hasUnseen(season: season, seasons: seasons) ? true : nil)
     }
 
     /// From a list, where a show's next episode isn't known yet.
     func logNext(_ card: Card, in session: Session) {
-        guard card.kind == .tv else { return save(Target(card: card), in: session) }
+        guard card.kind == .tv else { session.adding = NewEntry(card); return }
         run { [self] in
             let title: Title = try await session.get("titles/\(card.id)")
             guard let next = title.next else { throw APIError(status: 0, message: "There is no aired episode left to watch") }
@@ -65,10 +63,8 @@ final class LogFlow {
         successes += 1
         session.chat.replace(logged.entry.title)
         session.revision += 1
-        // Leaves the check mark its moment before the sheet covers it.
-        try? await Task.sleep(for: .milliseconds(350))
-        if target.episode != nil { session.justLogged = logged.entry.id }
-        session.editing = logged.entry
+        // Leaves the check mark its moment, until the page has loaded again.
+        try? await Task.sleep(for: .milliseconds(600))
     }
 
     /// Without `episode` it is the whole season.
@@ -151,11 +147,6 @@ private struct LogDialogs: ViewModifier {
                 Button("Only this one") { flow.save(target, in: session) }
                 Button("Cancel", role: .cancel) {}
             }
-            .confirmationDialog("Mark all episodes as seen too?", item: $flow.whole, titleVisibility: .visible) { target in
-                Button("Mark all") { flow.save(target, previous: true, in: session) }
-                Button("Only the entry") { flow.save(target, in: session) }
-                Button("Cancel", role: .cancel) {}
-            }
             .confirmationDialog("Mark as unseen?", item: $flow.losing, titleVisibility: .visible) { losing in
                 Button("Mark as unseen and delete", role: .destructive) {
                     flow.setSeen(losing.target, false, force: true, in: session)
@@ -169,7 +160,7 @@ private struct LogDialogs: ViewModifier {
     }
 }
 
-/// One tap and it is in the diary. A check mark only ever means seen, so an unseen one shows a plus.
+/// One tap and an episode is in the diary. A check mark only ever means seen, so an unseen one shows a plus.
 struct LogButton: View {
     var label: Text
     var symbol = "plus.circle"

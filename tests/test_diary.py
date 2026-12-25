@@ -40,6 +40,18 @@ def test_logging_edits_and_deletes(me):
     assert me.get(f"/api/titles/{FILM}")["seen"] is False
 
 
+def test_logged_in_one_go_with_details_and_without_a_date(me):
+    details = {"rating": 9, "moods": ["🤯"], "note": "all of it", "tags": ["scifi"], "fields": {"who": "Jo"}}
+    whole = me.post("/api/log", {"title": SHOW, "date": None, "previous": True} | details)["entry"]
+    assert whole["date"] is None and {k: whole[k] for k in details} == details
+    assert me.get(f"/api/titles/{SHOW}")["seen"]
+    me.post("/api/log", {"title": FILM, "rating": 11}, 400)
+    me.post("/api/log", {"title": FILM, "date": 5}, 400)
+    assert [e["id"] for e in me.get("/api/diary")["entries"]] == [
+        whole["id"]
+    ]  # a refused one leaves nothing behind
+
+
 def test_every_viewing_is_its_own_entry_and_pages_do_not_overlap(me):
     for day in ("2026-01-01", "2026-01-03", "2026-01-03", "2026-02-01"):
         me.post("/api/log", {"title": FILM, "date": day})

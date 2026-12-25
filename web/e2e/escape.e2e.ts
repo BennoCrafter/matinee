@@ -1,14 +1,14 @@
 import { expect, sheet, test } from "./app";
 
 test("Escape in a text field closes the entry sheet, and everything typed is saved", async ({ page, open }) => {
-  await open("/title/movie-10");
-  await page.getByRole("button", { name: "Log", exact: true }).click();
+  await open("/title/movie-12");
+  await page.locator(".own button").first().click();
   await sheet(page).getByLabel("Note").fill("typed a moment ago");
   await sheet(page).getByLabel("Tags").pressSequentially("ferry"); // no comma yet
   await page.keyboard.press("Escape");
   await expect(sheet(page)).toBeHidden();
   await page.goto("/diary");
-  const entry = page.getByRole("button", { name: /A Quiet Harbour/ }).first();
+  const entry = page.getByRole("button", { name: /typed a moment ago/ });
   await expect(entry).toContainText("typed a moment ago");
   await expect(entry).toContainText("#ferry");
 });

@@ -186,7 +186,8 @@ def recap_track(r: Request):
 @route("POST", "/api/log")
 def log(r: Request):
     b = r.body
-    return diary.add(r.me, b.get("title"), maybe(b.get("season"), "season"), maybe(b.get("episode"), "episode"), b.get("date"), b.get("previous") is True)  # fmt: skip
+    details = {k: b[k] for k in ("rating", "moods", "note", "tags", "fields") if k in b}
+    return diary.add(r.me, b.get("title"), maybe(b.get("season"), "season"), maybe(b.get("episode"), "episode"), b.get("date", ""), b.get("previous") is True, details=details)  # fmt: skip
 
 
 @route("POST", r"/api/entries/(\d{1,15})")

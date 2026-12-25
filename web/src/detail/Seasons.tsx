@@ -4,7 +4,7 @@ import { formatDate, runtimeText, today } from "../lib/format";
 import { t } from "../lib/i18n";
 import { createLoad, useLoad } from "../lib/load";
 import type { Episode, Season, Title } from "../lib/types";
-import { logEpisode, logWhole, setSeen } from "../state/actions";
+import { commentEpisode, logEpisode, logWhole, setSeen } from "../state/actions";
 import { createBusy, Tick } from "../ui/buttons";
 import type { Rate } from "./DetailPage";
 import { Icon } from "../ui/Icon";
@@ -56,6 +56,10 @@ function SeasonPanel(props: { title: Title; season: Season; onRate: Rate; pin: (
     if (episode.seen) return setSeen(props.title.id, false, props.season.n, episode.n);
     return logEpisode(props.title.id, props.title.seasons, load.data ?? [], props.season.n, episode.n);
   };
+  const comment = (episode: Episode) => {
+    props.pin();
+    commentEpisode(props.title, props.season.n, episode);
+  };
   const tapAll = () => {
     props.pin();
     return setSeen(props.title.id, !complete(), props.season.n);
@@ -79,9 +83,9 @@ function SeasonPanel(props: { title: Title; season: Season; onRate: Rate; pin: (
           </button>
           <Tick
             label={props.season.n ? t("Log season {n}", { n: props.season.n }) : t("Log the specials")}
-            onTap={() => {
+            onTap={async () => {
               props.pin();
-              return logWhole(props.title, props.season.n);
+              logWhole(props.title, props.season.n);
             }}
           />
         </Show>
@@ -89,7 +93,7 @@ function SeasonPanel(props: { title: Title; season: Season; onRate: Rate; pin: (
       <Loaded from={load} waiting={<div class="skeleton rows" />}>
         {(episodes) => (
           <ol>
-            <For each={episodes()}>{(e) => <EpisodeRow episode={e} onTap={() => tap(e)} />}</For>
+            <For each={episodes()}>{(e) => <EpisodeRow episode={e} onTap={() => tap(e)} onComment={() => comment(e)} />}</For>
           </ol>
         )}
       </Loaded>
@@ -97,7 +101,7 @@ function SeasonPanel(props: { title: Title; season: Season; onRate: Rate; pin: (
   );
 }
 
-function EpisodeRow(props: { episode: Episode; onTap: () => Promise<unknown> }) {
+function EpisodeRow(props: { episode: Episode; onTap: () => Promise<unknown>; onComment: () => void }) {
   const facts = () => {
     const { air, runtime } = props.episode;
     return [air && formatDate(air, { day: "numeric", month: "long", year: "numeric" }), runtime && runtimeText(runtime)].filter(Boolean).join(" · ");
@@ -121,6 +125,11 @@ function EpisodeRow(props: { episode: Episode; onTap: () => Promise<unknown> }) 
         </summary>
         <p class="small muted">{facts()}</p>
         <p class="small">{props.episode.overview || t("No description yet.")}</p>
+        <Show when={props.episode.aired}>
+          <button type="button" class="button text" onClick={props.onComment}>
+            {t("Rate or comment")}
+          </button>
+        </Show>
       </details>
       <Show when={props.episode.aired}>
         <Tick label={t("Episode {n}, {title}: seen", { n: props.episode.n, title: props.episode.title })} on={props.episode.seen} onTap={props.onTap} />

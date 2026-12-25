@@ -298,7 +298,8 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       const earlier = unseen(s).filter((e) => body.episode === undefined ? body.season === undefined || e.season === body.season : e.season < body.season || (e.season === body.season && e.episode < body.episode));
       if (body.previous) for (const e of earlier) seen.add(`${s.id}/${e.season}/${e.episode}`);
       if (body.episode !== undefined) seen.add(`${s.id}/${body.season}/${body.episode}`);
-      const row = entry(s.id, body.date ?? day(0), { season: body.season ?? null, episode: body.episode ?? null });
+      const { title: _title, previous: _previous, ...given } = body;
+      const row = entry(s.id, body.date === undefined ? day(0) : body.date, { season: null, episode: null, ...given });
       entries.push(row);
       listed.delete(s.id);
       return ok({ entry: full(row), missed: body.previous ? 0 : earlier.length });

@@ -130,7 +130,7 @@ private struct Tabs: View {
 }
 
 extension View {
-    /// The details of an entry, over whatever is in front: the tabs or the chat.
+    /// The details of an entry, or the form for a new one, over whatever is in front: the tabs or the chat.
     func entrySheet(active: Bool) -> some View { modifier(EntrySheetHost(active: active)) }
 }
 
@@ -141,6 +141,7 @@ private struct EntrySheetHost: ViewModifier {
     func body(content: Content) -> some View {
         content
             .sheet(item: Binding { active ? session.editing : nil } set: { session.editing = $0 }) { EntrySheet(entry: $0) }
+            .sheet(item: Binding { active ? session.adding : nil } set: { session.adding = $0 }) { NewEntrySheet(new: $0) }
             .alert(
                 "Your last changes to an entry weren't saved", item: Binding { active ? session.unsaved : nil } set: { session.unsaved = $0 }
             ) { unsaved in

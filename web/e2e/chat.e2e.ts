@@ -124,6 +124,7 @@ test("Cmd+J opens and closes it from anywhere, also from a text field", async ({
   await page.keyboard.press("ControlOrMeta+j");
   await expect(panel(page)).toBeHidden();
   await page.getByRole("button", { name: "Log The Lighthouse Shift S2 E2" }).click();
+  await page.getByRole("button", { name: "Rate or comment" }).click();
   await expect(sheet(page)).toBeVisible();
   await page.keyboard.press("ControlOrMeta+j"); // not behind a sheet
   await expect(panel(page)).toBeHidden();
