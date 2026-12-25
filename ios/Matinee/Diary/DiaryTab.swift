@@ -1,11 +1,9 @@
 import SwiftUI
 
 struct DiaryTab: View {
-    private enum Mode { case timeline, calendar, year }
-
     @Environment(Session.self) private var session
     @Environment(\.palette) private var palette
-    @State private var mode = Mode.timeline
+    @State private var calendar = false
     @State private var month = Month()
     @State private var people: [Person] = []
     /// Whose diary: nil is one's own.
@@ -14,20 +12,13 @@ struct DiaryTab: View {
     var body: some View {
         TitleStack {
             Group {
-                switch mode {
-                case .timeline: DiaryTimeline(person: person)
-                case .calendar: DiaryCalendar(person: person, month: $month)
-                case .year:
-                    DiaryYear(person: person) { chosen in
-                        month = chosen
-                        withAnimation { mode = .calendar }
-                    }
-                }
+                if calendar { DiaryCalendar(person: person, month: $month) } else { DiaryTimeline(person: person) }
             }
             .id(person?.id)
             .background { palette.background.color.ignoresSafeArea() }
             .navigationTitle(person.map { Text("Diary of \($0.name)") } ?? Text("Diary"))
-            .toolbarTitleDisplayMode(.inlineLarge)
+            // The calendar has its way back to the year where the large title would be.
+            .toolbarTitleDisplayMode(calendar ? .inline : .inlineLarge)
             .toolbar {
                 if !people.isEmpty {
                     Menu("Whose diary", systemImage: person == nil ? "person.2" : "person.2.fill") {
@@ -37,13 +28,7 @@ struct DiaryTab: View {
                         }
                     }
                 }
-                Picker("View", selection: $mode) {
-                    Label("Timeline", systemImage: "list.bullet").tag(Mode.timeline)
-                    Label("Calendar", systemImage: "calendar").tag(Mode.calendar)
-                    Label("Year", systemImage: "square.grid.3x3").tag(Mode.year)
-                }
-                .pickerStyle(.segmented)
-                .frame(minWidth: 132, maxWidth: 170)
+                Button(calendar ? "Timeline" : "Calendar", systemImage: calendar ? "list.bullet" : "calendar") { withAnimation { calendar.toggle() } }
             }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
             .ignoresSafeArea(.keyboard)

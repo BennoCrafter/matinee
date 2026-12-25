@@ -274,6 +274,8 @@ nonisolated struct Recap: Decodable, Sendable {
         var count: Int
     }
 
+    /// Every year with a dated entry.
+    var years: [Int]
     struct Mood: Decodable, Sendable {
         var emoji: String
         var count: Int

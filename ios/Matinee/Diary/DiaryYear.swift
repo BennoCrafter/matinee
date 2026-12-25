@@ -1,82 +1,57 @@
 import SwiftUI
 
-/// Twelve small months, days with entries coloured in. A month opens in the calendar.
-struct DiaryYear: View {
-    var person: Person?
-    var open: (Month) -> Void
-    @Environment(Session.self) private var session
-    @State private var year = Month().year
-    @State private var data: Year?
-    @State private var failure: Failure?
-    @State private var recap: RecapYear?
-
-    private struct Load: Equatable {
-        var year: Int
+/// Twelve small months, days with entries coloured in.
+struct YearSection: View {
+    struct Loaded {
         var revision: Int
+        var days: [String: Int]
     }
+
+    var person: Person?
+    var year: Int
+    @Binding var loaded: Loaded?
+    var places: DiaryCalendar.Places
+    var open: (Month) -> Void
+    var recap: () -> Void
+    @Environment(Session.self) private var session
+    @State private var failure: Failure?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                if data == nil { LoadingOrFailed(failure: failure) } else { StaleNote(failure: failure) }
-                if let data {
-                    if data.days.isEmpty {
-                        Text("Nothing logged this year.").foregroundStyle(.muted)
-                    } else {
-                        summary(data.days.values.reduce(0, +))
-                    }
-                    grid(data.days)
+        let days = loaded?.days ?? [:]
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: "\(year)").font(.title.bold()).accessibilityAddTraits(.isHeader)
+                    if loaded != nil { Text("\(days.values.reduce(0, +)) entries").font(.subheadline).foregroundStyle(.muted) }
+                }
+                Spacer()
+                if person == nil, !days.isEmpty {
+                    Button(action: recap) { Label("Your \(String(year))", systemImage: "play.fill") }.buttonStyle(.glassProminent)
                 }
             }
-            .padding(.horizontal, 20).padding(.bottom, ChatButton.room)
-        }
-        .readable(820)
-        .task(id: Load(year: year, revision: session.revision)) { await load() }
-        .fullScreenCover(item: $recap) { RecapPage(year: $0.id) }
-    }
-
-    private var header: some View {
-        HStack {
-            Text(verbatim: "\(year)").font(.title2.bold()).contentTransition(.numericText()).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button("Previous year", systemImage: "chevron.left") { go(-1) }
-            Button("Next year", systemImage: "chevron.right") { go(1) }.disabled(year >= Month().year)
-        }
-        .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle)
-    }
-
-    private func summary(_ total: Int) -> some View {
-        HStack {
-            Text("\(total) entries").foregroundStyle(.muted)
-            Spacer()
-            if person == nil {
-                Button { recap = RecapYear(id: year) } label: { Label("Your \(String(year))", systemImage: "play.fill") }
-                    .buttonStyle(.glassProminent)
+            if loaded == nil, let failure { LoadingOrFailed(failure: failure) } else { StaleNote(failure: failure) }
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 190), spacing: 18, alignment: .top)], alignment: .leading, spacing: 22) {
+                ForEach(months, id: \.self) { month in
+                    Button { open(month) } label: { MiniMonth(month: month, days: days) }.buttonStyle(.plain)
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DiaryCalendar.space)) } action: { places.frames[month] = $0 }
+                        .onDisappear { places.frames[month] = nil }
+                }
             }
         }
-    }
-
-    private func grid(_ days: [String: Int]) -> some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 100, maximum: 190), spacing: 18, alignment: .top)], alignment: .leading, spacing: 22) {
-            ForEach(months, id: \.self) { month in
-                Button { open(month) } label: { MiniMonth(month: month, days: days) }.buttonStyle(.plain)
-            }
-        }
+        .task(id: session.revision) { await load() }
     }
 
     private var months: [Month] {
-        (1 ... 12).map { Month(year: year, month: $0) }.filter { $0.key <= Month().key }
-    }
-
-    private func go(_ step: Int) {
-        data = nil
-        withAnimation { year += step }
+        let now = Month()
+        return (1 ... (year == now.year ? now.month : 12)).map { Month(year: year, month: $0) }
     }
 
     private func load() async {
+        let revision = session.revision
+        guard loaded?.revision != revision else { return }
         do {
-            data = try await session.get("diary/\(year)", person.map { ["user": String($0.id)] } ?? [:])
+            let data: Year = try await session.get("diary/\(year)", person.map { ["user": String($0.id)] } ?? [:])
+            loaded = Loaded(revision: revision, days: data.days)
             failure = nil
         } catch {
             if !error.isCancellation { failure = Failure(error) { Task { await load() } } }

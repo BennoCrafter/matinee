@@ -1,56 +1,155 @@
 import SwiftUI
 
+/// All months below each other, and all years once zoomed out. Zooms with two fingers, a tap on a month or the year in the bar.
 struct DiaryCalendar: View {
     var person: Person?
-    @Environment(Session.self) private var session
+    /// The one at the top.
     @Binding var month: Month
-    @State private var entries: [Entry]?
+    @Environment(Session.self) private var session
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var years: [Int]?
     @State private var failure: Failure?
+    @State private var zoomedOut = false
+    /// Where the zoom comes from or goes to.
+    @State private var anchor = UnitPoint.center
+    @State private var places = Places()
+    @State private var months: [Month: MonthSection.Loaded] = [:]
+    @State private var counts: [Int: YearSection.Loaded] = [:]
     @State private var selected: String?
+    @State private var recap: RecapYear?
 
-    private struct Load: Equatable {
-        var month: Month
-        var revision: Int
+    /// Where the small months are. Not observed: it changes with every bit of scrolling.
+    final class Places {
+        var frames: [Month: CGRect] = [:]
+        var size = CGSize(width: 1, height: 1)
     }
+
+    nonisolated static let space = "calendar"
 
     var body: some View {
-        let days = Dictionary(grouping: entries ?? []) { $0.date ?? "" }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                header
-                if entries == nil, let failure { LoadingOrFailed(failure: failure) } else { StaleNote(failure: failure) }
-                grid(days)
-                if let selected, let list = days[selected] {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(Day.date(selected) ?? .now, format: .dateTime.weekday(.wide).day().month(.wide)).font(.title3.bold())
-                            .accessibilityAddTraits(.isHeader)
-                        ForEach(list) { DiaryRow(entry: $0, editable: person == nil) }
-                    }
-                    .padding(.top, 8)
+        ZStack {
+            if let years {
+                if zoomedOut { yearList(years).transition(zoom(2.5)) } else { monthList(years).transition(zoom(0.35)) }
+            } else {
+                LoadingOrFailed(failure: failure)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .coordinateSpace(.named(Self.space))
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { places.size = $0 }
+        .contentShape(.rect)
+        .simultaneousGesture(MagnifyGesture().onChanged { pinch in
+            if zoomedOut, pinch.magnification > 1.25 {
+                if let found = places.frames.first(where: { $0.value.contains(pinch.startLocation) }) { zoomIn(found.key) }
+            } else if !zoomedOut, pinch.magnification < 0.8 {
+                zoomOut()
+            }
+        })
+        .toolbar {
+            if !zoomedOut {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button(action: zoomOut) { Label(String(month.year), systemImage: "chevron.left").labelStyle(.titleAndIcon) }
+                        .accessibilityHint("Shows the whole year")
                 }
             }
+        }
+        .fullScreenCover(item: $recap) { RecapPage(year: $0.id) }
+        .task(id: session.revision) { await load() }
+    }
+
+    private func monthList(_ years: [Int]) -> some View {
+        let now = Month()
+        let all = years.flatMap { year in (1 ... (year == now.year ? now.month : 12)).map { Month(year: year, month: $0) } }
+        return ScrollView {
+            LazyVStack(alignment: .leading, spacing: 32) {
+                ForEach(all, id: \.self) { month in
+                    MonthSection(person: person, month: month, loaded: $months[month], selected: $selected)
+                }
+            }
+            .scrollTargetLayout()
             .padding(.horizontal, 20).padding(.bottom, ChatButton.room)
         }
+        .scrollPosition(id: Binding<Month?> { month } set: { if let top = $0 { month = top } }, anchor: .top)
         .readable(640)
         .swipeActionsContainer()
-        .task(id: Load(month: month, revision: session.revision)) { await load() }
     }
 
-    private var header: some View {
-        HStack {
-            Text(month.first, format: .dateTime.month(.wide).year()).font(.title2.bold())
-                .contentTransition(.opacity).accessibilityAddTraits(.isHeader)
-            Spacer()
-            Button("Previous month", systemImage: "chevron.left") { go(-1) }
-            Button("Next month", systemImage: "chevron.right") { go(1) }.disabled(month == Month())
+    private func yearList(_ years: [Int]) -> some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 36) {
+                ForEach(years, id: \.self) { year in
+                    YearSection(person: person, year: year, loaded: $counts[year], places: places, open: zoomIn) { recap = RecapYear(id: year) }
+                }
+            }
+            .scrollTargetLayout()
+            .padding(.horizontal, 20).padding(.bottom, ChatButton.room)
         }
-        .labelStyle(.iconOnly).buttonStyle(.glass).buttonBorderShape(.circle)
+        .scrollPosition(id: .constant(Optional(month.year)), anchor: .top)
+        .readable(820)
     }
 
-    private func go(_ step: Int) {
-        entries = nil
-        selected = nil
-        withAnimation { month = month.adding(step) }
+    private func zoom(_ scale: CGFloat) -> AnyTransition {
+        reduceMotion ? .opacity : .scale(scale: scale, anchor: anchor).combined(with: .opacity)
+    }
+
+    private func zoomIn(_ chosen: Month) {
+        if let frame = places.frames[chosen] { anchor = UnitPoint(x: frame.midX / places.size.width, y: frame.midY / places.size.height) }
+        month = chosen
+        change(to: false)
+    }
+
+    private func zoomOut() {
+        // Roughly where the month will be: its year starts at the top, three months in a row.
+        anchor = UnitPoint(x: (Double((month.month - 1) % 3) + 0.5) / 3, y: 0.2 + 0.2 * Double((month.month - 1) / 3))
+        change(to: true)
+    }
+
+    /// One turn later: a view that leaves keeps the transition it was last drawn with, and that needs the new anchor.
+    private func change(to out: Bool) {
+        Task { withAnimation(.snappy) { zoomedOut = out } }
+    }
+
+    private func load() async {
+        do {
+            let now = Month().year
+            let data: Year = try await session.get("diary/\(now)", person.map { ["user": String($0.id)] } ?? [:])
+            years = Array(min(data.years.min() ?? now, now) ... now)
+            failure = nil
+        } catch {
+            if !error.isCancellation { failure = Failure(error) { Task { await load() } } }
+        }
+    }
+}
+
+struct MonthSection: View {
+    struct Loaded {
+        var revision: Int
+        var entries: [Entry]
+    }
+
+    var person: Person?
+    var month: Month
+    @Binding var loaded: Loaded?
+    @Binding var selected: String?
+    @Environment(Session.self) private var session
+    @State private var failure: Failure?
+
+    var body: some View {
+        let days = Dictionary(grouping: loaded?.entries ?? []) { $0.date ?? "" }
+        VStack(alignment: .leading, spacing: 14) {
+            Text(month.first, format: .dateTime.month(.wide).year()).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            if loaded == nil, let failure { LoadingOrFailed(failure: failure) } else { StaleNote(failure: failure) }
+            grid(days)
+            if let selected, let list = days[selected] {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(Day.date(selected) ?? .now, format: .dateTime.weekday(.wide).day().month(.wide)).font(.title3.bold())
+                        .accessibilityAddTraits(.isHeader)
+                    ForEach(list) { DiaryRow(entry: $0, editable: person == nil) }
+                }
+                .padding(.top, 8)
+            }
+        }
+        .task(id: session.revision) { await load() }
     }
 
     private func grid(_ days: [String: [Entry]]) -> some View {
@@ -72,10 +171,12 @@ struct DiaryCalendar: View {
     }
 
     private func load() async {
+        let revision = session.revision
+        guard loaded?.revision != revision else { return }
         do {
             let query = ["month": month.key].merging(person.map { ["user": String($0.id)] } ?? [:]) { $1 }
             let page: DiaryPage = try await session.get("diary", query)
-            entries = page.entries
+            loaded = Loaded(revision: revision, entries: page.entries)
             failure = nil
         } catch {
             if !error.isCancellation { failure = Failure(error) { Task { await load() } } }
