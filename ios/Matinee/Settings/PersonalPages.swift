@@ -99,7 +99,6 @@ struct AccountPage: View {
 
     var body: some View {
         SettingsForm("Account") {
-            PictureSection()
             Section { NavigationLink("Change password") { PasswordPage() } }
             Section {
                 Button { leaving = .changeServer } label: {

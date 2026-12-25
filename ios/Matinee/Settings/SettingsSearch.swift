@@ -26,6 +26,7 @@ struct SettingsHit: Identifiable {
             hits.append(SettingsHit(label: label, place: nil, page: AnyView(page)))
             add(label, page, labels)
         }
+        section("Profile picture", SettingsForm("Profile picture") { PictureSection() })
         section("Appearance", AppearancePage(), ["Language"])
         add("Appearance", ThemePage(), ["Theme", "Own colour"])
         add("Appearance", LayoutPage(), ["Title page"])
@@ -39,7 +40,7 @@ struct SettingsHit: Identifiable {
         add("AI", ChatSettingsPage(), ["Chat and suggestions", "Pick for you", "Show the chat button", "Read my diary", "Only what I can watch now", "Also what I have seen"])
         add("AI", TokensPage(), ["Access for Claude"])
         section("Notifications", NotificationsPage(), ["A new episode is out", "A new season is announced", "Something from Jellyfin has no rating"])
-        section("Account", AccountPage(close: close), ["Profile picture", "Server", "Sign out"])
+        section("Account", AccountPage(close: close), ["Server", "Sign out"])
         add("Account", PasswordPage(), ["Change password"])
         if admin {
             section("People", PeoplePage(), ["Add a person"])

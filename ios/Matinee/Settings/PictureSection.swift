@@ -1,6 +1,7 @@
 import PhotosUI
 import SwiftUI
 
+/// Who is signed in. A tap on the picture changes it.
 struct PictureSection: View {
     @Environment(Session.self) private var session
     @State private var picked: PhotosPickerItem?
@@ -13,15 +14,18 @@ struct PictureSection: View {
     var body: some View {
         if let me = session.me {
             Section {
-                HStack(spacing: 16) {
-                    Avatar(id: me.id, name: me.name, picture: me.picture, size: 76)
+                VStack(spacing: 8) {
+                    PhotosPicker(selection: $picked, matching: .images) { [busy] in
+                        ChangeablePicture(me: me, busy: busy)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(me.picture == nil ? Text("Add a picture") : Text("Change picture"))
                     Text(verbatim: me.name).font(.title2.bold())
-                    if busy { ProgressView().frame(maxWidth: .infinity, alignment: .trailing) }
+                    if me.picture != nil { Button("Remove picture", action: remove).buttonStyle(.borderless).font(.subheadline) }
                 }
-                .accessibilityElement(children: .combine)
-                PhotosPicker(selection: $picked, matching: .images) { me.picture == nil ? Text("Add a picture") : Text("Change picture") }
-                if me.picture != nil { Button("Remove picture", action: remove) }
+                .frame(maxWidth: .infinity)
             }
+            .listRowBackground(Color.clear)
             .disabled(busy)
             .onChange(of: picked) { _, item in
                 guard let item else { return }
@@ -58,5 +62,21 @@ struct PictureSection: View {
             context.fill(CGRect(x: 0, y: 0, width: side, height: side))
             image.draw(in: CGRect(origin: CGPoint(x: (side - size.width) / 2, y: (side - size.height) / 2), size: size))
         }
+    }
+}
+
+private struct ChangeablePicture: View {
+    var me: Me
+    var busy: Bool
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        Avatar(id: me.id, name: me.name, picture: me.picture, size: 104)
+            .overlay { if busy { ProgressView().tint(.white).frame(maxWidth: .infinity, maxHeight: .infinity).background(.black.opacity(0.5), in: .circle) } }
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "camera.fill").font(.footnote).foregroundStyle(palette.onAccent.color)
+                    .frame(width: 32, height: 32).background(palette.accent.color, in: .circle)
+            }
+            .contentShape(.circle)
     }
 }

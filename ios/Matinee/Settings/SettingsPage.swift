@@ -24,6 +24,7 @@ struct SettingsPage: View {
     }
 
     @ViewBuilder private var sections: some View {
+        PictureSection()
         Section("You") {
             row("Appearance", "paintpalette") { AppearancePage() }
             row("Diary", "book") { DiarySettingsPage() }

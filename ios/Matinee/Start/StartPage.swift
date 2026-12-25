@@ -29,14 +29,13 @@ struct StartPage: View {
             .navigationTitle(width == .regular ? "Start" : "Up next")
             .toolbarTitleDisplayMode(.inlineLarge)
             .toolbar {
-                Button { settings = true } label: {
-                    if let me = session.me, me.picture != nil {
-                        Avatar(id: me.id, name: me.name, picture: me.picture)
-                    } else {
-                        Image(systemName: "person.crop.circle")
+                ToolbarItem(placement: .topBarTrailing) {
+                    if let me = session.me {
+                        Button { settings = true } label: { Avatar(id: me.id, name: me.name, picture: me.picture, size: 38).contentShape(.circle) }
+                            .buttonStyle(.plain).accessibilityLabel("Settings")
                     }
                 }
-                .accessibilityLabel("Settings")
+                .sharedBackgroundVisibility(.hidden)
             }
             .refreshable { await load() }
             .overlay(alignment: .bottomTrailing) { ChatButton() }
