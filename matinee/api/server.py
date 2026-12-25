@@ -70,7 +70,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not length.isdigit() or int(length) > MAX_BODY:
             raise ValueError("This is too big")
         content = self.rfile.read(int(length))
-        if self.headers.get("Content-Type") == "application/zip":
+        if self.headers.get("Content-Type") in ("application/zip", "image/jpeg"):
             return content
         body = json.loads(content or "{}")
         if not isinstance(body, dict):

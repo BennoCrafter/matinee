@@ -12,6 +12,11 @@ TYPES = {"jpg": "image/jpeg", "png": "image/png"}
 
 
 def get(path: str) -> tuple[bytes, str]:
+    if person := re.fullmatch(r"/img/people/([0-9a-f]{32})\.jpg", path):
+        row = app.db.one("SELECT data FROM pictures WHERE name = ?", person[1])
+        if not row:
+            raise LookupError("Not found")
+        return row["data"], TYPES["jpg"]
     m = re.fullmatch(r"/img/(w185|w500|w1280)/(\w{10,60})\.(jpg|png)", path, re.ASCII)
     if not m:
         raise LookupError("Not found")

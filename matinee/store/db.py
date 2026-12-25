@@ -58,6 +58,9 @@ CREATE TABLE IF NOT EXISTS vectors ( -- what the chat searches by meaning, see c
     title TEXT NOT NULL, lang TEXT NOT NULL, model TEXT NOT NULL, text TEXT NOT NULL, data TEXT NOT NULL,
     vector BLOB NOT NULL, PRIMARY KEY (title, lang)
 );
+CREATE TABLE IF NOT EXISTS pictures ( -- of people; the name is their public address
+    user_id INTEGER PRIMARY KEY REFERENCES users ON DELETE CASCADE, name TEXT NOT NULL UNIQUE, data BLOB NOT NULL
+);
 """
 
 # SQL that brings an existing database to SCHEMA, oldest first; its place in the list is the version it starts from.
@@ -105,6 +108,10 @@ UPDATE cache SET data = replace(data, '{"type": "shared"}', '{"type": "list", "n
         coalesce(config ->> 'embed_model', '') AS embed_model
     )
 ) WHERE ref = 'service.llm';""",
+    # people can have a picture
+    """CREATE TABLE pictures ( -- of people; the name is their public address
+    user_id INTEGER PRIMARY KEY REFERENCES users ON DELETE CASCADE, name TEXT NOT NULL UNIQUE, data BLOB NOT NULL
+);""",
 ]
 
 

@@ -82,7 +82,7 @@ type Settings = {             // per person
                               // something Jellyfin logged still has no rating
 };
 
-type User = { id: number; name: string; admin: boolean };
+type User = { id: number; name: string; admin: boolean; picture: string | null }; // picture: a whole address, "/img/people/….jpg"
 type Me = User & { settings: Settings };
 ```
 
@@ -95,6 +95,8 @@ type Me = User & { settings: Settings };
 | `POST /api/login` `{name, password}` | public: sets the cookie and returns `{token, me}`; apps keep the token |
 | `POST /api/logout` | ends this session |
 | `POST /api/me/password` `{old, new}` | at least 8 characters; ends all other sessions |
+| `POST /api/me/picture` | a JPEG as the raw body (`Content-Type: image/jpeg`, up to 1 MB), returns `Me`. Clients cut it to a square of 512 pixels first |
+| `DELETE /api/me/picture` | takes it away, returns `Me` |
 | `POST /api/me/settings` `Partial<Settings>` | saves, returns `Me` |
 
 ## Titles
@@ -259,4 +261,4 @@ missing: string[], error: string | null}`. Importing the same file twice adds no
 ## Images
 
 `GET /img/<size><path>` with size `w185`, `w500`, `w1280` and the path from the JSON, which starts with `/`. Public,
-cached on the server's disk. Example: `/img/w500/abc.jpg`.
+cached on the server's disk. Example: `/img/w500/abc.jpg`. Pictures of people come with their whole address.

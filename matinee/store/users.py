@@ -11,6 +11,7 @@ from typing import Any
 from matinee import app, plugins, themes
 
 SESSION_DAYS = 180
+MAX_PICTURE = 1024 * 1024
 MOODS = [
     ("😂", "Funny"), ("😭", "Sad"), ("🥰", "Heartwarming"), ("😱", "Thrilling"), ("🤯", "Mind-blowing"),
     ("🤔", "Thoughtful"), ("😌", "Calm"), ("🍿", "Fun"), ("😴", "Boring"), ("😡", "Annoying"),
@@ -61,7 +62,14 @@ def me(row: Any) -> dict:
     # sources added by an update appear at the end; removed ones disappear
     saved["watch"] = [s for s in saved["watch"] if s["source"] in names]
     saved["watch"] += [{"source": n, "on": True} for n in names if n not in known]
-    return {"id": row["id"], "name": row["name"], "admin": bool(row["admin"]), "settings": saved}
+    picture = app.db.one("SELECT name FROM pictures WHERE user_id = ?", row["id"])
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "picture": f"/img/people/{picture['name']}.jpg" if picture else None,
+        "admin": bool(row["admin"]),
+        "settings": saved,
+    }
 
 
 def get(user_id: int) -> dict | None:
@@ -75,7 +83,10 @@ def setup_needed() -> bool:
 
 def listing() -> list[dict]:
     people = [me(r) for r in app.db.all("SELECT * FROM users ORDER BY id")]
-    return [{k: p[k] for k in ("id", "name", "admin")} | {"public": p["settings"]["public"]} for p in people]
+    return [
+        {k: p[k] for k in ("id", "name", "picture", "admin")} | {"public": p["settings"]["public"]}
+        for p in people
+    ]
 
 
 def create(name: Any, password: Any, first: bool = False) -> dict:
@@ -117,6 +128,21 @@ def change_password(user_id: int, old: Any, new: Any, keep_token: str) -> None:
     with app.db.tx():
         app.db.run("UPDATE users SET password = ? WHERE id = ?", stored, user_id)
         app.db.run("DELETE FROM sessions WHERE user_id = ? AND token != ?", user_id, _digest(keep_token))
+
+
+def save_picture(user_id: int, content: Any) -> dict:
+    if not isinstance(content, bytes) or not content.startswith(b"\xff\xd8\xff"):
+        raise ValueError("The picture must be a JPEG")
+    if len(content) > MAX_PICTURE:
+        raise ValueError("This picture is too big")
+    # images are served without signing in, so the name has to be one nobody can guess; a new one also gets past caches
+    app.db.run("REPLACE INTO pictures VALUES (?, ?, ?)", user_id, secrets.token_hex(16), content)
+    return get(user_id)
+
+
+def delete_picture(user_id: int) -> dict:
+    app.db.run("DELETE FROM pictures WHERE user_id = ?", user_id)
+    return get(user_id)
 
 
 # ---------- sessions: only the token's hash is stored, a leaked database signs nobody in ----------

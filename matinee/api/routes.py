@@ -16,7 +16,7 @@ class Request:
     me: dict | None
     token: str
     query: dict[str, str]
-    body: Any  # parsed JSON, or bytes for a zip
+    body: Any  # parsed JSON, or bytes for a zip or a picture
     origin: str = ""  # how the client reached us, like http://minibob:8017
     path: list[str] = field(default_factory=list)  # the groups of the route's pattern
 
@@ -105,6 +105,16 @@ def password(r: Request):
 @route("POST", "/api/me/settings")
 def settings(r: Request):
     return users.save_settings(r.me["id"], r.body)
+
+
+@route("POST", "/api/me/picture")
+def save_picture(r: Request):
+    return users.save_picture(r.me["id"], r.body)
+
+
+@route("DELETE", "/api/me/picture")
+def delete_picture(r: Request):
+    return users.delete_picture(r.me["id"])
 
 
 # ---------- titles ----------
