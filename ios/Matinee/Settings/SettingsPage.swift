@@ -3,33 +3,58 @@ import SwiftUI
 struct SettingsPage: View {
     @Environment(Session.self) private var session
     @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    private var text: String { query.trimmingCharacters(in: .whitespaces) }
 
     var body: some View {
         @Bindable var session = session
         NavigationStack {
             SettingsForm("Settings") {
-                Section("You") {
-                    row("Appearance", "paintpalette") { AppearancePage() }
-                    row("Diary", "book") { DiarySettingsPage() }
-                    row("Streaming", "play.rectangle") { StreamingPage() }
-                    row("AI", "sparkles") { AIPage() }
-                    row("Notifications", "bell") { NotificationsPage() }
-                    row("Account", "person.crop.circle") { AccountPage(close: { dismiss() }) }
-                }
-                if session.me?.admin == true {
-                    Section("Household") {
-                        row("People", "person.2") { PeoplePage() }
-                        row("Plugins", "puzzlepiece.extension") { PluginsPage() }
-                    }
-                }
-                about
+                if text.isEmpty { sections } else { found }
             }
+            .animation(.snappy, value: text)
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search settings")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { ConfirmButton("Done") { dismiss() } }
             }
             .task { await session.loadMeta() }
         }
         .failureAlert($session.settingsFailure)
+    }
+
+    @ViewBuilder private var sections: some View {
+        Section("You") {
+            row("Appearance", "paintpalette") { AppearancePage() }
+            row("Diary", "book") { DiarySettingsPage() }
+            row("Streaming", "play.rectangle") { StreamingPage() }
+            row("AI", "sparkles") { AIPage() }
+            row("Notifications", "bell") { NotificationsPage() }
+            row("Account", "person.crop.circle") { AccountPage(close: { dismiss() }) }
+        }
+        if session.me?.admin == true {
+            Section("Household") {
+                row("People", "person.2") { PeoplePage() }
+                row("Plugins", "puzzlepiece.extension") { PluginsPage() }
+            }
+        }
+        about
+    }
+
+    @ViewBuilder private var found: some View {
+        let hits = SettingsHit.find(text, in: SettingsHit.all(admin: session.me?.admin == true) { dismiss() }, session.locale)
+        if hits.isEmpty {
+            Text("No setting found.").foregroundStyle(.muted)
+        } else {
+            ForEach(hits) { hit in
+                NavigationLink { hit.page } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(hit.label)
+                        if let place = hit.place { Text(place).font(.footnote).foregroundStyle(.muted) }
+                    }
+                }
+            }
+        }
     }
 
     private func row(_ title: LocalizedStringKey, _ symbol: String, @ViewBuilder page: @escaping () -> some View) -> some View {
