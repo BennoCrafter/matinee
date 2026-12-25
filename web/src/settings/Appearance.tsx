@@ -3,6 +3,7 @@ import { changeSettings, settings } from "../state/session";
 import { Segmented } from "../ui/Segmented";
 import { LayoutPicker } from "./LayoutPicker";
 import { ThemePicker } from "./ThemePicker";
+import { Part } from "./Part";
 
 export function Appearance() {
   return (
@@ -10,7 +11,7 @@ export function Appearance() {
       <ThemePicker />
       <LayoutPicker />
 
-      <section>
+      <Part id="ratings">
         <h2>{t("Ratings")}</h2>
         <Segmented
           label={t("Ratings")}
@@ -21,9 +22,9 @@ export function Appearance() {
             { value: "ten", label: t("1 to 10") },
           ]}
         />
-      </section>
+      </Part>
 
-      <section>
+      <Part id="language">
         <h2>{t("Language")}</h2>
         <Segmented<Lang>
           label={t("Language")}
@@ -34,7 +35,7 @@ export function Appearance() {
             { value: "en", label: "English" },
           ]}
         />
-      </section>
+      </Part>
     </>
   );
 }

@@ -120,12 +120,13 @@ export type ChatStep = {
   seconds: number;
 };
 export type ChatAnswer = { text: string; titles: { title: Card; reason: string }[]; model: string; seconds: number };
-export type ChatStatus = { model: string; models: string[]; embed_model: string; known: number; total: number; building: boolean };
 export type AiPreset = { name: string; label: string; url: string; needs_key: boolean; key_url: string | null; local: boolean };
-export type AiPart = { url: string; has_key: boolean; model: string };
-export type AiChange = { url: string; model: string; key?: string };
+/** removable: false for one from the server's environment */
+export type AiProvider = { id: string; url: string; has_key: boolean; removable: boolean };
+export type AiJobName = "chat" | "picks" | "embed";
+export type AiJob = { provider: string; model: string };
 export type AiModel = { name: string; size: string | null; chat: boolean; embed: boolean };
-export type Ai = { enabled: boolean; presets: AiPreset[]; chat: AiPart; embed: AiPart; search: { known: number; total: number; building: boolean } };
+export type Ai = { enabled: boolean; timeout: number; presets: AiPreset[]; providers: AiProvider[]; jobs: Record<AiJobName, AiJob>; search: { known: number; total: number; building: boolean } };
 export type UpNext = { title: Card; season: number; episode: number; episode_title: string; left: number };
 export type Home = { next: UpNext[]; tonight: Suggestion[]; can_choose: boolean; recent: Entry[] };
 export type Listed = { title: Card; added: string };

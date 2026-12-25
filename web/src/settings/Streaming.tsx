@@ -5,9 +5,8 @@ import type { Meta } from "../lib/types";
 import { changeSettings, meta, settings } from "../state/session";
 import { Loaded } from "../ui/Loaded";
 import { imageUrl } from "../ui/Poster";
-import { Switch } from "../ui/Switch";
-import { NoModel } from "./NoModel";
 import { SourceOrder } from "./SourceOrder";
+import { Part } from "./Part";
 
 const MANY = 24; // a country has over 200 services; the search finds the rest
 
@@ -18,33 +17,11 @@ export function Streaming() {
       {(data) => (
         <>
           <Services meta={data()} />
-          <section>
+          <Part id="order">
             <h2>{t("Where to look first")}</h2>
             <p class="muted">{t("The poster shows the first of these that has the title.")}</p>
             <SourceOrder sources={data().sources} />
-          </section>
-          <section>
-            <h2>{t("Suggestions for you")}</h2>
-            <Switch
-              label={t("Let a language model choose")}
-              hint={t("It sees your titles, ratings and moods, never notes or names.")}
-              disabled={!data().llm}
-              on={settings().ai !== false}
-              onChange={(ai) => changeSettings({ ai })}
-            />
-            <Show when={data().llm && settings().ai}>
-              <label class="switch">
-                <span>
-                  {t("Pick new ones every day at")}
-                  <small class="muted">{t("Until then you'll see the last ones. If you want others sooner, there's a button on Start.")}</small>
-                </span>
-                <input class="input clock" type="time" required value={settings().ai_at} onChange={(e) => e.currentTarget.value && changeSettings({ ai_at: e.currentTarget.value })} />
-              </label>
-            </Show>
-            <Show when={!data().llm}>
-              <NoModel />
-            </Show>
-          </section>
+          </Part>
         </>
       )}
     </Loaded>
@@ -64,7 +41,7 @@ function Services(props: { meta: Meta }) {
   const toggle = (id: number, on: boolean) => changeSettings({ services: on ? [...chosen(), id] : chosen().filter((s) => s !== id) });
 
   return (
-    <section>
+    <Part id="services">
       <h2>{t("Your streaming services")}</h2>
       <Show when={props.meta.providers.length} fallback={<p class="muted">{t("No services known for your country yet.")}</p>}>
         <input class="input" type="search" placeholder={t("Search services")} aria-label={t("Search services")} value={query()} onInput={(e) => setQuery(e.currentTarget.value)} />
@@ -90,6 +67,6 @@ function Services(props: { meta: Meta }) {
           <p class="muted small">{t("{n} more, use the search.", { n: shown().length - MANY })}</p>
         </Show>
       </Show>
-    </section>
+    </Part>
   );
 }

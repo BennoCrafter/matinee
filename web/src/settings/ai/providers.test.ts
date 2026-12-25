@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Ai, AiModel, AiPreset } from "../../lib/types";
-import { embedAfter, findModels, initials, presetOf } from "./providers";
+import { findModels, initials, nameOf, presetOf } from "./providers";
 
 const presets = [
   { name: "ollama", url: "http://localhost:11434", local: true },
@@ -22,11 +22,8 @@ test("fitting models come first, every word has to match", () => {
   expect(findModels(all, "chat", "8b QWEN").map((m) => m.name)).toEqual(["qwen3:8b"]);
 });
 
-test("the search by meaning survives a change of the chat's server where it can", () => {
-  const ai = (has_key: boolean, embedUrl = "") => ({ chat: { url: "http://old", has_key, model: "m" }, embed: { url: embedUrl, has_key: false, model: "e" } }) as Ai;
-  expect(embedAfter(ai(false), "http://old", [])).toBeNull();
-  expect(embedAfter(ai(false), "http://new", [model("e", true)])).toBeNull();
-  expect(embedAfter(ai(false, "http://own"), "http://new", [])).toBeNull();
-  expect(embedAfter(ai(false), "http://new", [])).toEqual({ url: "http://old", model: "e" });
-  expect(embedAfter(ai(true), "http://new", [])).toEqual({ url: "", model: "" });
+test("providers of the same kind are told apart by their host", () => {
+  const providers = [{ id: "1", url: "http://nas:11434" }, { id: "2", url: "http://mac:11434" }, { id: "3", url: "https://api.openai.com/v1" }];
+  const ai = { presets: presets.map((p) => ({ ...p, label: p.name })), providers } as Ai;
+  expect(["1", "2", "3"].map((id) => nameOf(ai, id))).toEqual(["ollama (nas:11434)", "ollama (mac:11434)", "openai"]);
 });

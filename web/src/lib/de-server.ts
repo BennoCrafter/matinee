@@ -107,7 +107,6 @@ export const deServer: Record<string, string> = {
   "Ollama doesn't need one.": "Ollama braucht keinen.",
   "The language model doesn't know this address or model": "Diese Adresse oder dieses Modell gibt es beim Sprachmodell nicht",
   "The language model gave no usable answer": "Das Sprachmodell hat keine brauchbare Antwort gegeben",
-  "The language model needs an address and a model": "Das Sprachmodell braucht eine Adresse und ein Modell",
   "There is no rating to remove": "Es gibt keine Bewertung zum Entfernen",
   "There is no language model for this": "Dafür gibt es kein Sprachmodell",
   "Say what you feel like": "Schreib, worauf du Lust hast",
@@ -118,7 +117,7 @@ export const deServer: Record<string, string> = {
   "Sends notifications to Discord, one private channel per person.": "Schickt Benachrichtigungen an Discord, mit einem eigenen Kanal pro Person.",
   "pigeon needs an address": "pigeon braucht eine Adresse",
   "Sent a test message to the channel matinee-test": "Testnachricht an den Kanal matinee-test geschickt",
-  "{model} answered": "{model} antwortet",
+  "{model} answered": "Antwort von {model}",
   TMDB: "TMDB",
   Jellyfin: "Jellyfin",
   magpie: "magpie",
@@ -141,7 +140,6 @@ export const deServer: Record<string, string> = {
   "Model for search by meaning": "Modell für die Suche nach Bedeutung",
   "Lets the chat find titles by what they are about, like embeddinggemma. Empty: it only searches by facts and names.":
     "Damit findet der Chat Titel nach ihrem Inhalt, zum Beispiel embeddinggemma. Leer: Er sucht nur nach Fakten und Namen.",
-  "{model} and {search} answered": "{model} und {search} haben geantwortet",
   "The answer broke off": "Die Antwort ist abgebrochen",
   "Say what to look for": "Sag, wonach gesucht werden soll",
   "Unknown part": "Unbekannter Teil",
@@ -150,4 +148,6 @@ export const deServer: Record<string, string> = {
   "Address for search by meaning": "Adresse für die Suche nach Bedeutung",
   "API key for search by meaning": "API-Schlüssel für die Suche nach Bedeutung",
   "Only when another server does that.": "Nur, wenn das ein anderer Server macht.",
+  "This provider isn't connected anymore": "Dieser Anbieter ist nicht mehr verbunden",
+  "Choose a model for the chat first": "Wähle zuerst ein Modell für den Chat",
 };

@@ -9,6 +9,7 @@ import { ask } from "../ui/Ask";
 import { createBusy } from "../ui/buttons";
 import { notify } from "../ui/Capsule";
 import { Loaded } from "../ui/Loaded";
+import { Part } from "./Part";
 
 export function Tokens() {
   const tokens = useLoad(createLoad(api.tokens));
@@ -38,7 +39,8 @@ export function Tokens() {
   };
 
   return (
-    <section>
+    <Part id="claude">
+      <h2>{t("Claude access")}</h2>
       <p class="prose muted">{t("With a token, Claude can read your diary, log and rate what you watched, and save titles for later. It can't delete anything.")}</p>
       <form
         class="inline-form"
@@ -87,7 +89,7 @@ export function Tokens() {
           </Show>
         )}
       </Loaded>
-    </section>
+    </Part>
   );
 }
 

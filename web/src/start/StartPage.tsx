@@ -111,7 +111,7 @@ function Welcome() {
             {t("Choose your streaming services")}
           </a>
         </Show>
-        <a class="button quiet" href="/settings/import">
+        <a class="button quiet" href="/settings/diary/import">
           {t("Import from Letterboxd")}
         </a>
       </div>

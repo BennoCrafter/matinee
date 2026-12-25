@@ -168,31 +168,28 @@ test("how it searched stays readable below the answer, and its posters open titl
   else await expect(panel(page)).toBeVisible();
 });
 
-test("the chat's settings save themselves, an admin picks the model", async ({ page, open }) => {
-  await open("/settings/chat");
-  await expect(page.getByRole("progressbar", { name: "Search by meaning" })).toBeVisible();
+test("the chat's settings save themselves", async ({ page, open }) => {
+  await open("/settings/ai/chat");
   await page.getByRole("switch", { name: "Only what I can watch right now" }).click();
   await page.getByRole("switch", { name: "Use my diary" }).click();
   await page.getByRole("radio", { name: "8" }).check({ force: true });
+  const saved = page.waitForRequest((r) => r.url().endsWith("/api/me/settings") && !!r.postData()?.includes("No horror"));
   await page.getByLabel("Always keep in mind").fill("No horror");
-  await page.getByLabel("Language model").selectOption("gemma3:12b");
+  await saved;
   await expect(page.getByText("Saved")).toBeVisible();
-  await expect(page.getByText("It knows what 900 of 900 titles")).toBeVisible({ timeout: 10000 }); // looks again by itself
-  await expect(page.getByRole("progressbar")).toHaveCount(0);
   await page.reload();
   await expect(page.getByLabel("Always keep in mind")).toHaveValue("No horror");
-  await expect(page.getByLabel("Language model")).toHaveValue("gemma3:12b");
   await expect(page.getByRole("switch", { name: "Only what I can watch right now" })).toBeChecked();
   await expect(page.getByRole("switch", { name: "Use my diary" })).not.toBeChecked();
   await expect(page.getByRole("radio", { name: "8" })).toBeChecked();
 });
 
 test("without a language model there is no chat, and the switches say why", async ({ page, open }) => {
-  await open("/settings/chat");
+  await open("/settings/ai/chat");
   await page.route("**/api/meta", (route) => route.fulfill({ json: { fields: [], sources: [], providers: [], region: "DE", themes: [], notifier: false, llm: false } }));
   await page.reload();
   await expect(page.getByRole("switch", { name: "Show the chat button" })).toBeDisabled();
   await expect(page.getByText("There is no language model yet.").first()).toBeVisible();
-  await expect(page.getByRole("link", { name: "Set one up" })).toHaveAttribute("href", "/settings/model");
+  await expect(page.getByRole("link", { name: "Set one up" }).first()).toHaveAttribute("href", "/settings/ai/providers");
   await expect(button(page)).toHaveCount(0);
 });

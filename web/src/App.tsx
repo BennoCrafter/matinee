@@ -50,7 +50,7 @@ export function App() {
 function Pages() {
   const year = () => path().match(/^\/recap\/(\d{4})$/)?.[1];
   const list = () => path().match(/^\/lists\/(\d+)$/)?.[1];
-  const section = () => path().match(/^\/settings(?:\/([a-z]*))?$/);
+  const section = () => path().match(/^\/settings(?:\/([a-z]*)(?:\/[a-z]+)?)?$/);
   return (
     <Switch fallback={<NotFound />}>
       <Match when={path() === "/"}>

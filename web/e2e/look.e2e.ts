@@ -69,7 +69,7 @@ for (const scheme of ["light", "dark"] as const) {
 for (const scheme of ["light", "dark"] as const)
   test(`a switch that is on looks on in every colour in ${scheme}`, async ({ page, open }) => {
     await page.emulateMedia({ colorScheme: scheme });
-    await open("/settings/chat");
+    await open("/settings/ai/chat");
     const on = page.getByRole("switch", { name: "Show the chat button" });
     const off = page.getByRole("switch", { name: "Also what I have already seen" });
     await expect(on).toBeChecked();
@@ -122,7 +122,7 @@ for (const { name, label } of themes)
         expect(await lowest(page, "--fg", ".detail", clip), `fg, ${mode}, ${poster}`).toBeGreaterThan(4.5);
         expect(await lowest(page, "--danger", "body", clip), `danger, ${mode}, ${poster}`).toBeGreaterThan(3);
       }
-    await page.goto("/settings/chat");
+    await page.goto("/settings/ai/chat");
     const colour = (which: string) => page.getByRole("switch", { name: which }).evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(await colour("Show the chat button")).not.toBe(await colour("Also what I have already seen"));
   });

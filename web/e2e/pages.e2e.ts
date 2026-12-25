@@ -166,11 +166,11 @@ test("moods, plugins, import and tokens", async ({ page, open }) => {
   await page.getByRole("button", { name: "Test" }).first().click();
   await expect(page.getByText("TMDB answered: the key works")).toBeVisible();
 
-  await page.goto("/settings/import");
+  await page.goto("/settings/diary/import");
   await page.locator("input[type=file]").setInputFiles({ name: "letterboxd.zip", mimeType: "application/zip", buffer: Buffer.from("PK") });
   await expect(page.getByText("Unknown Reel (1931)")).toBeVisible({ timeout: 8000 });
 
-  await page.goto("/settings/claude");
+  await page.goto("/settings/ai/claude");
   await page.getByLabel("Name of the token").fill("Test");
   await page.getByRole("button", { name: "Create token" }).click();
   await expect(page.getByLabel("Command for Claude Code")).toHaveValue('claude mcp add --transport http matinee http://matinee.local/mcp --header "Authorization: Bearer mt_example"');

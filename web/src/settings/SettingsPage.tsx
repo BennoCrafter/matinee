@@ -7,28 +7,66 @@ import { Icon } from "../ui/Icon";
 import { Safe } from "../ui/Safe";
 import { About } from "./About";
 import { Account } from "./Account";
-import { LanguageModel } from "./ai/LanguageModel";
+import { AiSettings } from "./ai/AiSettings";
 import { Appearance } from "./Appearance";
-import { ChatSettings } from "./ChatSettings";
 import { DiarySettings } from "./DiarySettings";
-import { LetterboxdImport } from "./LetterboxdImport";
 import { Notifications } from "./Notifications";
+import { showPart } from "./Part";
 import { People } from "./People";
 import { Plugins } from "./Plugins";
 import { Streaming } from "./Streaming";
-import { Tokens } from "./Tokens";
 
-type Section = { slug: string; label: () => string; admin?: boolean; view: Component };
+type Label = { label: () => string; admin?: boolean };
+type Section = Label & { slug: string; view: Component; parts?: (Label & { id: string })[] };
 type Group = { label?: () => string; sections: Section[] };
 
 const GROUPS: Group[] = [
   {
     label: () => t("You"),
     sections: [
-      { slug: "appearance", label: () => t("Appearance"), view: Appearance },
-      { slug: "diary", label: () => t("Diary and moods"), view: DiarySettings },
-      { slug: "streaming", label: () => t("Streaming and suggestions"), view: Streaming },
-      { slug: "chat", label: () => t("Chat"), view: ChatSettings },
+      {
+        slug: "appearance",
+        label: () => t("Appearance"),
+        view: Appearance,
+        parts: [
+          { id: "theme", label: () => t("Theme") },
+          { id: "titlepage", label: () => t("Title page") },
+          { id: "ratings", label: () => t("Ratings") },
+          { id: "language", label: () => t("Language") },
+        ],
+      },
+      {
+        slug: "diary",
+        label: () => t("Diary"),
+        view: DiarySettings,
+        parts: [
+          { id: "moods", label: () => t("Moods") },
+          { id: "privacy", label: () => t("Privacy") },
+          { id: "jellyfin", label: () => "Jellyfin" },
+          { id: "import", label: () => t("Letterboxd import") },
+        ],
+      },
+      {
+        slug: "streaming",
+        label: () => t("Streaming"),
+        view: Streaming,
+        parts: [
+          { id: "services", label: () => t("Your streaming services") },
+          { id: "order", label: () => t("Where to look first") },
+        ],
+      },
+      {
+        slug: "ai",
+        label: () => t("AI"),
+        view: AiSettings,
+        parts: [
+          { id: "providers", label: () => t("Providers"), admin: true },
+          { id: "models", label: () => t("Models"), admin: true },
+          { id: "suggestions", label: () => t("Suggestions for you") },
+          { id: "chat", label: () => t("Chat") },
+          { id: "claude", label: () => t("Claude access") },
+        ],
+      },
       { slug: "notifications", label: () => t("Notifications"), view: Notifications },
       { slug: "account", label: () => t("Account"), view: Account },
     ],
@@ -37,24 +75,26 @@ const GROUPS: Group[] = [
     label: () => t("Household"),
     sections: [
       { slug: "people", label: () => t("People"), admin: true, view: People },
-      { slug: "model", label: () => t("Language model"), admin: true, view: LanguageModel },
-      { slug: "plugins", label: () => t("Plugins"), admin: true, view: Plugins },
-    ],
-  },
-  {
-    label: () => t("Data"),
-    sections: [
-      { slug: "import", label: () => t("Letterboxd import"), view: LetterboxdImport },
-      { slug: "claude", label: () => t("Claude access"), view: Tokens },
+      {
+        slug: "plugins",
+        label: () => t("Plugins"),
+        admin: true,
+        view: Plugins,
+        parts: [
+          { id: "connections", label: () => t("Connections") },
+          { id: "fields", label: () => t("More fields in the diary") },
+        ],
+      },
     ],
   },
   { sections: [{ slug: "about", label: () => t("About"), view: About }] },
 ];
 
+const visible = <T extends Label>(all: T[] = []) => all.filter((s) => !s.admin || me().admin);
+
 export function SettingsPage(props: { section: string }) {
-  const allowed = (group: Group) => group.sections.filter((s) => !s.admin || me().admin);
-  const groups = () => GROUPS.filter((g) => allowed(g).length);
-  const current = () => groups().flatMap(allowed).find((s) => s.slug === props.section) ?? GROUPS[0].sections[0];
+  const groups = () => GROUPS.filter((g) => visible(g.sections).length);
+  const current = () => groups().flatMap((g) => visible(g.sections)).find((s) => s.slug === props.section) ?? GROUPS[0].sections[0];
   return (
     <div class={["settings", { chosen: !!props.section }]}>
       <div class="settings-list">
@@ -64,12 +104,22 @@ export function SettingsPage(props: { section: string }) {
             {(group) => (
               <div class="settings-group">
                 <Show when={group.label}>{(label) => <h2>{label()()}</h2>}</Show>
-                <For each={allowed(group)}>
+                <For each={visible(group.sections)}>
                   {(s) => (
-                    <a href={`/settings/${s.slug}`} aria-current={s === current() ? "page" : undefined}>
-                      {s.label()}
-                      <Icon name="next" />
-                    </a>
+                    <>
+                      <a href={`/settings/${s.slug}`} aria-current={s === current() ? "page" : undefined}>
+                        <span>
+                          {s.label()}
+                          <Show when={s.parts}>
+                            <small class="muted phone-only">{visible(s.parts).map((p) => p.label()).join(", ")}</small>
+                          </Show>
+                        </span>
+                        <Icon name="next" />
+                      </a>
+                      <Show when={s === current()}>
+                        <Parts section={s} />
+                      </Show>
+                    </>
                   )}
                 </For>
               </div>
@@ -85,6 +135,9 @@ export function SettingsPage(props: { section: string }) {
           <h1>{current().label()}</h1>
           <SaveState />
         </header>
+        <nav class="phone-only" aria-label={t("On this page")}>
+          <Parts section={current()} />
+        </nav>
         <Show keyed when={current()}>
           {(section) => (
             <Safe>
@@ -94,6 +147,23 @@ export function SettingsPage(props: { section: string }) {
         </Show>
       </div>
     </div>
+  );
+}
+
+/** Links to the parts of a section: under its name in the list, on a phone above its content. */
+function Parts(props: { section: Section }) {
+  return (
+    <Show when={props.section.parts}>
+      <div class="settings-parts">
+        <For each={visible(props.section.parts)}>
+          {(part) => (
+            <a href={`/settings/${props.section.slug}/${part.id}`} onClick={() => showPart(part.id)}>
+              {part.label()}
+            </a>
+          )}
+        </For>
+      </div>
+    </Show>
   );
 }
 

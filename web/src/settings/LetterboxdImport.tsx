@@ -5,6 +5,7 @@ import { createLoad, useLoad } from "../lib/load";
 import type { Import } from "../lib/types";
 import { notify } from "../ui/Capsule";
 import { createBusy } from "../ui/buttons";
+import { Part } from "./Part";
 
 const LIMIT = 20 * 1024 * 1024;
 
@@ -30,7 +31,8 @@ export function LetterboxdImport() {
     });
 
   return (
-    <section>
+    <Part id="import">
+      <h2>{t("Letterboxd import")}</h2>
       <p class="prose muted">{t("On letterboxd.com, open Settings, Data and choose “Export your data”. Then pick the zip file here. You can import again later without getting anything twice.")}</p>
       <label class={["button", "quiet", "file", { busy: busy() || !!job()?.running }]}>
         {t("Choose the zip file")}
@@ -46,7 +48,7 @@ export function LetterboxdImport() {
         />
       </label>
       <Show when={job()}>{(j) => <Progress job={j()} />}</Show>
-    </section>
+    </Part>
   );
 }
 

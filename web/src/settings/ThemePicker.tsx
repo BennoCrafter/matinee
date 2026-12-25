@@ -5,6 +5,7 @@ import type { ThemeChoice } from "../lib/types";
 import { changeSettings, meta, settings } from "../state/session";
 import { Segmented } from "../ui/Segmented";
 import { Icon } from "../ui/Icon";
+import { Part } from "./Part";
 
 const OWN = "#2f62b5"; // where "Own colour" starts
 
@@ -13,7 +14,7 @@ export function ThemePicker() {
   const set = (patch: Partial<ThemeChoice>, wait?: number) => changeSettings({ theme: { ...theme(), ...patch } }, wait);
   const own = () => !theme().name && !!theme().color;
   return (
-    <section>
+    <Part id="theme">
       <h2>{t("Theme")}</h2>
       <Segmented
         label={t("Light or dark")}
@@ -41,7 +42,7 @@ export function ThemePicker() {
       <Show when={own()}>
         <Swatches color={theme().color ?? OWN} onChoose={(color, wait) => set({ color }, wait)} />
       </Show>
-    </section>
+    </Part>
   );
 }
 

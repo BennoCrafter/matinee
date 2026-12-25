@@ -1,18 +1,19 @@
 import { createSignal, For, Show, untrack } from "solid-js";
 import { known, t } from "../../lib/i18n";
-import type { AiModel } from "../../lib/types";
+import type { AiJobName, AiModel } from "../../lib/types";
 import { createBusy } from "../../ui/buttons";
 import { findModels } from "./providers";
 
 const SEARCHABLE = 8; // more than this get a search field
 const MANY = 40; // some providers have hundreds; the search finds the rest
 
-export function ModelList(props: { part: "chat" | "embed"; models: AiModel[]; current: string; note?: string; onSave: (model: string) => Promise<void> }) {
+export function ModelList(props: { job: AiJobName; models: AiModel[]; current: string; note?: string; onSave: (model: string) => Promise<void> }) {
+  const use = () => (props.job === "embed" ? "embed" : "chat");
   const [query, setQuery] = createSignal("");
-  const [picked, setPicked] = createSignal(untrack(() => (props.models.some((m) => m.name === props.current && m[props.part]) ? props.current : "")));
+  const [picked, setPicked] = createSignal(untrack(() => (props.models.some((m) => m.name === props.current && m[use()]) ? props.current : "")));
   const [error, setError] = createSignal("");
   const { busy, run } = createBusy();
-  const shown = () => findModels(props.models, props.part, query());
+  const shown = () => findModels(props.models, use(), query());
   const save = () =>
     run(async () => {
       setError("");
@@ -25,10 +26,9 @@ export function ModelList(props: { part: "chat" | "embed"; models: AiModel[]; cu
 
   return (
     <div class="models">
-      <h3>{t("Models")}</h3>
-      <Show when={!props.models.some((m) => m[props.part])}>
+      <Show when={!props.models.some((m) => m[use()])}>
         <p class="notice" role="status">
-          {props.part === "chat" ? t("This server has no model for a chat yet.") : t("This server has no model for the search by meaning.")}
+          {use() === "chat" ? t("This server has no model for a chat yet.") : t("This server has no model for the search by meaning.")}
         </p>
       </Show>
       <Show when={props.models.length > SEARCHABLE}>
@@ -37,8 +37,8 @@ export function ModelList(props: { part: "chat" | "embed"; models: AiModel[]; cu
       <div class="model-list" role="radiogroup" aria-label={t("Models")}>
         <For each={shown().slice(0, MANY)} keyed={(m) => m.name}>
           {(model) => (
-            <label class={["model", { unfit: !model()[props.part] }]}>
-              <input type="radio" name={`model-${props.part}`} checked={picked() === model().name} disabled={!model()[props.part]} onChange={() => setPicked(model().name)} />
+            <label class={["model", { unfit: !model()[use()] }]}>
+              <input type="radio" name={`model-${props.job}`} checked={picked() === model().name} disabled={!model()[use()]} onChange={() => setPicked(model().name)} />
               <span>{model().name}</span>
               <small class="muted">{[model().size, model().chat && t("Chat"), model().embed && t("Search by meaning")].filter(Boolean).join(" · ")}</small>
             </label>

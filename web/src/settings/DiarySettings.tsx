@@ -8,6 +8,8 @@ import { Icon } from "../ui/Icon";
 import { Loaded } from "../ui/Loaded";
 import { Switch } from "../ui/Switch";
 import { usableMoods } from "./moods";
+import { LetterboxdImport } from "./LetterboxdImport";
+import { Part } from "./Part";
 
 const MOST = 24;
 
@@ -15,7 +17,7 @@ export function DiarySettings() {
   return (
     <>
       <Moods />
-      <section>
+      <Part id="privacy">
         <h2>{t("Privacy")}</h2>
         <Switch
           label={t("Others may read my diary")}
@@ -23,8 +25,9 @@ export function DiarySettings() {
           on={settings().public}
           onChange={(on) => changeSettings({ public: on })}
         />
-      </section>
+      </Part>
       <Jellyfin />
+      <LetterboxdImport />
     </>
   );
 }
@@ -40,7 +43,7 @@ function Moods() {
   const twice = () => moods().some((m, i) => m.emoji.trim() && moods().findIndex((o) => o.emoji.trim() === m.emoji.trim()) < i);
 
   return (
-    <section>
+    <Part id="moods">
       <h2>{t("Moods")}</h2>
       <p class="muted">{t("The moods you can add to an entry.")}</p>
       <ul class="card mood-list">
@@ -63,14 +66,14 @@ function Moods() {
         <Icon name="plus" />
         {t("Add a mood")}
       </button>
-    </section>
+    </Part>
   );
 }
 
 function Jellyfin() {
   const accounts = useLoad(createLoad(api.jellyfinAccounts));
   return (
-    <section>
+    <Part id="jellyfin">
       <h2>Jellyfin</h2>
       <p class="muted">{t("When you finish something in Jellyfin, it's added to your diary.")}</p>
       <Loaded from={accounts}>
@@ -94,6 +97,6 @@ function Jellyfin() {
           </Show>
         )}
       </Loaded>
-    </section>
+    </Part>
   );
 }

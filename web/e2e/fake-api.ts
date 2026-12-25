@@ -62,6 +62,8 @@ const MODELS: Record<string, AiModel[]> = {
   "https://openai.example/v1": [...Array.from({ length: 60 }, (_, i) => chats(`large-${i + 1}`)), embeds("text-embedding-small")],
 };
 
+const NOBODY = { provider: "", model: "" };
+
 export function createFake(options: { setup?: boolean; signedIn?: boolean; settings?: Partial<Settings>; empty?: boolean; admin?: boolean; noModel?: boolean } = {}) {
   let nextId = 100;
   let signedIn = options.signedIn ?? !options.setup;
@@ -117,14 +119,15 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
   let job: Import | null = null;
   let chosen = 0;
   const ai: Omit<Ai, "presets" | "search"> = {
-    enabled: !options.noModel,
-    chat: { url: options.noModel ? "" : OLLAMA, has_key: false, model: options.noModel ? "" : "qwen3:8b" },
-    embed: { url: "", has_key: false, model: options.noModel ? "" : "embeddinggemma" },
+    enabled: true,
+    timeout: 120,
+    providers: options.noModel ? [] : [{ id: "1", url: OLLAMA, has_key: false, removable: true }],
+    jobs: { chat: options.noModel ? NOBODY : { provider: "1", model: "qwen3:8b" }, picks: NOBODY, embed: options.noModel ? NOBODY : { provider: "1", model: "embeddinggemma" } },
   };
-  const llm = () => ai.enabled && !!ai.chat.model;
+  const llm = () => ai.enabled && !!ai.jobs.chat.model;
   const progress = () => {
-    learned = ai.embed.model ? Math.min(900, learned + 300) : 0;
-    return { known: learned, total: 900, building: !!ai.embed.model && learned < 900 };
+    learned = ai.jobs.embed.model ? Math.min(900, learned + 300) : 0;
+    return { known: learned, total: 900, building: !!ai.jobs.embed.model && learned < 900 };
   };
   let learned = 0;
 
@@ -196,25 +199,26 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
         tonight: options.empty ? [] : chosen ? [{ title: card(seedOf("movie-13") as Seed), reason: { type: "text", text: "Something calm for once" } }] : [{ title: card(seedOf("movie-10") as Seed), reason: { type: "liked", title: "The Last Projectionist" } }, { title: card(seedOf("movie-14") as Seed), reason: { type: "list", name: "Together" } }, { title: card(seedOf("movie-13") as Seed), reason: { type: "listed" } }],
         recent: sorted(1).slice(0, 6).map(full),
       });
-    if (path === "chat/status") {
-      return ok({ model: ai.chat.model, models: me.admin ? ["qwen3:8b", "gemma3:12b"] : [], embed_model: ai.embed.model, ...progress() });
-    }
     if (head === "ai" && !me.admin) return fail(403, "Only an admin can do this");
-    if (path === "ai/models") {
-      const saved = ai[body.part as "chat" | "embed"];
-      const found = MODELS[body.url];
-      if (!found) return fail(502, `${new URL(body.url).host} can't be reached`);
-      if (body.url.startsWith("https:") && !(body.key || (body.url === saved.url && saved.has_key))) return fail(502, `${new URL(body.url).host} refused the key or login`);
-      return ok(found);
+    const provider = path.match(/^ai\/providers(?:\/(\w+))?/);
+    if (provider && path.endsWith("/models")) return ok(MODELS[ai.providers.find((p) => p.id === provider[1])?.url ?? ""] ?? []);
+    if (provider && method === "DELETE") {
+      ai.providers = ai.providers.filter((p) => p.id !== provider[1]);
+      for (const job of ["chat", "picks", "embed"] as const) if (ai.jobs[job].provider === provider[1]) ai.jobs[job] = NOBODY;
+    } else if (provider) {
+      const old = ai.providers.find((p) => p.id === body.id);
+      const has_key = body.key === undefined ? !!old?.has_key && old.url === body.url : !!body.key;
+      if (!MODELS[body.url]) return fail(502, `${new URL(body.url).host} can't be reached`);
+      if (body.url.startsWith("https:") && !has_key) return fail(502, `${new URL(body.url).host} refused the key or login`);
+      const next = { id: old?.id ?? String(nextId++), url: body.url, has_key, removable: true };
+      ai.providers = old ? ai.providers.map((p) => (p === old ? next : p)) : [...ai.providers, next];
     }
-    if (path === "ai/test") return ok({ text: [ai.chat.model, ai.embed.model].filter(Boolean).join(" and ") + " answered" });
-    if (path === "ai") {
-      if (method === "POST") {
-        for (const part of ["chat", "embed"] as const) {
-          const next = body[part];
-          if (next) ai[part] = { url: next.url, model: next.model, has_key: next.key === undefined ? next.url === ai[part].url && ai[part].has_key : !!next.key };
-        }
-        if (body.enabled !== undefined) ai.enabled = body.enabled;
+    if (path === "ai/test") return ok({ text: [...new Set(Object.values(ai.jobs).map((j) => j.model).filter(Boolean))].join(", ") + " answered" });
+    if (head === "ai") {
+      if (path === "ai" && method === "POST") {
+        ai.enabled = body.enabled ?? ai.enabled;
+        ai.timeout = body.timeout ?? ai.timeout;
+        ai.jobs = { ...ai.jobs, ...body.jobs };
       }
       return ok({ ...ai, presets: PRESETS, search: progress() });
     }
@@ -323,7 +327,6 @@ export function createFake(options: { setup?: boolean; signedIn?: boolean; setti
       });
     if (path === "plugins/test") return ok({ text: "TMDB answered: the key works" });
     if (path === "plugins") {
-      if (method === "POST" && body.ref === "service.llm") ai.chat.model = body.options.model;
       if (method === "POST")
         plugins = plugins.map((p) => (p.ref === body.ref ? { ...p, enabled: body.enabled ?? p.enabled, options: p.options.map((o) => ({ ...o, value: o.secret ? "" : (body.options?.[o.key] ?? o.value) })) } : p));
       return ok(plugins);

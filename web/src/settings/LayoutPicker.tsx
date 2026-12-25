@@ -8,6 +8,7 @@ import type { Settings, Title } from "../lib/types";
 import { changeSettings, settings } from "../state/session";
 import { Icon } from "../ui/Icon";
 import { imageUrl } from "../ui/Poster";
+import { Part } from "./Part";
 
 type Layout = Settings["detail"];
 
@@ -28,7 +29,7 @@ async function pickSample() {
 export function LayoutPicker() {
   const sample = useLoad(createLoad(pickSample));
   return (
-    <section>
+    <Part id="titlepage">
       <h2>{t("Title page")}</h2>
       <div class="layouts" role="radiogroup" aria-label={t("Title page")}>
         <For each={LAYOUTS}>
@@ -47,7 +48,7 @@ export function LayoutPicker() {
           )}
         </For>
       </div>
-    </section>
+    </Part>
   );
 }
 

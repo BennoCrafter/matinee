@@ -1,5 +1,5 @@
 import { t } from "../../lib/i18n";
-import type { Ai, AiChange, AiModel, AiPreset } from "../../lib/types";
+import type { Ai, AiJobName, AiModel, AiPreset } from "../../lib/types";
 
 export function hostOf(url: string) {
   try {
@@ -16,11 +16,20 @@ export function presetOf(presets: AiPreset[], url: string) {
   return presets.find((p) => hostOf(p.url) === host || (p.local && port && hostOf(p.url).endsWith(`:${port}`)));
 }
 
+/** "Ollama", or "Ollama (nas:11434)" when several look the same. */
+export function nameOf(ai: Ai, id: string) {
+  const label = (url: string) => presetOf(ai.presets, url)?.label ?? hostOf(url);
+  const url = ai.providers.find((p) => p.id === id)?.url ?? "";
+  const twice = ai.providers.filter((p) => label(p.url) === label(url)).length > 1;
+  return twice ? `${label(url)} (${hostOf(url)})` : label(url);
+}
+
 /** What leaves the house; empty for a server at home. An unknown address may be either. */
-export function privacy(part: "chat" | "embed", preset?: AiPreset) {
+export function privacy(job: AiJobName, preset?: AiPreset) {
   if (preset?.local) return "";
   const name = preset?.label ?? t("this address");
-  return part === "chat"
+  if (job === "picks") return t("Everyone's titles, ratings and moods go to {name}, but no notes or names.", { name });
+  return job === "chat"
     ? t("Everyone's questions, ratings and moods go to {name}, and so does the diary of everyone who lets the chat read it.", { name })
     : t("Questions and the descriptions of titles go to {name}.", { name });
 }
@@ -36,13 +45,4 @@ export function findModels(models: AiModel[], part: "chat" | "embed", query: str
   const words = query.toLowerCase().split(/\s+/);
   const found = models.filter((m) => words.every((w) => m.name.toLowerCase().includes(w)));
   return [...found.filter((m) => m[part]), ...found.filter((m) => !m[part])];
-}
-
-/**
- * The search by meaning used the chat's server, and that one changes. null: it can stay as it is. Otherwise it stays
- * on the old server, or goes off when that needs a key, which only the server knows.
- */
-export function embedAfter(ai: Ai, url: string, models: AiModel[]): AiChange | null {
-  if (!ai.embed.model || ai.embed.url || url === ai.chat.url || models.some((m) => m.name === ai.embed.model)) return null;
-  return ai.chat.has_key ? { url: "", model: "" } : { url: ai.chat.url, model: ai.embed.model };
 }

@@ -48,7 +48,41 @@
 .settings-section section > * + * {
   margin-top: 12px;
 }
+.settings-section [id] {
+  scroll-margin-top: 24px;
+}
+.settings-section h3 {
+  margin: 24px 0 0;
+}
 @media (max-width: 859px) {
+  .settings-list .settings-parts {
+    display: none;
+  }
+  .settings-section .settings-parts {
+    display: flex;
+    gap: 8px;
+    margin: 0 calc(-1 * var(--gutter, 16px)) 20px;
+    padding: 0 var(--gutter, 16px);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .settings-section .settings-parts a {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--card);
+  }
+  .settings-list a {
+    padding-block: 8px;
+  }
+  .settings-list small {
+    display: block;
+    font-weight: 500;
+  }
   .settings-list {
     display: grid;
   }
@@ -293,6 +327,28 @@ progress {
 .server small {
   display: block;
 }
+.job {
+  display: grid;
+  gap: 16px;
+}
+.job-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.job-head .button {
+  flex: none;
+}
+.job-head small,
+.job-model {
+  display: block;
+}
+.job-model {
+  margin-top: 6px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
 .initials {
   display: grid;
   place-items: center;
@@ -338,6 +394,15 @@ progress {
     grid-template-columns: 236px minmax(0, 700px);
     gap: 40px;
   }
+  .settings-list {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100dvh;
+    margin-top: -24px;
+    padding-block: 24px;
+    overflow-y: auto;
+  }
   .settings-list h1 {
     font-size: 1.5rem;
     padding-left: 16px;
@@ -353,5 +418,17 @@ progress {
   }
   .settings-list .icon {
     display: none;
+  }
+  .settings-parts {
+    display: grid;
+    margin: 2px 0 8px 16px;
+    border-left: 2px solid var(--line);
+  }
+  .settings-parts a {
+    min-height: 36px;
+    padding-left: 14px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--muted);
   }
 }

@@ -97,7 +97,7 @@ function Corner() {
               {t("New chat")}
             </button>
           </Show>
-          <a class="round" href="/settings/chat" aria-label={t("Chat settings")} onClick={leave}>
+          <a class="round" href="/settings/ai/chat" aria-label={t("Chat settings")} onClick={leave}>
             <Icon name="gear" />
           </a>
           <button type="button" class="round" aria-label={t("Close")} onClick={close}>

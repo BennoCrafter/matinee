@@ -8,7 +8,7 @@ export function NoModel() {
     <p class="notice">
       {t("There is no language model yet.")}{" "}
       <Show when={me().admin} fallback={t("An admin can set one up.")}>
-        <a class="inline-link" href="/settings/model">
+        <a class="inline-link" href="/settings/ai/providers">
           {t("Set one up")}
         </a>
       </Show>

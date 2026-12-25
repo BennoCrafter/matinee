@@ -5,31 +5,39 @@ import { createLoad, useLoad } from "../lib/load";
 import type { Plugin } from "../lib/types";
 import { Loaded } from "../ui/Loaded";
 import { Switch } from "../ui/Switch";
+import { Part } from "./Part";
 
 export function Plugins() {
   const plugins = useLoad(createLoad(api.plugins));
   return (
-    <section>
-      <p class="muted">
-        {t("The language model has its own page:")}{" "}
-        <a class="inline-link" href="/settings/model">
-          {t("Language model")}
-        </a>
-      </p>
-      <Loaded from={plugins}>
-        {(list) => (
-          <ul class="plugins">
-            <For each={list().filter((p) => p.ref !== "service.llm")} keyed={(p) => p.ref}>
-              {(plugin) => (
-                <li class="card">
-                  <PluginCard plugin={plugin()} onSaved={() => plugins.reload()} />
-                </li>
-              )}
-            </For>
-          </ul>
+    <Loaded from={plugins}>
+      {(list) => (
+        <>
+          <Part id="connections">
+            <h2>{t("Connections")}</h2>
+            <Cards plugins={list().filter((p) => p.ref !== "service.llm" && !p.ref.startsWith("field."))} onSaved={() => plugins.reload()} />
+          </Part>
+          <Part id="fields">
+            <h2>{t("More fields in the diary")}</h2>
+            <Cards plugins={list().filter((p) => p.ref.startsWith("field."))} onSaved={() => plugins.reload()} />
+          </Part>
+        </>
+      )}
+    </Loaded>
+  );
+}
+
+function Cards(props: { plugins: Plugin[]; onSaved: () => void }) {
+  return (
+    <ul class="plugins">
+      <For each={props.plugins} keyed={(p) => p.ref}>
+        {(plugin) => (
+          <li class="card">
+            <PluginCard plugin={plugin()} onSaved={props.onSaved} />
+          </li>
         )}
-      </Loaded>
-    </section>
+      </For>
+    </ul>
   );
 }
 

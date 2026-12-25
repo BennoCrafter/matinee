@@ -1,5 +1,5 @@
 // The server's JSON API, see docs/api.md.
-import type { Account, Ai, AiChange, AiModel, Card, ChatAnswer, ChatMessage, ChatStatus, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, List, Listed, Me, Meta, Plugin, Recap, Settings, Status, Title, Token, User, Year } from "./types";
+import type { Account, Ai, AiJob, AiJobName, AiModel, Card, ChatAnswer, ChatMessage, ChatStep, DiaryPage, Entry, EntryEdit, Episode, Home, Import, List, Listed, Me, Meta, Plugin, Recap, Settings, Status, Title, Token, User, Year } from "./types";
 
 export class ApiError extends Error {
   constructor(
@@ -95,10 +95,11 @@ export const api = {
   home: () => get<Home>("home"),
   chooseTonight: () => post<Home>("home/tonight", {}),
   chat,
-  chatStatus: () => get<ChatStatus>("chat/status"),
   ai: () => get<Ai>("ai"),
-  saveAi: (patch: { enabled?: boolean; chat?: AiChange; embed?: AiChange }) => post<Ai>("ai", patch),
-  aiModels: (part: "chat" | "embed", url: string, key?: string) => post<AiModel[]>("ai/models", { part, url, key }),
+  saveAi: (patch: { enabled?: boolean; timeout?: number; jobs?: Partial<Record<AiJobName, AiJob>> }) => post<Ai>("ai", patch),
+  connectAi: (provider: { id?: string; url: string; key?: string }) => post<Ai>("ai/providers", provider),
+  disconnectAi: (id: string) => call("DELETE", `ai/providers/${id}`),
+  aiModels: (id: string) => get<AiModel[]>(`ai/providers/${id}/models`),
   testAi: () => post<{ text: string }>("ai/test"),
   watchlist: () => get<Listed[]>("watchlist"),
   bookmark: (title: string, on: boolean) => post("watchlist", { title, on }),
