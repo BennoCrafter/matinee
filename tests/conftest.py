@@ -4,12 +4,11 @@ import json
 import threading
 import urllib.error
 import urllib.request
-from http.server import ThreadingHTTPServer
 
 import pytest
 
 from matinee import app, plugins
-from matinee.api.server import Handler
+from matinee.api.server import Handler, Server
 from matinee.net import ServiceError
 from matinee.plugins.services import justwatch, tmdb
 
@@ -130,7 +129,7 @@ def client(tmp_path, monkeypatch):
     monkeypatch.setattr(justwatch, "_ask", offline)
     monkeypatch.setattr("time.sleep", lambda _: None)
     app.init(tmp_path)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server = Server(("127.0.0.1", 0), Handler)
     threading.Thread(target=server.serve_forever, args=(0.01,), daemon=True).start()
     yield Client(f"http://127.0.0.1:{server.server_port}")
     server.shutdown()

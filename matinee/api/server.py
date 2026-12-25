@@ -4,7 +4,7 @@ import json
 import logging
 from collections.abc import Iterator
 from http.cookies import CookieError, SimpleCookie
-from http.server import SimpleHTTPRequestHandler
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
@@ -19,7 +19,16 @@ COOKIE = "matinee_session"
 MAX_BODY = 20 * 1024 * 1024
 
 
+class Server(ThreadingHTTPServer):
+    # with Python's 5, a page full of posters overflows it, and whoever is dropped tries again a second later
+    request_queue_size = 128
+
+
 class Handler(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # connections stay open, so not every poster needs a new one
+    timeout = 60  # seconds until an idle connection is closed
+    disable_nagle_algorithm = True  # or a body waits until the client has confirmed the headers
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=STATIC, **kwargs)
 
@@ -49,7 +58,14 @@ class Handler(SimpleHTTPRequestHandler):
         elif self.path == "/index.html":
             self.send_header("Cache-Control", "no-cache")
         self.send_header("X-Content-Type-Options", "nosniff")
+        if self.headers.get("Content-Length", "0") != "0" or "Transfer-Encoding" in self.headers:
+            self.send_header("Connection", "close")  # a body nobody read would pass for the next request
         super().end_headers()
+
+    def handle_expect_100(self) -> bool:
+        self.send_response_only(100)
+        super().end_headers()  # ours are for the real answer
+        return True
 
     def token(self) -> str:
         auth = self.headers.get("Authorization", "")
@@ -70,6 +86,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not length.isdigit() or int(length) > MAX_BODY:
             raise ValueError("This is too big")
         content = self.rfile.read(int(length))
+        del self.headers["Content-Length"]  # it is read, see end_headers
         if self.headers.get("Content-Type") in ("application/zip", "image/jpeg"):
             return content
         body = json.loads(content or "{}")
@@ -103,8 +120,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Connection", "close")  # its end is the end of the answer
         self.end_headers()
-        self.close_connection = True
         try:
             for item in items:
                 self.wfile.write(json.dumps(item, ensure_ascii=False).encode() + b"\n")
